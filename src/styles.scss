@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Gulafshan — global base. Botanika minimalizmi: mahsulot
+   birinchi, UI sokin ramka. To'liq tokenlar: tailwind.config.js
+   ============================================================ */
+
+@layer base {
+  :root {
+    --transition-fast: 150ms ease;
+    --transition-base: 220ms ease;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-neutral-0 text-neutral-900 font-sans;
+    font-size: 15px;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-serif text-neutral-900;
+    margin: 0;
+  }
+
+  *:focus-visible {
+    outline: 2px solid theme('colors.primary.500');
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Sahifa konteyneri — markazlashgan, maksimal kenglik */
+  .app-container {
+    @apply mx-auto w-full max-w-container px-4 md:px-6;
+  }
+
+  /* Forma input — input/select/textarea uchun yagona uslub (dizayn: seller-wizard-ui.jsx) */
+  .field-input {
+    @apply w-full rounded-md border border-neutral-200 bg-neutral-0 px-3.5 text-body text-neutral-900 outline-none transition-all duration-fast;
+    @apply placeholder:text-neutral-500 focus:border-primary-500 disabled:bg-neutral-100;
+  }
+  .field-input:not(textarea) {
+    @apply h-12;
+  }
+  .field-input:focus {
+    box-shadow: 0 0 0 3px theme('colors.primary.100');
+  }
+  textarea.field-input {
+    @apply py-3 leading-relaxed;
+  }
+}

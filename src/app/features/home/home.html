@@ -1,0 +1,56 @@
+<!-- Hero -->
+<section class="app-container pt-8">
+  <div class="grid gap-4 md:grid-cols-3">
+    <div class="flex flex-col justify-center rounded-lg bg-primary-50 p-8 md:col-span-2 md:p-12">
+      <span class="text-small font-medium uppercase tracking-wide text-primary-600">Mavsumiy kolleksiya</span>
+      <h1 class="mt-2 max-w-md font-serif text-h1 text-primary-700">
+        Uyingizga yashil hayot olib kiring
+      </h1>
+      <p class="mt-3 max-w-sm text-body text-neutral-700">
+        Eng sara o'simliklar, gullar va bog' mahsulotlari — ishonchli sotuvchilardan.
+      </p>
+    </div>
+    <div class="hidden rounded-lg bg-neutral-100 md:block"></div>
+  </div>
+</section>
+
+<!-- Yangi kelganlar -->
+<section class="app-container mt-12">
+  <div class="mb-5 flex items-baseline justify-between">
+    <h2 class="font-serif text-h2 text-neutral-900">Yangi kelganlar</h2>
+  </div>
+
+  @if (loading()) {
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      @for (s of skeletons; track $index) {
+        <div class="animate-pulse">
+          <div class="aspect-square rounded-md bg-neutral-100"></div>
+          <div class="mt-3 h-4 w-3/4 rounded bg-neutral-100"></div>
+          <div class="mt-2 h-3 w-1/2 rounded bg-neutral-100"></div>
+        </div>
+      }
+    </div>
+  } @else if (newest().length === 0) {
+    <p class="rounded-md bg-neutral-100 px-4 py-8 text-center text-body text-neutral-500">
+      Hozircha mahsulot yo'q. Backend ishga tushganda bu yer to'ladi.
+    </p>
+  } @else {
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      @for (product of newest(); track product.id) {
+        <ui-product-card [product]="product" />
+      }
+    </div>
+  }
+</section>
+
+<!-- Ko'p sotilganlar -->
+@if (!loading() && popular().length > 0) {
+  <section class="app-container mt-14">
+    <h2 class="mb-5 font-serif text-h2 text-neutral-900">Ko'p sotilganlar</h2>
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      @for (product of popular(); track product.id) {
+        <ui-product-card [product]="product" />
+      }
+    </div>
+  </section>
+}

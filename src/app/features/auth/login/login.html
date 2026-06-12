@@ -1,0 +1,89 @@
+<div class="grid min-h-screen lg:grid-cols-2">
+  <!-- Brend paneli (desktop) -->
+  <aside class="relative hidden flex-col justify-between bg-primary-700 p-12 text-neutral-0 lg:flex">
+    <a routerLink="/" class="font-serif text-2xl tracking-tight">Gulafshan</a>
+    <div class="max-w-md">
+      <h1 class="font-serif text-[40px] leading-tight text-neutral-0">
+        O'simliklar dunyosiga xush kelibsiz
+      </h1>
+      <p class="mt-4 text-body text-primary-100">
+        O'zbekistonning ko'p-sotuvchili o'simliklar va gullar marketplace'i.
+        Sevimlilaringizni toping, sotib oling va parvarish qiling.
+      </p>
+    </div>
+    <p class="text-small text-primary-100">© 2026 Gulafshan</p>
+  </aside>
+
+  <!-- Forma paneli -->
+  <main class="flex items-center justify-center px-6 py-12">
+    <div class="w-full max-w-[400px]">
+      <a routerLink="/" class="mb-8 inline-block font-serif text-2xl text-primary-700 lg:hidden">
+        Gulafshan
+      </a>
+
+      <h2 class="font-serif text-h1 text-neutral-900">Kirish</h2>
+      <p class="mt-2 text-body text-neutral-500">
+        Hisobingizga kiring va xaridni davom ettiring.
+      </p>
+
+      @if (errorMessage(); as message) {
+        <div class="mt-6 rounded-md border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-small text-terracotta">
+          {{ message }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-5">
+        <div>
+          <label for="email" class="mb-1.5 block text-small font-medium text-neutral-700">
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="siz@example.com"
+            class="w-full rounded-md border border-neutral-200 bg-neutral-0 px-3.5 py-2.5 text-body text-neutral-900 outline-none transition-colors duration-fast placeholder:text-neutral-500 focus:border-primary-500" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <p class="mt-1 text-small text-terracotta">To'g'ri email kiriting.</p>
+          }
+        </div>
+
+        <div>
+          <div class="mb-1.5 flex items-center justify-between">
+            <label for="password" class="block text-small font-medium text-neutral-700">
+              Parol
+            </label>
+            <a routerLink="/auth/forgot-password" class="text-small text-primary-600 hover:text-primary-700">
+              Parolni unutdingizmi?
+            </a>
+          </div>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="w-full rounded-md border border-neutral-200 bg-neutral-0 px-3.5 py-2.5 text-body text-neutral-900 outline-none transition-colors duration-fast placeholder:text-neutral-500 focus:border-primary-500" />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <p class="mt-1 text-small text-terracotta">Parol kamida 6 ta belgidan iborat bo'lsin.</p>
+          }
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="loading()"
+          class="flex w-full items-center justify-center rounded-md bg-primary-700 px-4 py-3 text-body font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-60">
+          {{ loading() ? 'Kirilmoqda...' : 'Kirish' }}
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-body text-neutral-500">
+        Hisobingiz yo'qmi?
+        <a routerLink="/auth/register" class="font-medium text-primary-600 hover:text-primary-700">
+          Ro'yxatdan o'ting
+        </a>
+      </p>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,87 @@
+@let p = product();
+
+<article
+  class="group relative w-full overflow-hidden rounded-md border border-neutral-200 bg-neutral-0 shadow-card transition-all duration-base hover:-translate-y-0.5 hover:shadow-hover">
+  <!-- Rasm -->
+  <a [routerLink]="['/product', p.slug]" class="relative block aspect-square overflow-hidden bg-neutral-100">
+    @if (p.hasDiscount && p.inStock) {
+      <span class="absolute left-2.5 top-2.5 z-10 rounded-sm bg-terracotta px-2 py-1 text-[12px] font-semibold leading-none text-neutral-0">
+        -{{ p.discountPercent }}%
+      </span>
+    }
+
+    <button
+      type="button"
+      aria-label="Sevimlilarga"
+      (click)="onFavoriteToggle($event)"
+      class="absolute right-2.5 top-2.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-neutral-0/90 shadow-card transition-opacity duration-fast"
+      [class.opacity-0]="!faved()"
+      [class.group-hover:opacity-100]="true"
+      [class.text-terracotta]="faved()"
+      [class.text-neutral-700]="!faved()">
+      <ui-icon name="heart" [filled]="faved()" [size]="16" />
+    </button>
+
+    @if (p.thumbnailUrl) {
+      <img
+        [src]="p.thumbnailUrl"
+        [alt]="p.name"
+        loading="lazy"
+        class="h-full w-full object-cover transition-transform duration-base group-hover:scale-[1.04]"
+        [class.grayscale]="!p.inStock"
+        [class.opacity-60]="!p.inStock" />
+    } @else {
+      <div class="flex h-full w-full items-center justify-center text-neutral-500">
+        <ui-icon name="drop" [size]="32" />
+      </div>
+    }
+  </a>
+
+  <!-- Tana -->
+  <div class="flex flex-col gap-1.5 p-3.5 pt-3">
+    <a
+      [routerLink]="['/product', p.slug]"
+      class="truncate text-[15px] font-medium leading-snug"
+      [class.text-neutral-900]="p.inStock"
+      [class.text-neutral-500]="!p.inStock">
+      {{ p.name }}
+    </a>
+
+    <a [routerLink]="['/store', p.storeSlug]" class="truncate text-small text-neutral-500 hover:text-primary-600">
+      {{ p.storeName }}
+    </a>
+
+    <div class="flex items-center justify-between">
+      <ui-rating [rating]="p.averageRating" [count]="p.reviewCount" />
+      <ui-care-row [difficultyLevel]="difficultyLevel()" />
+    </div>
+
+    <!-- Narx + savat -->
+    <div class="mt-0.5 flex items-center justify-between">
+      @if (!p.inStock) {
+        <span class="text-price text-neutral-500">Stokda yo'q</span>
+      } @else if (p.hasDiscount && p.compareAtPrice) {
+        <span class="flex items-baseline gap-2">
+          <span class="text-price text-neutral-900">{{ p.price | price }} <span class="text-[13px] font-normal">so'm</span></span>
+          <span class="text-small text-neutral-500 line-through">{{ p.compareAtPrice | price }}</span>
+        </span>
+      } @else {
+        <span class="text-price text-neutral-900">{{ p.price | price }} <span class="text-[13px] font-normal">so'm</span></span>
+      }
+
+      <button
+        type="button"
+        aria-label="Savatga qo'shish"
+        [disabled]="!p.inStock"
+        (click)="onCartAdd($event)"
+        class="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors duration-fast"
+        [class.bg-primary-700]="p.inStock"
+        [class.text-neutral-0]="p.inStock"
+        [class.hover:bg-primary-600]="p.inStock"
+        [class.bg-neutral-200]="!p.inStock"
+        [class.text-neutral-500]="!p.inStock">
+        <ui-icon name="cart" [size]="15" />
+      </button>
+    </div>
+  </div>
+</article>

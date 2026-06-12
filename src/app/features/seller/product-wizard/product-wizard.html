@@ -1,0 +1,185 @@
+<div class="px-4 py-6 md:px-8 md:py-6">
+  <div class="mx-auto max-w-[720px]">
+    <div class="mb-6 flex items-center justify-between">
+      <h1 class="font-serif text-[22px] text-neutral-900">Yangi mahsulot</h1>
+    </div>
+
+    <!-- Stepper -->
+    <div class="mb-7">
+      <ui-stepper class="hidden md:block" [steps]="steps" [current]="step()" />
+      <ui-stepper class="block md:hidden" [steps]="steps" [current]="step()" variant="minimal" />
+    </div>
+
+    @if (errorMessage(); as message) {
+      <div class="mb-5 rounded-md border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-small text-terracotta">
+        {{ message }}
+      </div>
+    }
+
+    <form [formGroup]="form">
+      @switch (step()) {
+        <!-- 1: Asosiy -->
+        @case (0) {
+          <div class="flex flex-col gap-5">
+            <ui-field label="Kategoriya" required hint="Mahsulotga mos bo'limni tanlang">
+              <div class="grid gap-2.5 md:grid-cols-3">
+                @for (level of levels(); track $index) {
+                  <div class="relative">
+                    <select class="field-input appearance-none pr-9" (change)="onCategoryChange($index, $event)">
+                      <option value="">Tanlang...</option>
+                      @for (node of level; track node.id) {
+                        <option [value]="node.id" [selected]="selectedPath()[$index]?.id === node.id">{{ node.name }}</option>
+                      }
+                    </select>
+                    <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500">
+                      <ui-icon name="chevron-down" [size]="14" />
+                    </span>
+                  </div>
+                }
+              </div>
+            </ui-field>
+
+            <ui-field label="Mahsulot nomi" required>
+              <input type="text" formControlName="name" class="field-input" placeholder="Spatifillum (Tinchlik guli)" />
+            </ui-field>
+
+            <ui-field label="Slug" hint="URL uchun — nomdan avtomatik">
+              <input type="text" formControlName="slug" class="field-input" placeholder="spatifillum" />
+            </ui-field>
+
+            <ui-field label="Qisqa tavsif" required>
+              <textarea formControlName="shortDescription" rows="2" class="field-input"
+                placeholder="Soyani yaxshi ko'radigan, oson parvarish qilinadigan xonaki gul."></textarea>
+            </ui-field>
+
+            <ui-field label="To'liq tavsif" hint="Ixtiyoriy">
+              <textarea formControlName="description" rows="5" class="field-input"
+                placeholder="Mahsulot haqida batafsil..."></textarea>
+            </ui-field>
+          </div>
+        }
+
+        <!-- 2: Variantlar -->
+        @case (1) {
+          <div class="flex flex-col gap-4" formArrayName="variants">
+            <p class="text-small text-neutral-500">
+              Har bir tuvak o'lchami uchun alohida variant. Birinchisi — asosiy variant.
+            </p>
+            @for (variant of variants.controls; track $index) {
+              <div
+                [formGroupName]="$index"
+                class="flex flex-col gap-3.5 rounded-md border p-4"
+                [class.border-primary-500]="$index === 0"
+                [class.bg-primary-50]="$index === 0"
+                [class.border-neutral-200]="$index !== 0">
+                <div class="flex items-center justify-between">
+                  <span class="text-small font-semibold text-neutral-900">
+                    {{ $index === 0 ? 'Asosiy variant' : 'Variant ' + ($index + 1) }}
+                  </span>
+                  @if ($index > 0) {
+                    <button type="button" (click)="removeVariant($index)" class="grid h-7 w-7 place-items-center rounded text-neutral-500 hover:text-terracotta">
+                      <ui-icon name="trash" [size]="15" />
+                    </button>
+                  }
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <ui-field label="Tuvak o'lchami">
+                    <input type="text" formControlName="potSize" class="field-input" placeholder="9 sm" />
+                  </ui-field>
+                  <ui-field label="Narx (so'm)" required>
+                    <input type="number" formControlName="price" class="field-input" placeholder="120000" />
+                  </ui-field>
+                  <ui-field label="Eski narx" hint="Chegirma uchun">
+                    <input type="number" formControlName="compareAtPrice" class="field-input" placeholder="—" />
+                  </ui-field>
+                  <ui-field label="Stok" required>
+                    <input type="number" formControlName="stockQuantity" class="field-input" placeholder="8" />
+                  </ui-field>
+                  <ui-field label="Balandlik (sm)">
+                    <input type="number" formControlName="heightCm" class="field-input" placeholder="25" />
+                  </ui-field>
+                  <ui-field label="Yosh (oy)">
+                    <input type="number" formControlName="ageMonths" class="field-input" placeholder="6" />
+                  </ui-field>
+                </div>
+                <ui-field label="SKU" hint="Ixtiyoriy">
+                  <input type="text" formControlName="sku" class="field-input" placeholder="SPT-9" />
+                </ui-field>
+              </div>
+            }
+            <button type="button" (click)="addVariant()"
+              class="flex w-full items-center justify-center gap-2 rounded-md border-[1.5px] border-dashed border-neutral-200 py-3.5 text-small font-medium text-primary-700 hover:border-primary-500">
+              <span class="grid h-5.5 w-5.5 place-items-center rounded-full bg-primary-100"><ui-icon name="plus" [size]="13" /></span>
+              Variant qo'shish
+            </button>
+          </div>
+        }
+
+        <!-- 3: Media -->
+        @case (2) {
+          <div class="rounded-lg border-[1.5px] border-dashed border-primary-500 bg-primary-50 px-6 py-12 text-center">
+            <p class="text-body text-neutral-700">Rasm va video yuklash keyingi bosqichda qo'shiladi.</p>
+            <p class="mt-1 text-small text-neutral-500">Hozircha bu qadamni o'tkazib yuboring.</p>
+          </div>
+        }
+
+        <!-- 4: Parvarish -->
+        @case (3) {
+          <div class="flex flex-col gap-5" formGroupName="careGuide">
+            <p class="text-small text-neutral-500">
+              O'simlik bo'lsa parvarish qo'llanmasini to'ldiring (ixtiyoriy, lekin tavsiya etiladi).
+            </p>
+            <ui-field label="Sug'orish">
+              <ui-radio-pills [options]="watering" formControlName="watering" />
+            </ui-field>
+            <ui-field label="Yorug'lik">
+              <ui-radio-pills [options]="light" formControlName="lightNeed" />
+            </ui-field>
+            <ui-field label="Namlik">
+              <ui-radio-pills [options]="humidity" formControlName="humidity" />
+            </ui-field>
+            <ui-field label="Parvarish qiyinligi">
+              <ui-radio-pills [options]="difficulty" formControlName="difficulty" />
+            </ui-field>
+            <ui-field label="Toksiklik">
+              <ui-radio-pills [options]="toxicity" formControlName="toxicity" />
+            </ui-field>
+            <ui-field label="Harorat oralig'i" hint="masalan: 18-25°C">
+              <input type="text" formControlName="temperatureRange" class="field-input" placeholder="18-25°C" />
+            </ui-field>
+            <ui-field label="Tuproq">
+              <input type="text" formControlName="soilType" class="field-input" placeholder="Yengil, drenajli universal tuproq" />
+            </ui-field>
+            <ui-field label="Qo'shimcha" hint="Ixtiyoriy">
+              <textarea formControlName="additionalNotes" rows="3" class="field-input" placeholder="Parvarish bo'yicha maslahatlar..."></textarea>
+            </ui-field>
+          </div>
+        }
+
+        <!-- 5: Atributlar -->
+        @case (4) {
+          <div class="rounded-lg border border-neutral-200 px-6 py-10 text-center">
+            <p class="text-body text-neutral-700">Kategoriyaga xos atributlar keyingi bosqichda qo'shiladi.</p>
+            <p class="mt-1 text-small text-neutral-500">E'lon qilishingiz mumkin.</p>
+          </div>
+        }
+      }
+
+      <!-- Footer -->
+      <div class="mt-8 flex items-center justify-between">
+        @if (step() > 0) {
+          <button type="button" (click)="back()" class="text-small font-medium text-neutral-500 hover:text-neutral-700">← Orqaga</button>
+        } @else {
+          <span></span>
+        }
+        @if (isLastStep()) {
+          <button ui-button type="button" (click)="publish()" [disabled]="publishing()">
+            {{ publishing() ? 'Saqlanmoqda...' : "E'lon qilish" }}
+          </button>
+        } @else {
+          <button ui-button type="button" (click)="next()">Davom etish</button>
+        }
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,80 @@
+<div class="flex min-h-screen bg-neutral-0">
+  <!-- Sidebar (desktop) -->
+  <aside class="hidden w-60 flex-shrink-0 flex-col border-r border-neutral-200 bg-neutral-100 py-5 md:flex">
+    <div class="px-5 pb-4">
+      <span class="font-serif text-xl text-primary-700">Gulafshan</span>
+      <span class="ml-1.5 text-[11px] font-medium text-neutral-500">Seller</span>
+    </div>
+    <div class="mx-5 h-px bg-neutral-200"></div>
+
+    <!-- Do'kon profili -->
+    <div class="flex items-center gap-3 px-5 py-4">
+      <span class="grid h-10 w-10 flex-shrink-0 place-items-center rounded-md bg-primary-100 font-serif text-base font-semibold text-primary-700">
+        {{ (auth.currentUser()?.fullName ?? 'D')[0] }}
+      </span>
+      <span class="flex min-w-0 flex-col gap-1">
+        <span class="truncate text-small font-semibold text-neutral-900">Mening do'konim</span>
+        <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-primary-600">
+          <span class="h-1.5 w-1.5 rounded-full bg-primary-500"></span>Faol
+        </span>
+      </span>
+    </div>
+    <div class="mx-5 mb-2 h-px bg-neutral-200"></div>
+
+    <!-- Navigatsiya -->
+    <nav class="flex flex-1 flex-col gap-0.5 px-3">
+      @for (item of navItems; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="bg-primary-100 text-primary-700 font-semibold"
+          #rla="routerLinkActive"
+          class="relative flex items-center gap-3 rounded-md px-3 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-200/60">
+          @if (rla.isActive) {
+            <span class="absolute -left-3 bottom-2 top-2 w-0.5 rounded-full bg-primary-700"></span>
+          }
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            @switch (item.icon) {
+              @case ('grid') {
+                <rect x="3" y="3" width="6" height="6" rx="1.4" /><rect x="11" y="3" width="6" height="6" rx="1.4" /><rect x="3" y="11" width="6" height="6" rx="1.4" /><rect x="11" y="11" width="6" height="6" rx="1.4" />
+              }
+              @case ('box') {
+                <path d="M10 2.5 L17 6 V14 L10 17.5 L3 14 V6 Z" /><path d="M3 6 L10 9.5 L17 6 M10 9.5 V17.5" />
+              }
+              @case ('receipt') {
+                <path d="M5 2.5 H15 V17.5 L12.7 16 L10 17.5 L7.3 16 L5 17.5 Z" /><path d="M7.5 6.5 H12.5 M7.5 9.5 H12.5 M7.5 12.5 H10.5" />
+              }
+              @case ('chat') {
+                <path d="M3 5.5 A2 2 0 0 1 5 3.5 H15 A2 2 0 0 1 17 5.5 V11.5 A2 2 0 0 1 15 13.5 H8 L4.5 16.5 V13.5 H5 A2 2 0 0 1 3 11.5 Z" />
+              }
+              @case ('star') {
+                <path d="M10 2.5 L12.3 7.2 L17.5 8 L13.7 11.6 L14.6 16.8 L10 14.3 L5.4 16.8 L6.3 11.6 L2.5 8 L7.7 7.2 Z" />
+              }
+              @case ('gear') {
+                <circle cx="10" cy="10" r="2.6" /><path d="M10 2.6 V4.4 M10 15.6 V17.4 M17.4 10 H15.6 M4.4 10 H2.6 M15.2 4.8 L13.9 6.1 M6.1 13.9 L4.8 15.2 M15.2 15.2 L13.9 13.9 M6.1 6.1 L4.8 4.8" />
+              }
+            }
+          </svg>
+          <span class="flex-1">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="mx-5 my-2 h-px bg-neutral-200"></div>
+    <a routerLink="/" class="flex items-center gap-2.5 px-6 py-1.5 text-small font-medium text-neutral-500 hover:text-primary-700">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11.5 5 L6.5 10 L11.5 15 M6.5 10 H17" />
+      </svg>
+      Xaridor rejimiga
+    </a>
+  </aside>
+
+  <!-- Kontent -->
+  <main class="min-w-0 flex-1">
+    <!-- Mobil header -->
+    <header class="flex items-center gap-3 border-b border-neutral-200 bg-neutral-0 px-4 py-3.5 md:hidden">
+      <span class="grid h-8 w-8 place-items-center rounded-md bg-primary-100 font-serif text-sm font-semibold text-primary-700">D</span>
+      <span class="font-serif text-base text-primary-700">Gulafshan Seller</span>
+    </header>
+    <router-outlet />
+  </main>
+</div>

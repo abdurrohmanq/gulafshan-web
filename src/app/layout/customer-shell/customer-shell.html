@@ -1,0 +1,40 @@
+<div class="flex min-h-screen flex-col">
+  <!-- Sticky header -->
+  <header class="sticky top-0 z-40 border-b border-neutral-200 bg-neutral-0/95 backdrop-blur">
+    <div class="app-container flex h-16 items-center gap-6">
+      <a routerLink="/" class="font-serif text-2xl text-primary-700">Gulafshan</a>
+
+      <!-- Qidiruv (keyingi bosqichda autocomplete) -->
+      <div class="hidden flex-1 md:block">
+        <div class="flex items-center gap-2 rounded-md border border-neutral-200 bg-neutral-100 px-3.5 py-2 text-neutral-500">
+          <span class="text-small">O'simlik, do'kon yoki kategoriya qidiring...</span>
+        </div>
+      </div>
+
+      <nav class="ml-auto flex items-center gap-5 text-small text-neutral-700">
+        <a routerLink="/favorites" class="hover:text-primary-700">Sevimlilar</a>
+        <a routerLink="/cart" class="hover:text-primary-700">Savat</a>
+        @if (auth.isAuthenticated()) {
+          <button type="button" (click)="auth.logout()" class="hover:text-primary-700">Chiqish</button>
+        } @else {
+          <a routerLink="/auth/login"
+            class="rounded-md bg-primary-700 px-4 py-2 font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+            Kirish
+          </a>
+        }
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <router-outlet />
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-16 border-t border-neutral-200 bg-neutral-100">
+    <div class="app-container flex flex-col items-center justify-between gap-2 py-8 text-small text-neutral-500 md:flex-row">
+      <span class="font-serif text-base text-primary-700">Gulafshan</span>
+      <span>© 2026 Gulafshan — O'simliklar marketplace</span>
+    </div>
+  </footer>
+</div>
