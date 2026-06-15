@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { switchMap } from 'rxjs';
 import { SellersApiService } from '@core/api/sellers-api.service';
+import { StoresApiService } from '@core/api/stores-api.service';
 import { MySellerStatus, SellerStatus } from '@core/api/models/seller.models';
 import { AuthService } from '@core/auth/auth.service';
 
@@ -25,11 +26,25 @@ export interface SellerAction {
 @Injectable({ providedIn: 'root' })
 export class SellerStatusService {
   private readonly api = inject(SellersApiService);
+  private readonly stores = inject(StoresApiService);
   private readonly auth = inject(AuthService);
 
   /** undefined = yuklanmagan, null = ariza yo'q, obyekt = ariza bor. */
   private readonly _status = signal<MySellerStatus | null | undefined>(undefined);
   readonly status = this._status.asReadonly();
+
+  /** Joriy do'kon logo URL'i. `null` = logo yo'q. */
+  private readonly _logoUrl = signal<string | null>(null);
+  readonly logoUrl = this._logoUrl.asReadonly();
+
+  /**
+   * Header/account'da ko'rsatiladigan ism: avval sotuvchi profili (`/sellers/me`),
+   * so'ng Identity profili (`/users/me`). Telefon orqali ro'yxatdan o'tgan sotuvchining
+   * ismi Seller entity'sida — Identity'da bo'sh bo'lishi mumkin. Topilmasa bo'sh string.
+   */
+  readonly displayName = computed(
+    () => this._status()?.fullName?.trim() || this.auth.currentUser()?.fullName?.trim() || '',
+  );
 
   private loaded = false;
   private syncing = false;
@@ -69,15 +84,27 @@ export class SellerStatusService {
         if (status.status === SellerStatus.Active && !this.auth.isSeller() && !this.syncing) {
           this.syncSellerToken();
         }
+        if (status.status === SellerStatus.Active) {
+          this.stores.getById(status.storeId).subscribe({
+            next: (store) => this._logoUrl.set(store.logoThumbnailUrl ?? store.logoUrl),
+            error: () => {},
+          });
+        }
       },
       error: () => this._status.set(null),
     });
+  }
+
+  /** Settings sahifasidan: logo o'zgargandan keyin chaqiriladi. */
+  setLogoUrl(url: string | null): void {
+    this._logoUrl.set(url);
   }
 
   reset(): void {
     this.loaded = false;
     this.syncing = false;
     this._status.set(undefined);
+    this._logoUrl.set(null);
   }
 
   /** Active sotuvchi uchun tokenni jim yangilab, rol+claim'larni sinxronlaydi. */

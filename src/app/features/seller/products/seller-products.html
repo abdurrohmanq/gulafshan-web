@@ -1,9 +1,9 @@
 <div class="p-5 md:p-8">
   <!-- Sarlavha + CTA -->
   <div class="mb-5 flex items-center justify-between gap-3">
-    <h1 class="font-serif text-h2 text-neutral-900">Mahsulotlar</h1>
+    <h1 class="font-serif text-h2 text-neutral-900">{{ 'sellerProducts.title' | translate }}</h1>
     <a routerLink="/seller/products/new" ui-button>
-      <ui-icon name="plus" [size]="16" /> Yangi mahsulot
+      <ui-icon name="plus" [size]="16" /> {{ 'sellerProducts.new' | translate }}
     </a>
   </div>
 
@@ -11,12 +11,12 @@
   <div class="mb-4 flex flex-wrap items-center gap-2.5">
     <div class="flex min-w-[200px] flex-1 items-center gap-2 rounded-md border border-neutral-200 bg-neutral-0 px-3.5 py-2.5 text-neutral-500 md:max-w-sm">
       <ui-icon name="search" [size]="16" />
-      <input type="text" [value]="search()" (input)="onSearch($event)" placeholder="Mahsulot nomi..."
+      <input type="text" [value]="search()" (input)="onSearch($event)" [placeholder]="'sellerProducts.searchPlaceholder' | translate"
         class="w-full bg-transparent text-body text-neutral-900 outline-none placeholder:text-neutral-500" />
     </div>
-    <input type="number" min="0" [value]="minPrice()" (input)="onMinPrice($event)" placeholder="Narx dan"
+    <input type="number" min="0" [value]="minPrice()" (input)="onMinPrice($event)" [placeholder]="'sellerProducts.priceFrom' | translate"
       class="w-28 rounded-md border border-neutral-200 bg-neutral-0 px-3 py-2.5 text-small text-neutral-900 outline-none transition-colors duration-fast focus:border-primary-500" />
-    <input type="number" min="0" [value]="maxPrice()" (input)="onMaxPrice($event)" placeholder="Narx gacha"
+    <input type="number" min="0" [value]="maxPrice()" (input)="onMaxPrice($event)" [placeholder]="'sellerProducts.priceTo' | translate"
       class="w-28 rounded-md border border-neutral-200 bg-neutral-0 px-3 py-2.5 text-small text-neutral-900 outline-none transition-colors duration-fast focus:border-primary-500" />
   </div>
 
@@ -34,10 +34,14 @@
         </svg>
       </span>
       <p class="text-body font-medium text-neutral-700">
-        @if (search() || minPrice() != null || maxPrice() != null) { Qidiruvga mos mahsulot topilmadi } @else { Hali mahsulot qo'shmagansiz }
+        @if (search() || minPrice() != null || maxPrice() != null) {
+          {{ 'sellerProducts.notFound' | translate }}
+        } @else {
+          {{ 'sellerProducts.empty' | translate }}
+        }
       </p>
       @if (!search() && minPrice() == null && maxPrice() == null) {
-        <a routerLink="/seller/products/new" class="text-small font-medium text-primary-600 hover:text-primary-700">Birinchi mahsulotni qo'shing</a>
+        <a routerLink="/seller/products/new" class="text-small font-medium text-primary-600 hover:text-primary-700">{{ 'sellerProducts.addFirst' | translate }}</a>
       }
     </div>
   } @else {
@@ -59,25 +63,29 @@
 
           <span class="hidden flex-shrink-0 text-right text-small font-semibold tabular-nums text-neutral-900 sm:block">
             @if (product.price != null) {
-              {{ product.price | price }} <span class="text-[12px] font-normal text-neutral-500">so'm</span>
+              {{ product.price | price }} <span class="text-[12px] font-normal text-neutral-500">{{ 'common.currency' | translate }}</span>
             } @else { — }
           </span>
 
           <span class="hidden flex-shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium md:inline-flex"
             [class]="product.isInStock ? 'bg-primary-100 text-primary-700' : 'bg-terracotta/10 text-terracotta'">
-            {{ product.isInStock ? 'Sotuvda' : 'Tugagan' }}
+            {{ (product.isInStock ? 'sellerProducts.inStock' : 'sellerProducts.outOfStock') | translate }}
           </span>
 
           <div class="flex flex-shrink-0 items-center gap-1">
-            <a [routerLink]="['/seller/products', product.id, 'edit']" aria-label="Tahrirlash"
+            <a [routerLink]="['/seller/products', product.id, 'edit']" [attr.aria-label]="'common.edit' | translate"
               class="grid h-8 w-8 place-items-center rounded-md text-neutral-500 transition-colors duration-fast hover:bg-neutral-100 hover:text-primary-700">
               <ui-icon name="pencil" [size]="16" />
             </a>
-            <a [routerLink]="['/seller/products', product.id, 'media']" aria-label="Rasmlar"
+            <a [routerLink]="['/seller/products', product.id, 'variants']" [attr.aria-label]="'variants.title' | translate"
+              class="grid h-8 w-8 place-items-center rounded-md text-neutral-500 transition-colors duration-fast hover:bg-neutral-100 hover:text-primary-700">
+              <ui-icon name="layers" [size]="16" />
+            </a>
+            <a [routerLink]="['/seller/products', product.id, 'media']" [attr.aria-label]="'sellerProducts.mediaAria' | translate"
               class="grid h-8 w-8 place-items-center rounded-md text-neutral-500 transition-colors duration-fast hover:bg-neutral-100 hover:text-primary-700">
               <ui-icon name="image" [size]="16" />
             </a>
-            <button type="button" (click)="delete(product)" [disabled]="deletingId() === product.id" aria-label="O'chirish"
+            <button type="button" (click)="delete(product)" [disabled]="deletingId() === product.id" [attr.aria-label]="'common.delete' | translate"
               class="grid h-8 w-8 place-items-center rounded-md text-neutral-500 transition-colors duration-fast hover:bg-terracotta/10 hover:text-terracotta disabled:opacity-50">
               <ui-icon name="trash" [size]="16" />
             </button>

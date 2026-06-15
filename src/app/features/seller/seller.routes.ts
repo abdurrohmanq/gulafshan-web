@@ -43,6 +43,12 @@ export const SELLER_ROUTES: Routes = [
           import('./products/media/product-media').then((m) => m.ProductMediaPage),
         title: 'Rasmlar — Seller',
       },
+      {
+        path: 'products/:id/variants',
+        loadComponent: () =>
+          import('./products/variants/product-variants').then((m) => m.ProductVariantsPage),
+        title: 'Variantlar — Seller',
+      },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],
   },

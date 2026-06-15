@@ -3,35 +3,36 @@ import { PillOption } from '@shared/ui/form/radio-pills';
 // Parvarish qo'llanmasi pill variantlari (backend enum qiymatlari bilan mos).
 // Mahsulot wizardi va tahrirlash sahifasi shu manbadan foydalanadi.
 
+// label maydoni — tarjima kaliti (UiRadioPills | translate orqali ko'rsatadi).
 export const WATERING_OPTIONS: PillOption[] = [
-  { value: 1, label: 'Har kuni' },
-  { value: 2, label: 'Haftada 2' },
-  { value: 3, label: 'Haftada 1' },
-  { value: 4, label: '2 haftada' },
-  { value: 5, label: 'Oyda 1' },
+  { value: 1, label: 'care.watering.daily' },
+  { value: 2, label: 'care.watering.twiceWeek' },
+  { value: 3, label: 'care.watering.weekly' },
+  { value: 4, label: 'care.watering.biweekly' },
+  { value: 5, label: 'care.watering.monthly' },
 ];
 
 export const LIGHT_OPTIONS: PillOption[] = [
-  { value: 1, label: "To'g'ri quyosh" },
-  { value: 2, label: 'Yarim soya' },
-  { value: 3, label: 'Tarqoq' },
-  { value: 4, label: 'Soya' },
+  { value: 1, label: 'care.light.direct' },
+  { value: 2, label: 'care.light.partial' },
+  { value: 3, label: 'care.light.diffuse' },
+  { value: 4, label: 'care.light.shade' },
 ];
 
 export const HUMIDITY_OPTIONS: PillOption[] = [
-  { value: 1, label: 'Past' },
-  { value: 2, label: "O'rta" },
-  { value: 3, label: 'Yuqori' },
+  { value: 1, label: 'care.humidity.low' },
+  { value: 2, label: 'care.humidity.medium' },
+  { value: 3, label: 'care.humidity.high' },
 ];
 
 export const DIFFICULTY_OPTIONS: PillOption[] = [
-  { value: 1, label: "Boshlang'ich" },
-  { value: 2, label: "O'rta" },
-  { value: 3, label: 'Tajribali' },
+  { value: 1, label: 'care.difficulty.beginner' },
+  { value: 2, label: 'care.difficulty.medium' },
+  { value: 3, label: 'care.difficulty.experienced' },
 ];
 
 export const TOXICITY_OPTIONS: PillOption[] = [
-  { value: 1, label: 'Xavfsiz' },
-  { value: 2, label: 'Biroz' },
-  { value: 3, label: 'Zaharli' },
+  { value: 1, label: 'care.toxicity.safe' },
+  { value: 2, label: 'care.toxicity.mild' },
+  { value: 3, label: 'care.toxicity.toxic' },
 ];

@@ -8,17 +8,21 @@
     <div class="mx-5 h-px bg-neutral-200"></div>
 
     <!-- Do'kon profili -->
-    <div class="flex items-center gap-3 px-5 py-4">
-      <span class="grid h-10 w-10 flex-shrink-0 place-items-center rounded-md bg-primary-100 font-serif text-base font-semibold text-primary-700">
-        {{ storeInitial() }}
-      </span>
+    <a routerLink="settings" class="flex items-center gap-3 px-5 py-4 hover:opacity-80 transition-opacity duration-fast">
+      @if (sellerStatus.logoUrl()) {
+        <img [src]="sellerStatus.logoUrl()" alt="" class="h-10 w-10 flex-shrink-0 rounded-md object-cover" />
+      } @else {
+        <span class="grid h-10 w-10 flex-shrink-0 place-items-center rounded-md bg-primary-100 font-serif text-base font-semibold text-primary-700">
+          {{ storeInitial() }}
+        </span>
+      }
       <span class="flex min-w-0 flex-col gap-1">
         <span class="truncate text-small font-semibold text-neutral-900">{{ storeName() }}</span>
         <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-primary-600">
           <span class="h-1.5 w-1.5 rounded-full bg-primary-500"></span>{{ 'seller.statusActive' | translate }}
         </span>
       </span>
-    </div>
+    </a>
     <div class="mx-5 mb-2 h-px bg-neutral-200"></div>
 
     <!-- Navigatsiya -->

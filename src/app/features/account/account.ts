@@ -72,7 +72,7 @@ export class Account {
     middleName: [''],
   });
 
-  protected readonly fullName = computed(() => this.auth.currentUser()?.fullName?.trim() || this.i18n.t('common.user'));
+  protected readonly fullName = computed(() => this.sellerStatus.displayName() || this.i18n.t('common.user'));
   protected readonly initial = computed(() => this.fullName()[0].toUpperCase());
 
   protected readonly orderCount = computed(() => this.orders().length);

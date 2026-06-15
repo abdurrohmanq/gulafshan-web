@@ -13,12 +13,14 @@ import {
   CreateProductRequest,
   ProductAttributeData,
 } from '@core/api/models/product-write.models';
+import { I18nService } from '@core/i18n/i18n.service';
 
 import { UiStepper } from '@shared/ui/stepper/stepper';
 import { UiField } from '@shared/ui/form/field';
 import { UiRadioPills } from '@shared/ui/form/radio-pills';
 import { UiButton } from '@shared/ui/button/button';
 import { UiIcon } from '@shared/ui/icon/icon';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { slugify } from '@shared/utils/slugify';
 import {
   DIFFICULTY_OPTIONS,
@@ -28,7 +30,13 @@ import {
   WATERING_OPTIONS,
 } from '@features/seller/care-guide.options';
 
-const STEPS = ['Asosiy', 'Variantlar', 'Media', 'Parvarish', 'Atributlar'];
+const STEP_KEYS = [
+  'wizard.step.basic',
+  'wizard.step.variants',
+  'wizard.step.media',
+  'wizard.step.care',
+  'wizard.step.attributes',
+] as const;
 
 /** Backend MediaLimits bilan mos. */
 const MAX_IMAGES = 10;
@@ -43,7 +51,7 @@ interface MediaPreview {
 /** Yangi mahsulot qo'shish wizardi (5 qadam). Dizayn: seller-product-wizard.jsx. */
 @Component({
   selector: 'app-product-wizard',
-  imports: [ReactiveFormsModule, UiStepper, UiField, UiRadioPills, UiButton, UiIcon],
+  imports: [ReactiveFormsModule, UiStepper, UiField, UiRadioPills, UiButton, UiIcon, TranslatePipe],
   templateUrl: './product-wizard.html',
 })
 export class ProductWizard implements OnDestroy {
@@ -51,8 +59,9 @@ export class ProductWizard implements OnDestroy {
   private readonly categoriesApi = inject(CategoriesApiService);
   private readonly productsApi = inject(ProductsApiService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
 
-  protected readonly steps = STEPS;
+  protected readonly steps = computed(() => STEP_KEYS.map(k => this.i18n.t(k)));
   protected readonly watering = WATERING_OPTIONS;
   protected readonly light = LIGHT_OPTIONS;
   protected readonly humidity = HUMIDITY_OPTIONS;
@@ -62,7 +71,7 @@ export class ProductWizard implements OnDestroy {
   protected readonly step = signal(0);
   protected readonly publishing = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
-  protected readonly isLastStep = computed(() => this.step() === STEPS.length - 1);
+  protected readonly isLastStep = computed(() => this.step() === STEP_KEYS.length - 1);
 
   // Media (rasmlar) — tanlangan fayllar preview bilan; publish'da yuklanadi.
   protected readonly media = signal<MediaPreview[]>([]);
@@ -199,7 +208,7 @@ export class ProductWizard implements OnDestroy {
   }
 
   protected next(): void {
-    if (this.step() < STEPS.length - 1) this.step.update((s) => s + 1);
+    if (this.step() < STEP_KEYS.length - 1) this.step.update((s) => s + 1);
   }
 
   protected back(): void {
@@ -233,18 +242,18 @@ export class ProductWizard implements OnDestroy {
   private addFiles(list: FileList): void {
     const room = MAX_IMAGES - this.media().length;
     if (room <= 0) {
-      this.errorMessage.set(`Maksimum ${MAX_IMAGES} ta rasm qo'shish mumkin.`);
+      this.errorMessage.set(this.i18n.t('wizard.error.maxImages', { max: MAX_IMAGES }));
       return;
     }
 
     const accepted: MediaPreview[] = [];
     for (const file of Array.from(list).slice(0, room)) {
       if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-        this.errorMessage.set('Faqat JPEG, PNG yoki WebP rasm qo’llab-quvvatlanadi.');
+        this.errorMessage.set(this.i18n.t('wizard.error.imageType'));
         continue;
       }
       if (file.size > MAX_IMAGE_BYTES) {
-        this.errorMessage.set('Rasm hajmi 10 MB dan oshmasligi kerak.');
+        this.errorMessage.set(this.i18n.t('wizard.error.imageSize'));
         continue;
       }
       accepted.push({ file, url: URL.createObjectURL(file) });
@@ -263,12 +272,12 @@ export class ProductWizard implements OnDestroy {
   protected publish(): void {
     if (!this.categoryId) {
       this.step.set(0);
-      this.errorMessage.set('Kategoriya tanlanishi kerak.');
+      this.errorMessage.set(this.i18n.t('wizard.error.categoryRequired'));
       return;
     }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.errorMessage.set("Majburiy maydonlarni to'ldiring.");
+      this.errorMessage.set(this.i18n.t('common.fillRequired'));
       return;
     }
 
@@ -277,7 +286,7 @@ export class ProductWizard implements OnDestroy {
     );
     if (missingAttr) {
       this.step.set(4);
-      this.errorMessage.set('Majburiy atributlarni to\'ldiring.');
+      this.errorMessage.set(this.i18n.t('wizard.error.requiredAttrs'));
       return;
     }
 
@@ -393,6 +402,6 @@ export class ProductWizard implements OnDestroy {
 
   private handleError(error: HttpErrorResponse): void {
     this.publishing.set(false);
-    this.errorMessage.set(error.error?.detail ?? "Mahsulotni saqlashda xatolik yuz berdi.");
+    this.errorMessage.set(error.error?.detail ?? this.i18n.t('wizard.error.saveFailed'));
   }
 }

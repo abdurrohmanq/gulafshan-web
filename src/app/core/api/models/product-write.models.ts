@@ -73,3 +73,13 @@ export interface AddVariantRequest {
   heightCm: number | null;
   ageMonths: number | null;
 }
+
+/** `PUT /products/variants/{variantId}` (UpdateVariantCommand). */
+export interface UpdateVariantRequest {
+  price: number;
+  compareAtPrice: number | null;
+  stockQuantity: number;
+  potSize: string | null;
+  heightCm: number | null;
+  ageMonths: number | null;
+}

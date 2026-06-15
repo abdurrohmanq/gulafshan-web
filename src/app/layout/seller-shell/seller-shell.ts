@@ -20,7 +20,7 @@ interface SellerNavItem {
 })
 export class SellerShell {
   protected readonly auth = inject(AuthService);
-  private readonly sellerStatus = inject(SellerStatusService);
+  protected readonly sellerStatus = inject(SellerStatusService);
   private readonly i18n = inject(I18nService);
 
   protected readonly storeName = computed(() => this.sellerStatus.status()?.storeName || this.i18n.t('seller.defaultStoreName'));

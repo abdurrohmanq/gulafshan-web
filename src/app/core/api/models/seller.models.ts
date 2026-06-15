@@ -42,4 +42,6 @@ export interface MySellerStatus {
   rejectionReason: string | null;
   storeName: string;
   storeSlug: string;
+  /** Sotuvchining to'liq ismi (header'da ko'rsatiladi). */
+  fullName: string;
 }

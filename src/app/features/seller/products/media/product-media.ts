@@ -3,8 +3,10 @@ import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { concatMap, from, toArray } from 'rxjs';
 import { ProductsApiService } from '@core/api/products-api.service';
+import { I18nService } from '@core/i18n/i18n.service';
 import { ProductDetails, ProductMedia } from '@core/api/models/product-detail.models';
 import { UiIcon } from '@shared/ui/icon/icon';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 const MAX_IMAGES = 10;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -13,11 +15,12 @@ const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 /** Mahsulot rasmlarini boshqarish: yuklash, o'chirish, asosiy qilish. */
 @Component({
   selector: 'app-product-media',
-  imports: [RouterLink, UiIcon],
+  imports: [RouterLink, UiIcon, TranslatePipe],
   templateUrl: './product-media.html',
 })
 export class ProductMediaPage {
   private readonly productsApi = inject(ProductsApiService);
+  private readonly i18n = inject(I18nService);
 
   /** Route param (`withComponentInputBinding`). */
   readonly id = input.required<string>();
@@ -62,7 +65,7 @@ export class ProductMediaPage {
   }
 
   protected remove(media: ProductMedia): void {
-    if (!confirm("Rasm o'chirilsinmi?")) return;
+    if (!confirm(this.i18n.t('productMedia.removeConfirm'))) return;
     this.busyMediaId.set(media.id);
     this.productsApi.deleteMedia(this.id(), media.id).subscribe({
       next: () => this.reload(),
@@ -73,18 +76,18 @@ export class ProductMediaPage {
   private uploadFiles(list: FileList): void {
     const room = MAX_IMAGES - this.media().length;
     if (room <= 0) {
-      this.errorMessage.set(`Maksimum ${MAX_IMAGES} ta rasm qo'shish mumkin.`);
+      this.errorMessage.set(this.i18n.t('productMedia.error.max', { max: MAX_IMAGES }));
       return;
     }
 
     const valid: File[] = [];
     for (const file of Array.from(list).slice(0, room)) {
       if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-        this.errorMessage.set('Faqat JPEG, PNG yoki WebP rasm.');
+        this.errorMessage.set(this.i18n.t('productMedia.error.type'));
         continue;
       }
       if (file.size > MAX_IMAGE_BYTES) {
-        this.errorMessage.set('Rasm hajmi 10 MB dan oshmasligi kerak.');
+        this.errorMessage.set(this.i18n.t('productMedia.error.size'));
         continue;
       }
       valid.push(file);
@@ -106,7 +109,7 @@ export class ProductMediaPage {
         },
         error: (error: HttpErrorResponse) => {
           this.uploading.set(false);
-          this.errorMessage.set(error.error?.detail ?? 'Rasm yuklashda xatolik.');
+          this.errorMessage.set(error.error?.detail ?? this.i18n.t('productMedia.error.upload'));
           this.reload();
         },
       });

@@ -15,7 +15,10 @@ export type IconName =
   | 'user'
   | 'pencil'
   | 'image'
-  | 'globe';
+  | 'globe'
+  | 'layers'
+  | 'arrow-left'
+  | 'x';
 
 /**
  * SVG ikonka registri. Rang `currentColor` — ota element `text-{color}` bilan boshqaradi.
@@ -90,6 +93,15 @@ export type IconName =
         @case ('globe') {
           <circle cx="8" cy="8" r="6.2" />
           <path d="M1.8 8 H14.2 M8 1.8 C5.6 4 5.6 12 8 14.2 C10.4 12 10.4 4 8 1.8 Z" />
+        }
+        @case ('layers') {
+          <path d="M2 10.5 L8 13 L14 10.5 M2 7 L8 9.5 L14 7 M2 3.5 L8 6 L14 3.5" />
+        }
+        @case ('arrow-left') {
+          <path d="M10.5 3 L5 8 L10.5 13 M5 8 H14" />
+        }
+        @case ('x') {
+          <path d="M4 4 L12 12 M12 4 L4 12" />
         }
       }
     </svg>

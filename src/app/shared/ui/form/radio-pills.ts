@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 export interface PillOption {
   value: string | number;
@@ -16,6 +17,7 @@ export interface PillOption {
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UiRadioPills), multi: true },
   ],
+  imports: [TranslatePipe],
   template: `
     <div class="flex flex-wrap gap-2">
       @for (option of options(); track option.value) {
@@ -28,7 +30,7 @@ export interface PillOption {
               ? 'border-primary-700 bg-primary-100 text-primary-700'
               : 'border-neutral-200 bg-neutral-0 text-neutral-700 hover:border-primary-500'
           ">
-          {{ option.label }}
+          {{ option.label | translate }}
         </button>
       }
     </div>

@@ -2,11 +2,11 @@
   <div class="mx-auto max-w-[720px]">
     <!-- Sarlavha -->
     <div class="mb-6 flex items-center gap-3">
-      <a routerLink="/seller/products" aria-label="Orqaga"
+      <a routerLink="/seller/products" [attr.aria-label]="'common.back' | translate"
         class="grid h-8 w-8 place-items-center rounded-md text-neutral-500 transition-colors duration-fast hover:bg-neutral-100 hover:text-neutral-900">
         <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 5 L6.5 10 L11.5 15 M6.5 10 H17" /></svg>
       </a>
-      <h1 class="font-serif text-h3 text-neutral-900">Mahsulotni tahrirlash</h1>
+      <h1 class="font-serif text-h3 text-neutral-900">{{ 'edit.title' | translate }}</h1>
     </div>
 
     @if (loading()) {
@@ -16,62 +16,62 @@
         }
       </div>
     } @else if (notFound()) {
-      <p class="rounded-md bg-neutral-100 px-4 py-8 text-center text-body text-neutral-500">Mahsulot topilmadi.</p>
+      <p class="rounded-md bg-neutral-100 px-4 py-8 text-center text-body text-neutral-500">{{ 'product.notFound' | translate }}</p>
     } @else {
       @if (errorMessage(); as message) {
         <div class="mb-5 rounded-md border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-small text-terracotta">{{ message }}</div>
       }
 
       <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-5">
-        <ui-field label="Kategoriya" hint="Kategoriyani o'zgartirib bo'lmaydi">
+        <ui-field [label]="'productForm.category' | translate" [hint]="'edit.categoryLocked' | translate">
           <input type="text" class="field-input" [value]="categoryName()" disabled />
         </ui-field>
 
-        <ui-field label="Mahsulot nomi" required
-          [error]="form.controls.name.touched && form.controls.name.invalid ? 'Nom kiriting.' : null">
+        <ui-field [label]="'productForm.name' | translate" required
+          [error]="form.controls.name.touched && form.controls.name.invalid ? ('edit.error.name' | translate) : null">
           <input type="text" formControlName="name" class="field-input" />
         </ui-field>
 
-        <ui-field label="Slug" required
-          [error]="form.controls.slug.touched && form.controls.slug.invalid ? 'Slug kiriting.' : null">
+        <ui-field [label]="'productForm.slug' | translate" required
+          [error]="form.controls.slug.touched && form.controls.slug.invalid ? ('edit.error.slug' | translate) : null">
           <input type="text" formControlName="slug" class="field-input" />
         </ui-field>
 
-        <ui-field label="Qisqa tavsif" required
-          [error]="form.controls.shortDescription.touched && form.controls.shortDescription.invalid ? 'Qisqa tavsif kiriting.' : null">
+        <ui-field [label]="'productForm.shortDescription' | translate" required
+          [error]="form.controls.shortDescription.touched && form.controls.shortDescription.invalid ? ('edit.error.shortDesc' | translate) : null">
           <textarea formControlName="shortDescription" rows="2" class="field-input"></textarea>
         </ui-field>
 
-        <ui-field label="To'liq tavsif" hint="Ixtiyoriy">
+        <ui-field [label]="'productForm.description' | translate" [hint]="'common.optional' | translate">
           <textarea formControlName="description" rows="5" class="field-input"></textarea>
         </ui-field>
 
         <div class="rounded-md border border-neutral-200 p-4">
-          <p class="mb-3.5 text-small font-semibold text-neutral-900">Asosiy variant narxi</p>
+          <p class="mb-3.5 text-small font-semibold text-neutral-900">{{ 'edit.mainVariantPrice' | translate }}</p>
           <div class="grid grid-cols-2 gap-3">
-            <ui-field label="Narx (so'm)" required
-              [error]="form.controls.price.touched && form.controls.price.invalid ? 'Narx kiriting.' : null">
+            <ui-field [label]="'productForm.price' | translate" required
+              [error]="form.controls.price.touched && form.controls.price.invalid ? ('edit.error.price' | translate) : null">
               <input type="number" min="0" formControlName="price" class="field-input" placeholder="120000" />
             </ui-field>
-            <ui-field label="Eski narx" hint="Chegirma uchun">
+            <ui-field [label]="'productForm.compareAtPrice' | translate" [hint]="'productForm.compareAtHint' | translate">
               <input type="number" min="0" formControlName="compareAtPrice" class="field-input" placeholder="—" />
             </ui-field>
-            <ui-field label="Stok" required
-              [error]="form.controls.stockQuantity.touched && form.controls.stockQuantity.invalid ? 'Stok kiriting.' : null">
+            <ui-field [label]="'productForm.stock' | translate" required
+              [error]="form.controls.stockQuantity.touched && form.controls.stockQuantity.invalid ? ('edit.error.stock' | translate) : null">
               <input type="number" min="0" step="1" formControlName="stockQuantity" class="field-input" placeholder="8" />
             </ui-field>
-            <ui-field label="Tuvak o'lchami">
+            <ui-field [label]="'productForm.potSize' | translate">
               <input type="text" formControlName="potSize" class="field-input" placeholder="9 sm" />
             </ui-field>
-            <ui-field label="Balandlik (sm)">
+            <ui-field [label]="'productForm.heightCm' | translate">
               <input type="number" min="0" step="1" formControlName="heightCm" class="field-input" placeholder="25" />
             </ui-field>
-            <ui-field label="Yosh (oy)">
+            <ui-field [label]="'productForm.ageMonths' | translate">
               <input type="number" min="0" step="1" formControlName="ageMonths" class="field-input" placeholder="6" />
             </ui-field>
           </div>
           <div class="mt-3">
-            <ui-field label="SKU" hint="Ixtiyoriy">
+            <ui-field [label]="'productForm.sku' | translate" [hint]="'common.optional' | translate">
               <input type="text" formControlName="sku" class="field-input" placeholder="SPT-9" />
             </ui-field>
           </div>
@@ -79,41 +79,39 @@
 
         <!-- Parvarish qo'llanmasi -->
         <div class="flex flex-col gap-4 rounded-md border border-neutral-200 p-4" formGroupName="careGuide">
-          <p class="text-small font-semibold text-neutral-900">Parvarish qo'llanmasi</p>
-          <ui-field label="Sug'orish">
+          <p class="text-small font-semibold text-neutral-900">{{ 'productForm.careGuide' | translate }}</p>
+          <ui-field [label]="'productForm.watering' | translate">
             <ui-radio-pills [options]="watering" formControlName="watering" />
           </ui-field>
-          <ui-field label="Yorug'lik">
+          <ui-field [label]="'productForm.light' | translate">
             <ui-radio-pills [options]="light" formControlName="lightNeed" />
           </ui-field>
-          <ui-field label="Namlik">
+          <ui-field [label]="'productForm.humidity' | translate">
             <ui-radio-pills [options]="humidity" formControlName="humidity" />
           </ui-field>
-          <ui-field label="Parvarish qiyinligi">
+          <ui-field [label]="'productForm.difficulty' | translate">
             <ui-radio-pills [options]="difficulty" formControlName="difficulty" />
           </ui-field>
-          <ui-field label="Toksiklik">
+          <ui-field [label]="'productForm.toxicity' | translate">
             <ui-radio-pills [options]="toxicity" formControlName="toxicity" />
           </ui-field>
-          <ui-field label="Harorat oralig'i" hint="masalan: 18-25°C">
+          <ui-field [label]="'productForm.temperature' | translate" [hint]="'productForm.temperatureHint' | translate">
             <input type="text" formControlName="temperatureRange" class="field-input" placeholder="18-25°C" />
           </ui-field>
-          <ui-field label="Tuproq">
-            <input type="text" formControlName="soilType" class="field-input" placeholder="Yengil, drenajli universal tuproq" />
+          <ui-field [label]="'productForm.soil' | translate">
+            <input type="text" formControlName="soilType" class="field-input" [placeholder]="'productForm.soilPlaceholder' | translate" />
           </ui-field>
-          <ui-field label="Qo'shimcha" hint="Ixtiyoriy">
-            <textarea formControlName="additionalNotes" rows="3" class="field-input" placeholder="Parvarish bo'yicha maslahatlar..."></textarea>
+          <ui-field [label]="'productForm.additionalNotes' | translate" [hint]="'common.optional' | translate">
+            <textarea formControlName="additionalNotes" rows="3" class="field-input" [placeholder]="'productForm.notesPlaceholder' | translate"></textarea>
           </ui-field>
         </div>
 
-        <p class="text-[12px] text-neutral-500">
-          Atributlar saqlanadi. Rasmlarni boshqarish uchun «Rasmlar» sahifasiga o'ting.
-        </p>
+        <p class="text-[12px] text-neutral-500">{{ 'edit.attrNote' | translate }}</p>
 
         <div class="flex items-center justify-between">
-          <a routerLink="/seller/products" class="text-small font-medium text-neutral-500 hover:text-neutral-700">Bekor qilish</a>
+          <a routerLink="/seller/products" class="text-small font-medium text-neutral-500 hover:text-neutral-700">{{ 'common.cancel' | translate }}</a>
           <button ui-button type="submit" [disabled]="saving()">
-            {{ saving() ? 'Saqlanmoqda...' : "O'zgarishlarni saqlash" }}
+            {{ saving() ? ('common.saving' | translate) : ('edit.save' | translate) }}
           </button>
         </div>
       </form>

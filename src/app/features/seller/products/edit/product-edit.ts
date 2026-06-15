@@ -6,9 +6,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ProductsApiService } from '@core/api/products-api.service';
 import { ProductDetails } from '@core/api/models/product-detail.models';
 import { CareGuideData, UpdateProductRequest } from '@core/api/models/product-write.models';
+import { I18nService } from '@core/i18n/i18n.service';
 import { UiField } from '@shared/ui/form/field';
 import { UiButton } from '@shared/ui/button/button';
 import { UiRadioPills } from '@shared/ui/form/radio-pills';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
   DIFFICULTY_OPTIONS,
   HUMIDITY_OPTIONS,
@@ -23,13 +25,14 @@ import {
  */
 @Component({
   selector: 'app-product-edit',
-  imports: [ReactiveFormsModule, RouterLink, UiField, UiButton, UiRadioPills],
+  imports: [ReactiveFormsModule, RouterLink, UiField, UiButton, UiRadioPills, TranslatePipe],
   templateUrl: './product-edit.html',
 })
 export class ProductEdit {
   private readonly fb = inject(FormBuilder);
   private readonly productsApi = inject(ProductsApiService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
 
   /** Route param (`withComponentInputBinding`). */
   readonly id = input.required<string>();
@@ -79,7 +82,7 @@ export class ProductEdit {
   protected save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.errorMessage.set("Majburiy maydonlarni to'ldiring.");
+      this.errorMessage.set(this.i18n.t('common.fillRequired'));
       return;
     }
     if (!this.categoryId) return;
@@ -114,7 +117,7 @@ export class ProductEdit {
       },
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
-        this.errorMessage.set(error.error?.detail ?? 'Saqlashda xatolik yuz berdi.');
+        this.errorMessage.set(error.error?.detail ?? this.i18n.t('edit.saveFailed'));
       },
     });
   }

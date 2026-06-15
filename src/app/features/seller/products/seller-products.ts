@@ -3,12 +3,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Subject, debounceTime } from 'rxjs';
 import { SellerStatusService } from '@core/seller/seller-status.service';
+import { I18nService } from '@core/i18n/i18n.service';
 import { ProductsApiService } from '@core/api/products-api.service';
 import { ProductListItem } from '@core/api/models/product.models';
 import { UiButton } from '@shared/ui/button/button';
 import { UiIcon } from '@shared/ui/icon/icon';
 import { UiPaginator } from '@shared/ui/paginator/paginator';
 import { PricePipe } from '@shared/pipes/price.pipe';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 const PAGE_SIZE = 12;
 
@@ -18,12 +20,13 @@ const PAGE_SIZE = 12;
  */
 @Component({
   selector: 'app-seller-products',
-  imports: [RouterLink, UiButton, UiIcon, UiPaginator, PricePipe],
+  imports: [RouterLink, UiButton, UiIcon, UiPaginator, PricePipe, TranslatePipe],
   templateUrl: './seller-products.html',
 })
 export class SellerProducts {
   private readonly sellerStatus = inject(SellerStatusService);
   private readonly productsApi = inject(ProductsApiService);
+  private readonly i18n = inject(I18nService);
 
   protected readonly products = signal<ProductListItem[]>([]);
   protected readonly total = signal(0);
@@ -77,7 +80,7 @@ export class SellerProducts {
   }
 
   protected delete(product: ProductListItem): void {
-    if (!confirm(`"${product.name}" mahsuloti o'chirilsinmi? Bu amalni qaytarib bo'lmaydi.`)) return;
+    if (!confirm(this.i18n.t('sellerProducts.deleteConfirm', { name: product.name }))) return;
 
     this.deletingId.set(product.id);
     this.productsApi.delete(product.id).subscribe({

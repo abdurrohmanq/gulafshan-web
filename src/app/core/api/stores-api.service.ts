@@ -17,6 +17,11 @@ export class StoresApiService {
     return this.http.post<string>(this.baseUrl, request);
   }
 
+  /** `GET /stores/{id}` — Id bo'yicha do'kon ma'lumotlari. */
+  getById(id: string): Observable<StoreModel> {
+    return this.http.get<StoreModel>(`${this.baseUrl}/${id}`);
+  }
+
   /**
    * Slug bo'yicha do'kon. Alohida endpoint yo'q — `POST /stores/list` generic
    * filtri orqali (`Slug == value`). Topilmasa `null`.
@@ -26,5 +31,17 @@ export class StoresApiService {
     return this.http
       .post<PagedList<StoreModel>>(`${this.baseUrl}/list`, body)
       .pipe(map((result) => result.data[0] ?? null));
+  }
+
+  /** `POST /stores/logo` — do'kon logosini yuklash. `multipart/form-data`. */
+  uploadLogo(file: File): Observable<string> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<string>(`${this.baseUrl}/logo`, form);
+  }
+
+  /** `DELETE /stores/logo` — do'kon logosini o'chirish. */
+  deleteLogo(): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/logo`);
   }
 }

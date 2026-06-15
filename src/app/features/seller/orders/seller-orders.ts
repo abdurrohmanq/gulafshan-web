@@ -1,10 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { OrdersApiService } from '@core/api/orders-api.service';
+import { I18nService } from '@core/i18n/i18n.service';
 import { OrderItemStatus, StoreOrderItem } from '@core/api/models/order.models';
 import { UiButton } from '@shared/ui/button/button';
 import { UiPaginator } from '@shared/ui/paginator/paginator';
 import { PricePipe } from '@shared/pipes/price.pipe';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 interface OrderGroup {
   orderId: string;
@@ -18,23 +20,18 @@ interface OrderGroup {
 
 interface StatusTab {
   status: OrderItemStatus;
-  label: string;
+  labelKey: string;
 }
 
 const TABS: readonly StatusTab[] = [
-  { status: OrderItemStatus.Pending, label: 'Yangi' },
-  { status: OrderItemStatus.Processing, label: 'Tayyorlanmoqda' },
-  { status: OrderItemStatus.Shipped, label: "Jo'natilgan" },
-  { status: OrderItemStatus.Delivered, label: 'Yetkazilgan' },
-  { status: OrderItemStatus.Cancelled, label: 'Bekor qilingan' },
+  { status: OrderItemStatus.Pending, labelKey: 'sellerOrders.tab.new' },
+  { status: OrderItemStatus.Processing, labelKey: 'sellerOrders.tab.processing' },
+  { status: OrderItemStatus.Shipped, labelKey: 'sellerOrders.tab.shipped' },
+  { status: OrderItemStatus.Delivered, labelKey: 'sellerOrders.tab.delivered' },
+  { status: OrderItemStatus.Cancelled, labelKey: 'sellerOrders.tab.cancelled' },
 ];
 
 const PAGE_SIZE = 10;
-
-const UZ_MONTHS = [
-  'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
-  'iyul', 'avgust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr',
-];
 
 /**
  * Sotuvchi buyurtmalari: status tablari (server pagination) + buyurtma kartalari (faqat o'z itemlari).
@@ -42,11 +39,12 @@ const UZ_MONTHS = [
  */
 @Component({
   selector: 'app-seller-orders',
-  imports: [UiButton, UiPaginator, PricePipe],
+  imports: [UiButton, UiPaginator, PricePipe, TranslatePipe],
   templateUrl: './seller-orders.html',
 })
 export class SellerOrders {
   private readonly ordersApi = inject(OrdersApiService);
+  private readonly i18n = inject(I18nService);
 
   protected readonly status = OrderItemStatus;
   protected readonly tabs = TABS;
@@ -125,7 +123,7 @@ export class SellerOrders {
   }
 
   protected cancel(group: OrderGroup): void {
-    if (!confirm("Buyurtma bekor qilinsinmi? Bu faqat mahsulot mavjud bo'lmaganda ishlatiladi va reytingga ta'sir qiladi.")) {
+    if (!confirm(this.i18n.t('sellerOrders.cancelConfirm'))) {
       return;
     }
     this.bulkUpdate(group, OrderItemStatus.Cancelled);
@@ -134,7 +132,7 @@ export class SellerOrders {
   protected formatDate(iso: string): string {
     const d = new Date(iso);
     const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    return `${d.getDate()}-${UZ_MONTHS[d.getMonth()]}, ${time}`;
+    return `${d.getDate()}-${this.i18n.month(d.getMonth())}, ${time}`;
   }
 
   private bulkUpdate(group: OrderGroup, target: OrderItemStatus, tracking?: string): void {

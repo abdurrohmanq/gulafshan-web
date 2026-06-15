@@ -21,10 +21,11 @@ export class CustomerShell {
   /** Account dropdown ochiq holati. */
   protected readonly menuOpen = signal(false);
 
-  /** Avatar harfi (fullName yoki "G"). */
-  protected readonly initial = computed(() =>
-    (this.auth.currentUser()?.fullName?.trim() || 'G')[0].toUpperCase(),
-  );
+  /** Ko'rsatiladigan ism (sotuvchi → Identity profili). Manba: SellerStatusService. */
+  protected readonly displayName = this.sellerStatus.displayName;
+
+  /** Avatar harfi (ism yoki "G"). */
+  protected readonly initial = computed(() => (this.displayName() || 'G')[0].toUpperCase());
 
   constructor() {
     // Kirilganda sotuvchi holatini yuklaymiz; chiqilganda tozalaymiz.

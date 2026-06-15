@@ -10,6 +10,7 @@ import {
   AddVariantRequest,
   CreateProductRequest,
   UpdateProductRequest,
+  UpdateVariantRequest,
 } from './models/product-write.models';
 import { PagedList } from './models/paging.models';
 import { ProductListItem } from './models/product.models';
@@ -111,6 +112,16 @@ export class ProductsApiService {
   /** `POST /products/{id}/variants` — qo'shimcha variant. */
   addVariant(productId: string, request: AddVariantRequest): Observable<string> {
     return this.http.post<string>(`${this.baseUrl}/${productId}/variants`, request);
+  }
+
+  /** `PUT /products/variants/{variantId}` — variantni yangilash. */
+  updateVariant(variantId: string, request: UpdateVariantRequest): Observable<void> {
+    return this.http.put<void>(`${environment.marketplaceApiUrl}/products/variants/${variantId}`, request);
+  }
+
+  /** `DELETE /products/variants/{variantId}` — variantni o'chirish. */
+  removeVariant(variantId: string): Observable<void> {
+    return this.http.delete<void>(`${environment.marketplaceApiUrl}/products/variants/${variantId}`);
   }
 
   /**
