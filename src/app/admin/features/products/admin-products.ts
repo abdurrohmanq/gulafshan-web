@@ -3,17 +3,20 @@ import { ProductsApiService } from '@core/api/products-api.service';
 import { ProductListItem } from '@core/api/models/product.models';
 import { UiPaginator } from '@shared/ui/paginator/paginator';
 import { PricePipe } from '@shared/pipes/price.pipe';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
+import { I18nService } from '@core/i18n/i18n.service';
 
 const PAGE_SIZE = 12;
 
 /** Admin — barcha mahsulotlar: qidiruv (nom contains, server) + pagination + o'chirish. */
 @Component({
   selector: 'app-admin-products',
-  imports: [UiPaginator, PricePipe],
+  imports: [UiPaginator, PricePipe, TranslatePipe],
   templateUrl: './admin-products.html',
 })
 export class AdminProducts {
   private readonly api = inject(ProductsApiService);
+  private readonly i18n = inject(I18nService);
 
   protected readonly pageSize = PAGE_SIZE;
   protected readonly items = signal<ProductListItem[]>([]);
@@ -44,7 +47,7 @@ export class AdminProducts {
   }
 
   protected delete(product: ProductListItem): void {
-    if (!confirm(`"${product.name}" mahsuloti o'chirilsinmi? Bu amalni qaytarib bo'lmaydi.`)) return;
+    if (!confirm(this.i18n.t('sellerProducts.deleteConfirm', { name: product.name }))) return;
     this.deletingId.set(product.id);
     this.api.delete(product.id).subscribe({
       next: () => {

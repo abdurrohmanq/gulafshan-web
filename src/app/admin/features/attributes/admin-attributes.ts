@@ -9,6 +9,8 @@ import {
   CategoryTreeNode,
 } from '@core/api/models/category.models';
 import { UiField } from '@shared/ui/form/field';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
+import { I18nService } from '@core/i18n/i18n.service';
 import { slugify } from '@shared/utils/slugify';
 
 interface FlatCategory {
@@ -16,22 +18,23 @@ interface FlatCategory {
   label: string;
 }
 
-const TYPE_OPTIONS: readonly { value: AttributeType; label: string }[] = [
-  { value: AttributeType.Text, label: 'Matn' },
-  { value: AttributeType.Number, label: 'Son' },
-  { value: AttributeType.Boolean, label: "Ha/Yo'q" },
-  { value: AttributeType.Select, label: 'Tanlov' },
+const TYPE_OPTIONS: readonly { value: AttributeType; labelKey: string }[] = [
+  { value: AttributeType.Text, labelKey: 'adminAttrs.type.text' },
+  { value: AttributeType.Number, labelKey: 'adminAttrs.type.number' },
+  { value: AttributeType.Boolean, labelKey: 'adminAttrs.type.boolean' },
+  { value: AttributeType.Select, labelKey: 'adminAttrs.type.select' },
 ];
 
 /** Admin — kategoriya atributlari: kategoriya tanlab, atribut qo'shish/tahrirlash/o'chirish. */
 @Component({
   selector: 'app-admin-attributes',
-  imports: [ReactiveFormsModule, UiField],
+  imports: [ReactiveFormsModule, UiField, TranslatePipe],
   templateUrl: './admin-attributes.html',
 })
 export class AdminAttributes {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(CategoriesApiService);
+  private readonly i18n = inject(I18nService);
 
   protected readonly attributeType = AttributeType;
   protected readonly typeOptions = TYPE_OPTIONS;
@@ -81,7 +84,8 @@ export class AdminAttributes {
   }
 
   protected typeLabel(type: AttributeType): string {
-    return TYPE_OPTIONS.find((t) => t.value === type)?.label ?? '';
+    const key = TYPE_OPTIONS.find((t) => t.value === type)?.labelKey;
+    return key ? this.i18n.t(key) : '';
   }
 
   protected openCreate(): void {
@@ -114,7 +118,7 @@ export class AdminAttributes {
   }
 
   protected delete(attr: CategoryAttribute): void {
-    if (!confirm(`"${attr.name}" atributi o'chirilsinmi?`)) return;
+    if (!confirm(this.i18n.t('adminAttrs.deleteConfirm', { name: attr.name }))) return;
     this.api.deleteAttribute(attr.id).subscribe({ next: () => this.loadAttributes() });
   }
 
@@ -125,7 +129,7 @@ export class AdminAttributes {
 
     if (this.form.invalid || (isSelect && options.length === 0)) {
       this.form.markAllAsTouched();
-      this.errorMessage.set(isSelect && options.length === 0 ? 'Tanlov uchun kamida bitta variant kiriting.' : "Majburiy maydonlarni to'ldiring.");
+      this.errorMessage.set(this.i18n.t(isSelect && options.length === 0 ? 'adminAttrs.selectOptionsRequired' : 'common.fillRequired'));
       return;
     }
 
@@ -155,7 +159,7 @@ export class AdminAttributes {
       },
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
-        this.errorMessage.set(error.error?.detail ?? 'Saqlashda xatolik yuz berdi.');
+        this.errorMessage.set(error.error?.detail ?? this.i18n.t('account.profile.saveError'));
       },
     });
   }

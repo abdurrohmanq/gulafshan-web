@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AdminIcon, AdminIconName } from '../../ui/admin-icon';
 import { ADMIN_NAV, AdminNavItem } from '../../core/admin-nav';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 /**
  * Hali ishlab chiqilmagan admin sahifalari uchun joy egasi. Sarlavha/ikonka joriy
@@ -9,13 +10,13 @@ import { ADMIN_NAV, AdminNavItem } from '../../core/admin-nav';
  */
 @Component({
   selector: 'app-admin-placeholder',
-  imports: [AdminIcon],
+  imports: [AdminIcon, TranslatePipe],
   templateUrl: './admin-placeholder.html',
 })
 export class AdminPlaceholder {
   private readonly route = inject(ActivatedRoute);
 
-  protected readonly label: string;
+  protected readonly labelKey: string;
   protected readonly icon: AdminIconName;
 
   constructor() {
@@ -23,7 +24,7 @@ export class AdminPlaceholder {
     const item = ADMIN_NAV.find(
       (n): n is AdminNavItem => n.type === 'item' && n.key === key,
     );
-    this.label = item?.label ?? 'Sahifa';
+    this.labelKey = item?.labelKey ?? 'adminPlaceholder.defaultLabel';
     this.icon = item?.icon ?? 'grid';
   }
 }

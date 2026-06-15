@@ -1,7 +1,7 @@
 <div class="px-9 py-8">
   <div class="mb-6">
-    <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">Sotuvchi arizalari</h1>
-    <p class="mt-[7px] text-[14px] text-neutral-500">Yangi sotuvchilarni tasdiqlash yoki rad etish.</p>
+    <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">{{ 'adminApps.title' | translate }}</h1>
+    <p class="mt-[7px] text-[14px] text-neutral-500">{{ 'adminApps.subtitle' | translate }}</p>
   </div>
 
   <!-- Status tablari -->
@@ -10,7 +10,7 @@
       <button type="button" (click)="selectTab(tab.status)"
         class="relative flex items-center gap-2 px-3.5 py-3 text-[13.5px] transition-colors duration-fast"
         [class]="activeTab() === tab.status ? 'font-semibold text-primary-700' : 'font-medium text-neutral-500'">
-        {{ tab.label }}
+        {{ tab.labelKey | translate }}
         @if (count(tab.status) > 0) {
           <span class="grid h-[18px] min-w-[18px] place-items-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums"
             [class]="tab.status === status.Pending ? 'bg-terracotta text-neutral-0'
@@ -33,16 +33,16 @@
     </div>
   } @else if (items().length === 0) {
     <div class="flex flex-col items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-16 text-center">
-      <p class="text-body font-medium text-neutral-700">Bu bo'limda ariza yo'q</p>
+      <p class="text-body font-medium text-neutral-700">{{ 'adminApps.empty' | translate }}</p>
     </div>
   } @else {
     <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
       <!-- Header -->
       <div class="hidden grid-cols-[1.5fr_1.2fr_1fr_auto] gap-4 border-b border-neutral-200 bg-neutral-100 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-neutral-500 md:grid">
-        <span>Sotuvchi</span>
-        <span>Do'kon</span>
-        <span>Sana</span>
-        <span class="text-right">Amal</span>
+        <span>{{ 'adminApps.col.seller' | translate }}</span>
+        <span>{{ 'adminApps.col.store' | translate }}</span>
+        <span>{{ 'adminApps.col.date' | translate }}</span>
+        <span class="text-right">{{ 'adminApps.col.action' | translate }}</span>
       </div>
 
       @for (s of items(); track s.id; let last = $last) {
@@ -57,7 +57,7 @@
           <div class="min-w-0">
             <p class="truncate text-[13.5px] text-neutral-700">{{ s.storeName }}</p>
             @if (s.status === status.Rejected && s.rejectionReason) {
-              <p class="truncate text-[12px] text-terracotta">Sabab: {{ s.rejectionReason }}</p>
+              <p class="truncate text-[12px] text-terracotta">{{ 'account.reason' | translate: { reason: s.rejectionReason } }}</p>
             }
           </div>
           <!-- Sana -->
@@ -68,21 +68,21 @@
               @case (status.Pending) {
                 <button type="button" (click)="openReject(s)"
                   class="rounded-md border border-neutral-200 px-3.5 py-2 text-[13px] font-medium text-terracotta transition-colors duration-fast hover:bg-terracotta/5">
-                  Rad etish
+                  {{ 'adminApps.reject' | translate }}
                 </button>
                 <button type="button" (click)="openApprove(s)"
                   class="rounded-md bg-primary-700 px-3.5 py-2 text-[13px] font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
-                  Tasdiqlash
+                  {{ 'adminApps.approve' | translate }}
                 </button>
               }
               @case (status.Active) {
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-primary-100 px-2.5 py-1 text-[12px] font-medium text-primary-700">
-                  <span class="h-1.5 w-1.5 rounded-full bg-primary-500"></span>Faol
+                  <span class="h-1.5 w-1.5 rounded-full bg-primary-500"></span>{{ 'seller.statusActive' | translate }}
                 </span>
               }
               @case (status.Rejected) {
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-terracotta/10 px-2.5 py-1 text-[12px] font-medium text-terracotta">
-                  <span class="h-1.5 w-1.5 rounded-full bg-terracotta"></span>Rad etilgan
+                  <span class="h-1.5 w-1.5 rounded-full bg-terracotta"></span>{{ 'adminApps.statusRejected' | translate }}
                 </span>
               }
             }
@@ -102,19 +102,17 @@
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 p-4 backdrop-blur-sm" (click)="closeModal()">
     <div class="w-full max-w-[440px] rounded-lg bg-neutral-0 p-6 shadow-dropdown" (click)="$event.stopPropagation()">
       @if (m.type === 'approve') {
-        <h2 class="font-serif text-h3 text-neutral-900">Arizani tasdiqlash</h2>
+        <h2 class="font-serif text-h3 text-neutral-900">{{ 'adminApps.approveTitle' | translate }}</h2>
         <p class="mt-2 text-small text-neutral-700">
-          <span class="font-semibold">{{ fullName(m.seller) }}</span> — "{{ m.seller.storeName }}" do'koni tasdiqlanadi.
-          Sotuvchi savdo qila boshlaydi va do'koni faollashadi.
+          <span class="font-semibold">{{ fullName(m.seller) }}</span>{{ 'adminApps.approveText' | translate: { store: m.seller.storeName } }}
         </p>
       } @else {
-        <h2 class="font-serif text-h3 text-neutral-900">Arizani rad etish</h2>
+        <h2 class="font-serif text-h3 text-neutral-900">{{ 'adminApps.rejectTitle' | translate }}</h2>
         <p class="mt-2 text-small text-neutral-700">
-          <span class="font-semibold">{{ fullName(m.seller) }}</span> — "{{ m.seller.storeName }}". Rad etish sababini yozing
-          (sotuvchiga ko'rinadi).
+          <span class="font-semibold">{{ fullName(m.seller) }}</span>{{ 'adminApps.rejectText' | translate: { store: m.seller.storeName } }}
         </p>
         <textarea [value]="rejectReason()" (input)="onReasonInput($event)" rows="3"
-          placeholder="Masalan: hujjatlar to'liq emas..."
+          [placeholder]="'adminApps.reasonPlaceholder' | translate"
           class="mt-3 w-full rounded-md border border-neutral-200 bg-neutral-0 px-3.5 py-2.5 text-body text-neutral-900 outline-none transition-colors duration-fast focus:border-primary-500"></textarea>
       }
 
@@ -125,17 +123,17 @@
       <div class="mt-5 flex justify-end gap-2.5">
         <button type="button" (click)="closeModal()" [disabled]="submitting()"
           class="rounded-md border border-neutral-200 px-4 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100 disabled:opacity-50">
-          Bekor qilish
+          {{ 'common.cancel' | translate }}
         </button>
         @if (m.type === 'approve') {
           <button type="button" (click)="confirmApprove()" [disabled]="submitting()"
             class="rounded-md bg-primary-700 px-4 py-2.5 text-small font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-60">
-            {{ submitting() ? 'Tasdiqlanmoqda...' : 'Tasdiqlash' }}
+            {{ (submitting() ? 'adminApps.approving' : 'adminApps.approve') | translate }}
           </button>
         } @else {
           <button type="button" (click)="confirmReject()" [disabled]="submitting()"
             class="rounded-md bg-terracotta px-4 py-2.5 text-small font-medium text-neutral-0 transition-colors duration-fast hover:opacity-90 disabled:opacity-60">
-            {{ submitting() ? 'Rad etilmoqda...' : 'Rad etish' }}
+            {{ (submitting() ? 'adminApps.rejecting' : 'adminApps.reject') | translate }}
           </button>
         }
       </div>

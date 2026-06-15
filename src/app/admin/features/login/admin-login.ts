@@ -3,17 +3,20 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '@core/auth/auth.service';
+import { I18nService } from '@core/i18n/i18n.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 /** Admin paneliga kirish (email + parol — Identity /auth/login). */
 @Component({
   selector: 'app-admin-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TranslatePipe],
   templateUrl: './admin-login.html',
 })
 export class AdminLogin {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
 
   protected readonly loading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -39,12 +42,12 @@ export class AdminLogin {
           void this.router.navigateByUrl('/admin/dashboard');
         } else {
           this.auth.logout();
-          this.errorMessage.set('Sizda admin paneliga ruxsat yo‘q.');
+          this.errorMessage.set(this.i18n.t('adminLogin.noAccess'));
         }
       },
       error: (error: HttpErrorResponse) => {
         this.loading.set(false);
-        this.errorMessage.set(error.error?.detail ?? "Email yoki parol noto‘g‘ri.");
+        this.errorMessage.set(error.error?.detail ?? this.i18n.t('adminLogin.invalidCreds'));
       },
     });
   }

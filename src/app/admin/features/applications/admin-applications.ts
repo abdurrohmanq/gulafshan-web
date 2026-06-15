@@ -5,32 +5,34 @@ import { SellersApiService } from '@core/api/sellers-api.service';
 import { SellerApplication, SellerStatus } from '@core/api/models/seller.models';
 import { AdminCountsService } from '../../core/admin-counts.service';
 import { UiPaginator } from '@shared/ui/paginator/paginator';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
+import { I18nService } from '@core/i18n/i18n.service';
 
 interface StatusTab {
   status: SellerStatus;
-  label: string;
+  labelKey: string;
 }
 
 const TABS: readonly StatusTab[] = [
-  { status: SellerStatus.Pending, label: 'Kutilmoqda' },
-  { status: SellerStatus.Active, label: 'Tasdiqlangan' },
-  { status: SellerStatus.Rejected, label: 'Rad etilgan' },
+  { status: SellerStatus.Pending, labelKey: 'adminApps.tab.pending' },
+  { status: SellerStatus.Active, labelKey: 'adminApps.tab.approved' },
+  { status: SellerStatus.Rejected, labelKey: 'adminApps.tab.rejected' },
 ];
 
 const PAGE_SIZE = 10;
-const UZ_MONTHS = ['yan', 'fev', 'mar', 'apr', 'may', 'iyun', 'iyul', 'avg', 'sen', 'okt', 'noy', 'dek'];
 
 type ModalState = { type: 'approve' | 'reject'; seller: SellerApplication } | null;
 
 /** Admin — sotuvchi arizalari: status tablari, tasdiqlash/rad etish modallar bilan. */
 @Component({
   selector: 'app-admin-applications',
-  imports: [UiPaginator],
+  imports: [UiPaginator, TranslatePipe],
   templateUrl: './admin-applications.html',
 })
 export class AdminApplications {
   private readonly api = inject(SellersApiService);
   private readonly adminCounts = inject(AdminCountsService);
+  private readonly i18n = inject(I18nService);
 
   protected readonly status = SellerStatus;
   protected readonly tabs = TABS;
@@ -63,7 +65,7 @@ export class AdminApplications {
 
   protected formatDate(iso: string): string {
     const d = new Date(iso);
-    return `${d.getDate()}-${UZ_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    return `${d.getDate()}-${this.i18n.month(d.getMonth())} ${d.getFullYear()}`;
   }
 
   protected selectTab(status: SellerStatus): void {
@@ -105,7 +107,7 @@ export class AdminApplications {
     if (current?.type !== 'reject') return;
     const reason = this.rejectReason().trim();
     if (!reason) {
-      this.errorMessage.set('Rad etish sababini kiriting.');
+      this.errorMessage.set(this.i18n.t('adminApps.reasonRequired'));
       return;
     }
     this.run(this.api.reject(current.seller.id, reason));
@@ -127,7 +129,7 @@ export class AdminApplications {
       },
       error: (error: HttpErrorResponse) => {
         this.submitting.set(false);
-        this.errorMessage.set(error.error?.detail ?? 'Amalni bajarishda xatolik.');
+        this.errorMessage.set(error.error?.detail ?? this.i18n.t('adminApps.actionError'));
       },
     });
   }

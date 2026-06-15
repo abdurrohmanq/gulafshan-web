@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
+import { UiLangSwitcher } from '@shared/ui/lang-switcher/lang-switcher';
 import { AdminIcon, AdminIconName } from '../../ui/admin-icon';
 import { AdminNavEntry, navFor } from '../../core/admin-nav';
 import { AdminCountsService } from '../../core/admin-counts.service';
@@ -8,22 +10,24 @@ import { AdminCountsService } from '../../core/admin-counts.service';
 interface AdminNotif {
   icon: AdminIconName;
   tone: 'terracotta' | 'amber';
-  title: string;
+  titleKey: string;
   text: string;
   time: string;
 }
 
 const NOTIFS: readonly AdminNotif[] = [
-  { icon: 'usercheck', tone: 'terracotta', title: 'Yangi sotuvchi arizasi', text: 'Aziz Karimov — "Toshkent Gullari"', time: '5 daq' },
-  { icon: 'flag', tone: 'terracotta', title: 'Yangi shikoyat', text: 'Mahsulot ustidan — #GF-10477', time: '22 daq' },
-  { icon: 'wallet', tone: 'amber', title: "Payout so'rovi", text: '"Green House" — 1.8M so\'m', time: '1 soat' },
-  { icon: 'usercheck', tone: 'terracotta', title: 'Yangi sotuvchi arizasi', text: 'Dilnoza Rasulova — "Flora Shop"', time: '2 soat' },
+  { icon: 'usercheck', tone: 'terracotta', titleKey: 'admin.notif.newApplication', text: 'Aziz Karimov — "Toshkent Gullari"', time: '5 daq' },
+  { icon: 'flag', tone: 'terracotta', titleKey: 'admin.notif.newComplaint', text: 'Mahsulot ustidan — #GF-10477', time: '22 daq' },
+  { icon: 'wallet', tone: 'amber', titleKey: 'admin.notif.payoutRequest', text: '"Green House" — 1.8M so\'m', time: '1 soat' },
+  { icon: 'usercheck', tone: 'terracotta', titleKey: 'admin.notif.newApplication', text: 'Dilnoza Rasulova — "Flora Shop"', time: '2 soat' },
 ];
+
+const PROFILE_MENU: readonly string[] = ['admin.profile.myProfile', 'admin.nav.settings', 'admin.profile.help'];
 
 /** Admin paneli layout: sidebar (rolga qarab) + topbar + kontent. Dizayn: admin-ui.jsx (AdminShell). */
 @Component({
   selector: 'app-admin-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, AdminIcon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AdminIcon, TranslatePipe, UiLangSwitcher],
   templateUrl: './admin-shell.html',
 })
 export class AdminShell {
@@ -31,6 +35,7 @@ export class AdminShell {
   private readonly counts = inject(AdminCountsService);
 
   protected readonly notifs = NOTIFS;
+  protected readonly profileMenu = PROFILE_MENU;
   protected readonly notifOpen = signal(false);
   protected readonly profOpen = signal(false);
 

@@ -49,6 +49,11 @@ export const SELLER_ROUTES: Routes = [
           import('./products/variants/product-variants').then((m) => m.ProductVariantsPage),
         title: 'Variantlar — Seller',
       },
+      {
+        path: 'settings',
+        loadComponent: () => import('./settings/seller-settings').then((m) => m.SellerSettings),
+        title: "Do'kon sozlamalari — Seller",
+      },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],
   },

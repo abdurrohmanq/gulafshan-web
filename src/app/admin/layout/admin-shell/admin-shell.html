@@ -4,7 +4,7 @@
     <!-- Logo -->
     <div class="flex items-baseline gap-2 px-[22px] pb-4 pt-5">
       <span class="font-serif text-[21px] font-semibold leading-none tracking-tight text-primary-700">Gulafshan</span>
-      <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500">Admin</span>
+      <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500">{{ 'admin.badge' | translate }}</span>
     </div>
     <div class="mx-4 h-px bg-neutral-200"></div>
 
@@ -13,9 +13,9 @@
       @for (entry of navItems(); track entry.type === 'item' ? entry.key : $index) {
         @if (entry.type === 'section') {
           <div class="flex items-center gap-1.5 px-3 pb-1.5 pt-4">
-            <span class="text-[11px] font-semibold uppercase tracking-[0.09em] text-neutral-500">{{ entry.label }}</span>
+            <span class="text-[11px] font-semibold uppercase tracking-[0.09em] text-neutral-500">{{ entry.labelKey | translate }}</span>
             @if (entry.sa) {
-              <span title="Faqat SuperAdmin" class="grid h-4 w-4 place-items-center rounded-[5px] bg-primary-100 text-[10px] font-bold text-primary-700">S</span>
+              <span [title]="'admin.onlySuperAdmin' | translate" class="grid h-4 w-4 place-items-center rounded-[5px] bg-primary-100 text-[10px] font-bold text-primary-700">S</span>
             }
           </div>
         } @else {
@@ -31,9 +31,9 @@
             <span [class]="rla.isActive ? 'text-primary-700' : 'text-neutral-700'">
               <admin-icon [name]="entry.icon" [size]="19" />
             </span>
-            <span class="flex-1 text-[13.5px]" [class]="rla.isActive ? 'font-semibold text-primary-700' : 'font-medium text-neutral-700'">{{ entry.label }}</span>
+            <span class="flex-1 text-[13.5px]" [class]="rla.isActive ? 'font-semibold text-primary-700' : 'font-medium text-neutral-700'">{{ entry.labelKey | translate }}</span>
             @if (entry.sa) {
-              <span title="Faqat SuperAdmin" class="grid h-4 w-4 flex-shrink-0 place-items-center rounded-[5px] bg-primary-100 text-[10px] font-bold text-primary-700">S</span>
+              <span [title]="'admin.onlySuperAdmin' | translate" class="grid h-4 w-4 flex-shrink-0 place-items-center rounded-[5px] bg-primary-100 text-[10px] font-bold text-primary-700">S</span>
             }
             @if (entry.badge) {
               <span class="grid h-[18px] min-w-[18px] flex-shrink-0 place-items-center rounded-full bg-terracotta px-1.5 text-[11px] font-semibold tabular-nums text-neutral-0">{{ entry.badge }}</span>
@@ -46,8 +46,8 @@
     <!-- Footer -->
     <div class="mx-4 h-px bg-neutral-200"></div>
     <div class="flex flex-col gap-0.5 px-[22px] pb-4 pt-3">
-      <span class="text-[12px] font-medium text-neutral-500">Gulafshan Admin · v1.0</span>
-      <span class="text-[11.5px] text-neutral-500">Ichki tizim · maxfiy</span>
+      <span class="text-[12px] font-medium text-neutral-500">{{ 'admin.footerVersion' | translate }}</span>
+      <span class="text-[11.5px] text-neutral-500">{{ 'admin.footerInternal' | translate }}</span>
     </div>
   </aside>
 
@@ -58,7 +58,7 @@
       <!-- Search -->
       <div class="flex max-w-[460px] flex-1 items-center gap-2.5 rounded-md bg-neutral-100 px-3.5 py-2.5 text-neutral-500">
         <admin-icon name="search" [size]="17" />
-        <span class="flex-1 truncate text-[14px]">Buyurtma, sotuvchi, xaridor yoki mahsulot qidirish…</span>
+        <span class="flex-1 truncate text-[14px]">{{ 'admin.searchPlaceholder' | translate }}</span>
         <span class="rounded-[5px] border border-neutral-200 bg-neutral-0 px-1.5 py-0.5 text-[11px] font-medium">⌘K</span>
       </div>
 
@@ -66,7 +66,7 @@
 
       <!-- Notifications -->
       <div class="relative">
-        <button type="button" (click)="toggleNotif()" aria-label="Bildirishnomalar"
+        <button type="button" (click)="toggleNotif()" [attr.aria-label]="'admin.notifications' | translate"
           class="relative grid h-10 w-10 place-items-center rounded-md border border-neutral-200 text-neutral-700"
           [class.bg-neutral-100]="notifOpen()">
           <admin-icon name="bell" [size]="19" />
@@ -76,8 +76,8 @@
           <button type="button" tabindex="-1" aria-hidden="true" class="fixed inset-0 z-40 cursor-default" (click)="closeAll()"></button>
           <div class="absolute right-0 top-[calc(100%+8px)] z-50 w-[340px] overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 shadow-dropdown">
             <div class="flex items-center justify-between border-b border-neutral-200 px-4 py-3.5">
-              <span class="text-[14px] font-semibold text-neutral-900">Bildirishnomalar</span>
-              <span class="text-[12px] font-medium text-primary-600">11 yangi</span>
+              <span class="text-[14px] font-semibold text-neutral-900">{{ 'admin.notifications' | translate }}</span>
+              <span class="text-[12px] font-medium text-primary-600">{{ 'admin.notifNew' | translate: { count: 11 } }}</span>
             </div>
             @for (n of notifs; track $index) {
               <div class="flex cursor-pointer gap-3 border-b border-neutral-200 px-4 py-3 last:border-0 hover:bg-neutral-100">
@@ -86,16 +86,19 @@
                   <admin-icon [name]="n.icon" [size]="17" />
                 </span>
                 <div class="min-w-0 flex-1">
-                  <div class="text-[13px] font-semibold text-neutral-900">{{ n.title }}</div>
+                  <div class="text-[13px] font-semibold text-neutral-900">{{ n.titleKey | translate }}</div>
                   <div class="mt-0.5 text-[12px] text-neutral-500">{{ n.text }}</div>
                 </div>
                 <span class="flex-shrink-0 text-[11px] text-neutral-500">{{ n.time }}</span>
               </div>
             }
-            <button type="button" (click)="closeAll()" class="w-full bg-neutral-100 py-3 text-[13px] font-semibold text-primary-700">Barchasini ko'rish</button>
+            <button type="button" (click)="closeAll()" class="w-full bg-neutral-100 py-3 text-[13px] font-semibold text-primary-700">{{ 'admin.viewAll' | translate }}</button>
           </div>
         }
       </div>
+
+      <!-- Til tanlash -->
+      <ui-lang-switcher />
 
       <!-- Profile -->
       <div class="relative">
@@ -112,12 +115,12 @@
         @if (profOpen()) {
           <button type="button" tabindex="-1" aria-hidden="true" class="fixed inset-0 z-40 cursor-default" (click)="closeAll()"></button>
           <div class="absolute right-0 top-[calc(100%+8px)] z-50 w-[200px] overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 p-1.5 shadow-dropdown">
-            @for (item of ['Profilim', 'Sozlamalar', 'Yordam']; track item) {
-              <button type="button" (click)="closeAll()" class="block w-full rounded-sm px-3 py-2.5 text-left text-[13px] font-medium text-neutral-700 hover:bg-neutral-100">{{ item }}</button>
+            @for (item of profileMenu; track item) {
+              <button type="button" (click)="closeAll()" class="block w-full rounded-sm px-3 py-2.5 text-left text-[13px] font-medium text-neutral-700 hover:bg-neutral-100">{{ item | translate }}</button>
             }
             <div class="mx-1 my-1.5 h-px bg-neutral-200"></div>
             <button type="button" (click)="logout()" class="flex w-full items-center gap-2.5 rounded-sm px-3 py-2.5 text-left text-[13px] font-medium text-terracotta hover:bg-terracotta/10">
-              <admin-icon name="logout" [size]="16" /> Chiqish
+              <admin-icon name="logout" [size]="16" /> {{ 'header.logout' | translate }}
             </button>
           </div>
         }

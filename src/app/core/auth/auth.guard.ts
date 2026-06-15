@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { catchError, map, of, switchMap } from 'rxjs';
 import { UserRole } from './auth.models';
 import { AuthDialogService } from './auth-dialog.service';
 import { AuthService } from './auth.service';
@@ -30,6 +31,21 @@ export function roleGuard(role: UserRole): CanActivateFn {
       return router.parseUrl('/');
     }
 
-    return auth.currentUser()?.roles.includes(role) ? true : router.parseUrl('/');
+    if (!auth.currentUser()?.roles.includes(role)) {
+      return router.parseUrl('/');
+    }
+
+    // Seller roli `/users/me`'dan keladi va admin tasdiqlashidan keyin token yangilanmagan
+    // bo'lishi mumkin — bunda access token'da sellerId/storeId claim'lari yo'q va panel
+    // so'rovlari workcontext'da do'konsiz ketadi. Kirishdan oldin token'ni jim yangilaymiz.
+    if (role === UserRole.Seller && !auth.tokenHasSellerClaims()) {
+      return auth.refresh().pipe(
+        switchMap(() => auth.loadCurrentUser()),
+        map(() => true as const),
+        catchError(() => of(router.parseUrl('/'))),
+      );
+    }
+
+    return true;
   };
 }

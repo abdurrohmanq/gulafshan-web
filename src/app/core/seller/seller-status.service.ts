@@ -79,9 +79,11 @@ export class SellerStatusService {
     this.api.getMyStatus().subscribe({
       next: (status) => {
         this._status.set(status);
-        // Admin tasdiqlagan, lekin joriy token hali "Seller" rolisiz — jim refresh bilan
-        // yangi token (Seller roli + do'kon claim'lari) olamiz; qayta login shart emas.
-        if (status.status === SellerStatus.Active && !this.auth.isSeller() && !this.syncing) {
+        // Admin tasdiqlagan, lekin joriy access token'da do'kon claim'lari yo'q — jim refresh
+        // bilan yangi token (Seller roli + sellerId/storeId claim'lari) olamiz; qayta login shart emas.
+        // DIQQAT: `isSeller()` `/users/me`'dan keladi va token yangilanmasa ham `true` bo'ladi —
+        // shuning uchun token claim'larini tekshiramiz, rolni emas.
+        if (status.status === SellerStatus.Active && !this.auth.tokenHasSellerClaims() && !this.syncing) {
           this.syncSellerToken();
         }
         if (status.status === SellerStatus.Active) {

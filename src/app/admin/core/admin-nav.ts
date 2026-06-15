@@ -4,7 +4,7 @@ export type AdminRole = 'Admin' | 'SuperAdmin';
 
 export interface AdminNavSection {
   type: 'section';
-  label: string;
+  labelKey: string;
   /** Faqat SuperAdmin ko'radi. */
   sa?: boolean;
 }
@@ -13,7 +13,7 @@ export interface AdminNavItem {
   type: 'item';
   key: string;
   icon: AdminIconName;
-  label: string;
+  labelKey: string;
   badge?: number;
   sa?: boolean;
 }
@@ -22,30 +22,30 @@ export type AdminNavEntry = AdminNavSection | AdminNavItem;
 
 /** To'liq navigatsiya tuzilmasi (tartib muhim). Dizayn: admin-ui.jsx (NAV). */
 export const ADMIN_NAV: readonly AdminNavEntry[] = [
-  { type: 'item', key: 'dashboard', icon: 'grid', label: 'Dashboard' },
-  { type: 'section', label: 'Savdo' },
-  { type: 'item', key: 'orders', icon: 'receipt', label: 'Buyurtmalar', badge: 12 },
-  { type: 'item', key: 'payments', icon: 'card', label: "To'lovlar" },
-  { type: 'item', key: 'returns', icon: 'ret', label: 'Qaytarishlar', badge: 3 },
-  { type: 'section', label: 'Sotuvchilar' },
-  { type: 'item', key: 'applications', icon: 'usercheck', label: 'Arizalar', badge: 5 },
-  { type: 'item', key: 'sellers', icon: 'store', label: 'Sotuvchilar' },
-  { type: 'item', key: 'shops', icon: 'shop', label: "Do'konlar" },
-  { type: 'item', key: 'payout', icon: 'wallet', label: "To'lovlar (payout)", badge: 2 },
-  { type: 'section', label: 'Katalog' },
-  { type: 'item', key: 'products', icon: 'box', label: 'Mahsulotlar' },
-  { type: 'item', key: 'categories', icon: 'tree', label: 'Kategoriyalar' },
-  { type: 'item', key: 'attributes', icon: 'sliders', label: 'Atributlar' },
-  { type: 'section', label: 'Foydalanuvchilar' },
-  { type: 'item', key: 'customers', icon: 'users', label: 'Xaridorlar' },
-  { type: 'item', key: 'admins', icon: 'shield', label: 'Adminlar', sa: true },
-  { type: 'section', label: 'Moderatsiya' },
-  { type: 'item', key: 'reviews', icon: 'star', label: 'Sharhlar' },
-  { type: 'item', key: 'complaints', icon: 'flag', label: 'Shikoyatlar', badge: 4 },
-  { type: 'section', label: 'Tizim', sa: true },
-  { type: 'item', key: 'settings', icon: 'gear', label: 'Sozlamalar', sa: true },
-  { type: 'item', key: 'commission', icon: 'percent', label: 'Komissiya', sa: true },
-  { type: 'item', key: 'audit', icon: 'audit', label: 'Audit log', sa: true },
+  { type: 'item', key: 'dashboard', icon: 'grid', labelKey: 'admin.nav.dashboard' },
+  { type: 'section', labelKey: 'admin.section.sales' },
+  { type: 'item', key: 'orders', icon: 'receipt', labelKey: 'admin.nav.orders', badge: 12 },
+  { type: 'item', key: 'payments', icon: 'card', labelKey: 'admin.nav.payments' },
+  { type: 'item', key: 'returns', icon: 'ret', labelKey: 'admin.nav.returns', badge: 3 },
+  { type: 'section', labelKey: 'admin.section.sellers' },
+  { type: 'item', key: 'applications', icon: 'usercheck', labelKey: 'admin.nav.applications', badge: 5 },
+  { type: 'item', key: 'sellers', icon: 'store', labelKey: 'admin.nav.sellers' },
+  { type: 'item', key: 'shops', icon: 'shop', labelKey: 'admin.nav.shops' },
+  { type: 'item', key: 'payout', icon: 'wallet', labelKey: 'admin.nav.payout', badge: 2 },
+  { type: 'section', labelKey: 'admin.section.catalog' },
+  { type: 'item', key: 'products', icon: 'box', labelKey: 'admin.nav.products' },
+  { type: 'item', key: 'categories', icon: 'tree', labelKey: 'admin.nav.categories' },
+  { type: 'item', key: 'attributes', icon: 'sliders', labelKey: 'admin.nav.attributes' },
+  { type: 'section', labelKey: 'admin.section.users' },
+  { type: 'item', key: 'customers', icon: 'users', labelKey: 'admin.nav.customers' },
+  { type: 'item', key: 'admins', icon: 'shield', labelKey: 'admin.nav.admins', sa: true },
+  { type: 'section', labelKey: 'admin.section.moderation' },
+  { type: 'item', key: 'reviews', icon: 'star', labelKey: 'admin.nav.reviews' },
+  { type: 'item', key: 'complaints', icon: 'flag', labelKey: 'admin.nav.complaints', badge: 4 },
+  { type: 'section', labelKey: 'admin.section.system', sa: true },
+  { type: 'item', key: 'settings', icon: 'gear', labelKey: 'admin.nav.settings', sa: true },
+  { type: 'item', key: 'commission', icon: 'percent', labelKey: 'admin.nav.commission', sa: true },
+  { type: 'item', key: 'audit', icon: 'audit', labelKey: 'admin.nav.audit', sa: true },
 ];
 
 /** SuperAdmin-only route kalitlari (guard uchun). */

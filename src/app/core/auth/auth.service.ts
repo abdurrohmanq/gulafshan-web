@@ -24,6 +24,16 @@ export class AuthService {
   readonly isSeller = computed(
     () => this.currentUser()?.roles.includes(UserRole.Seller) ?? false,
   );
+
+  /**
+   * Access token ichida `storeId` claim bormi. Marketplace WorkContext aynan shu claim'ni
+   * o'qiydi — `isSeller()` esa `/users/me`'dan keladi (admin tasdiqlashidan keyin token
+   * yangilanmasa ham `true` bo'lib qoladi). Sotuvchi claim'lari token'da borligini
+   * tekshirish uchun shu signal ishlatiladi.
+   */
+  readonly tokenHasSellerClaims = computed(
+    () => this.decodeClaims(this.tokens.accessToken())?.['storeId'] != null,
+  );
   readonly isAdmin = computed(
     () => this.currentUser()?.roles.includes(UserRole.Admin) ?? false,
   );
@@ -82,5 +92,23 @@ export class AuthService {
     this.tokens.clear();
     this.currentUser.set(null);
     void this.router.navigateByUrl('/');
+  }
+
+  /** JWT payload'ini (claim'lar) ochadi. Imzo tekshirilmaydi — faqat claim'larni o'qish uchun. */
+  private decodeClaims(token: string | null): Record<string, unknown> | null {
+    const payload = token?.split('.')[1];
+    if (!payload) return null;
+    try {
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const json = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map((c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0'))
+          .join(''),
+      );
+      return JSON.parse(json) as Record<string, unknown>;
+    } catch {
+      return null;
+    }
   }
 }

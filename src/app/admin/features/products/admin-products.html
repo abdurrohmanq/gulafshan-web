@@ -1,13 +1,13 @@
 <div class="px-9 py-8">
   <div class="mb-6">
-    <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">Mahsulotlar</h1>
-    <p class="mt-[7px] text-[14px] text-neutral-500">Platformadagi barcha do'konlar mahsulotlari.</p>
+    <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">{{ 'admin.nav.products' | translate }}</h1>
+    <p class="mt-[7px] text-[14px] text-neutral-500">{{ 'adminProducts.subtitle' | translate }}</p>
   </div>
 
   <!-- Qidiruv -->
   <div class="mb-4 flex max-w-sm items-center gap-2 rounded-md border border-neutral-200 bg-neutral-0 px-3.5 py-2.5 text-neutral-500">
     <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5" /><path d="M12.4 12.4 L16.5 16.5" /></svg>
-    <input type="text" [value]="search()" (input)="onSearch($event)" placeholder="Mahsulot nomi bo'yicha qidirish..."
+    <input type="text" [value]="search()" (input)="onSearch($event)" [placeholder]="'adminProducts.searchPlaceholder' | translate"
       class="w-full bg-transparent text-[14px] text-neutral-900 outline-none placeholder:text-neutral-500" />
   </div>
 
@@ -19,16 +19,16 @@
     </div>
   } @else if (items().length === 0) {
     <div class="flex flex-col items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-16 text-center">
-      <p class="text-body font-medium text-neutral-700">Mahsulot topilmadi</p>
+      <p class="text-body font-medium text-neutral-700">{{ 'adminProducts.empty' | translate }}</p>
     </div>
   } @else {
     <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
       <div class="hidden grid-cols-[2fr_1.2fr_1fr_auto_auto] gap-4 border-b border-neutral-200 bg-neutral-100 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-neutral-500 md:grid">
-        <span>Mahsulot</span>
-        <span>Do'kon</span>
-        <span>Narx</span>
-        <span>Holat</span>
-        <span class="text-right">Amal</span>
+        <span>{{ 'adminProducts.col.product' | translate }}</span>
+        <span>{{ 'adminProducts.col.store' | translate }}</span>
+        <span>{{ 'adminProducts.col.price' | translate }}</span>
+        <span>{{ 'adminProducts.col.status' | translate }}</span>
+        <span class="text-right">{{ 'adminProducts.col.action' | translate }}</span>
       </div>
 
       @for (p of items(); track p.id; let last = $last) {
@@ -52,19 +52,19 @@
           <span class="truncate text-[13.5px] text-neutral-700">{{ p.storeName }}</span>
           <!-- Narx -->
           <span class="text-[13.5px] font-semibold tabular-nums text-neutral-900">
-            @if (p.price != null) { {{ p.price | price }} <span class="text-[12px] font-normal text-neutral-500">so'm</span> } @else { — }
+            @if (p.price != null) { {{ p.price | price }} <span class="text-[12px] font-normal text-neutral-500">{{ 'common.currency' | translate }}</span> } @else { — }
           </span>
           <!-- Holat -->
           <span class="inline-flex w-fit rounded-full px-2.5 py-1 text-[12px] font-medium"
             [class]="p.isInStock ? 'bg-primary-100 text-primary-700' : 'bg-terracotta/10 text-terracotta'">
-            {{ p.isInStock ? 'Sotuvda' : 'Tugagan' }}
+            {{ (p.isInStock ? 'sellerProducts.inStock' : 'sellerProducts.outOfStock') | translate }}
           </span>
           <!-- Amal -->
           <div class="flex items-center justify-start gap-1.5 md:justify-end">
             <a [href]="'/product/' + p.slug" target="_blank" rel="noopener"
-              class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700">Ko'rish</a>
+              class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700">{{ 'adminProducts.view' | translate }}</a>
             <button type="button" (click)="delete(p)" [disabled]="deletingId() === p.id"
-              class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-terracotta transition-colors duration-fast hover:bg-terracotta/5 disabled:opacity-50">O'chirish</button>
+              class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-terracotta transition-colors duration-fast hover:bg-terracotta/5 disabled:opacity-50">{{ 'common.delete' | translate }}</button>
           </div>
         </div>
       }

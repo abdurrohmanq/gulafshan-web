@@ -1,16 +1,16 @@
 <div class="px-9 py-8">
   <div>
-    <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">{{ label }}</h1>
-    <p class="mt-[7px] text-[14px] text-neutral-500">Bu bo'lim hali to'liq ishlab chiqilmagan.</p>
+    <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">{{ labelKey | translate }}</h1>
+    <p class="mt-[7px] text-[14px] text-neutral-500">{{ 'adminPlaceholder.subtitle' | translate }}</p>
   </div>
 
   <div class="mt-7 flex flex-col items-center gap-4 rounded-lg border border-dashed border-neutral-200 bg-neutral-100 px-6 py-[72px] text-center">
     <span class="grid h-16 w-16 place-items-center rounded-lg border border-neutral-200 bg-neutral-0 text-primary-500">
       <admin-icon [name]="icon" [size]="28" />
     </span>
-    <span class="font-serif text-[18px] font-medium text-neutral-900">{{ label }}</span>
+    <span class="font-serif text-[18px] font-medium text-neutral-900">{{ labelKey | translate }}</span>
     <span class="max-w-[360px] text-[14px] text-neutral-500">
-      Birinchi navbatda Dashboard tayyorlandi. Keyingi bosqichda bu sahifa to'liq jadval, filtr va modallar bilan ishlab chiqiladi.
+      {{ 'adminPlaceholder.body' | translate }}
     </span>
   </div>
 </div>

@@ -1,8 +1,10 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminIcon, AdminIconName } from '../../ui/admin-icon';
 import { CategoryDonut, DonutSegment } from './category-donut';
 import { ChartLabel, SalesLineChart } from './sales-line-chart';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
+import { I18nService } from '@core/i18n/i18n.service';
 
 type Period = 'Bugun' | 'Hafta' | 'Oy' | 'Yil';
 
@@ -68,13 +70,33 @@ const PERIOD_DATA: Record<Period, PeriodData> = {
   },
 };
 
-const CATEGORY_SEGMENTS: readonly DonutSegment[] = [
-  { label: "Xonaki o'simliklar", value: 38, color: '#1B4332' },
-  { label: "Guldor o'simliklar", value: 26, color: '#40916C' },
-  { label: 'Sukkulentlar', value: 16, color: '#95A985' },
-  { label: 'Daraxtlar', value: 12, color: '#E9C46A' },
-  { label: 'Aksessuarlar', value: 8, color: '#4A7BA6' },
+interface SegmentSeed {
+  labelKey: string;
+  value: number;
+  color: string;
+}
+
+const CATEGORY_SEGMENTS: readonly SegmentSeed[] = [
+  { labelKey: 'adminDash.seg.indoor', value: 38, color: '#1B4332' },
+  { labelKey: 'adminDash.seg.flowering', value: 26, color: '#40916C' },
+  { labelKey: 'adminDash.seg.succulents', value: 16, color: '#95A985' },
+  { labelKey: 'adminDash.seg.trees', value: 12, color: '#E9C46A' },
+  { labelKey: 'adminDash.seg.accessories', value: 8, color: '#4A7BA6' },
 ];
+
+const PERIOD_KEYS: Record<Period, string> = {
+  Bugun: 'adminDash.period.today',
+  Hafta: 'adminDash.period.week',
+  Oy: 'adminDash.period.month',
+  Yil: 'adminDash.period.year',
+};
+
+const SUBTITLE_KEYS: Record<Period, string> = {
+  Bugun: 'adminDash.subtitle.today',
+  Hafta: 'adminDash.subtitle.week',
+  Oy: 'adminDash.subtitle.month',
+  Yil: 'adminDash.subtitle.year',
+};
 
 interface KpiCardView {
   label: string;
@@ -104,9 +126,9 @@ interface ActivityView {
 }
 
 const ATTENTION: readonly AttentionView[] = [
-  { icon: 'usercheck', toneClass: 'text-terracotta', tileClass: 'bg-terracotta/10 text-terracotta', title: 'Yangi sotuvchi arizalari', sub: "Ko'rib chiqilmagan arizalar", count: 5, link: '/admin/applications' },
-  { icon: 'flag', toneClass: 'text-terracotta', tileClass: 'bg-terracotta/10 text-terracotta', title: 'Javobsiz shikoyatlar', sub: '24 soatdan ortiq kutmoqda', count: 4, link: '/admin/complaints' },
-  { icon: 'wallet', toneClass: 'text-[#A9802F]', tileClass: 'bg-[#FBF3DF] text-[#A9802F]', title: 'Kutilayotgan payout', sub: "To'lov tasdiqini kutmoqda", count: 2, link: '/admin/payout' },
+  { icon: 'usercheck', toneClass: 'text-terracotta', tileClass: 'bg-terracotta/10 text-terracotta', title: 'adminDash.att.applications', sub: 'adminDash.att.applicationsSub', count: 5, link: '/admin/applications' },
+  { icon: 'flag', toneClass: 'text-terracotta', tileClass: 'bg-terracotta/10 text-terracotta', title: 'adminDash.att.complaints', sub: 'adminDash.att.complaintsSub', count: 4, link: '/admin/complaints' },
+  { icon: 'wallet', toneClass: 'text-[#A9802F]', tileClass: 'bg-[#FBF3DF] text-[#A9802F]', title: 'adminDash.att.payout', sub: 'adminDash.att.payoutSub', count: 2, link: '/admin/payout' },
 ];
 
 const ACTIVITY: readonly ActivityView[] = [
@@ -121,12 +143,13 @@ const ACTIVITY: readonly ActivityView[] = [
 /** Admin boshqaruv paneli: KPI + grafiklar + diqqat + faollik. Dizayn: admin-dashboard.jsx. */
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [RouterLink, AdminIcon, SalesLineChart, CategoryDonut],
+  imports: [RouterLink, AdminIcon, SalesLineChart, CategoryDonut, TranslatePipe],
   templateUrl: './admin-dashboard.html',
 })
 export class AdminDashboard {
+  private readonly i18n = inject(I18nService);
+
   protected readonly periods = PERIODS;
-  protected readonly segments = CATEGORY_SEGMENTS;
   protected readonly attention = ATTENTION;
   protected readonly activity = ACTIVITY;
   protected readonly today = '14 iyun 2026, juma';
@@ -136,22 +159,24 @@ export class AdminDashboard {
 
   protected readonly data = computed(() => PERIOD_DATA[this.period()]);
 
-  protected readonly chartSubtitle = computed(() => {
-    switch (this.period()) {
-      case 'Bugun': return "Bugun, soatlar bo'yicha";
-      case 'Hafta': return 'Oxirgi 7 kun';
-      case 'Yil': return 'Oxirgi 12 oy';
-      default: return 'Oxirgi 30 kun';
-    }
-  });
+  /** Donut segment nomlari joriy tilda. */
+  protected readonly segments = computed<DonutSegment[]>(() =>
+    CATEGORY_SEGMENTS.map((s) => ({ label: this.i18n.t(s.labelKey), value: s.value, color: s.color })),
+  );
+
+  protected readonly chartSubtitleKey = computed(() => SUBTITLE_KEYS[this.period()]);
+
+  protected periodKey(period: Period): string {
+    return PERIOD_KEYS[period];
+  }
 
   protected readonly kpis = computed<KpiCardView[]>(() => {
     const k = this.data().kpis;
     return [
-      { label: 'Umumiy savdo', value: k.sales.value, unit: k.sales.unit, trend: k.sales.trend, icon: 'receipt', tile: 'bg-primary-100 text-primary-700' },
-      { label: 'Buyurtmalar', value: k.orders.value, trend: k.orders.trend, icon: 'box', tile: 'bg-[#E7EEF6] text-info' },
-      { label: 'Yangi sotuvchilar', value: k.sellers.value, trend: k.sellers.trend, icon: 'store', tile: 'bg-[#EEF1E9] text-[#5E7048]' },
-      { label: 'Komissiya daromadi', value: k.commission.value, unit: k.commission.unit, trend: k.commission.trend, icon: 'percent', tile: 'bg-[#FBF3DF] text-[#A9802F]' },
+      { label: 'adminDash.kpi.sales', value: k.sales.value, unit: k.sales.unit, trend: k.sales.trend, icon: 'receipt', tile: 'bg-primary-100 text-primary-700' },
+      { label: 'adminDash.kpi.orders', value: k.orders.value, trend: k.orders.trend, icon: 'box', tile: 'bg-[#E7EEF6] text-info' },
+      { label: 'adminDash.kpi.sellers', value: k.sellers.value, trend: k.sellers.trend, icon: 'store', tile: 'bg-[#EEF1E9] text-[#5E7048]' },
+      { label: 'adminDash.kpi.commission', value: k.commission.value, unit: k.commission.unit, trend: k.commission.trend, icon: 'percent', tile: 'bg-[#FBF3DF] text-[#A9802F]' },
     ];
   });
 

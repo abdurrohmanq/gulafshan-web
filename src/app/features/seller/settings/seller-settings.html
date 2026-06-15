@@ -1,0 +1,65 @@
+<div class="p-5 md:p-8">
+  <h1 class="mb-5 font-serif text-h2 text-neutral-900">{{ 'sellerSettings.title' | translate }}</h1>
+
+  <!-- Yashirin fayl tanlagich -->
+  <input #fileInput type="file" class="hidden" accept="image/jpeg,image/png,image/webp"
+    (change)="onFileSelected($event)" />
+
+  <div class="max-w-xl rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
+    <div class="mb-4 flex flex-col gap-0.5">
+      <span class="text-[15px] font-semibold text-neutral-900">{{ 'sellerSettings.logo' | translate }}</span>
+      <span class="text-[12.5px] text-neutral-500">{{ 'sellerSettings.logoHint' | translate }}</span>
+    </div>
+
+    @if (error(); as message) {
+      <div class="mb-4 rounded-md border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-small text-terracotta">
+        {{ message }}
+      </div>
+    }
+
+    <div class="flex items-center gap-5">
+      <!-- Logo / preview -->
+      <span class="grid h-24 w-24 flex-shrink-0 place-items-center overflow-hidden rounded-lg border border-neutral-200 bg-primary-100 font-serif text-3xl font-semibold text-primary-700">
+        @if (previewUrl(); as preview) {
+          <img [src]="preview" [alt]="storeName()" class="h-full w-full object-cover" />
+        } @else if (currentLogo(); as logo) {
+          <img [src]="logo" [alt]="storeName()" class="h-full w-full object-cover" />
+        } @else {
+          {{ storeInitial() }}
+        }
+      </span>
+
+      <!-- Amallar -->
+      <div class="flex flex-col items-start gap-2.5">
+        @if (selectedFile()) {
+          <!-- Tanlangan fayl — saqlash / bekor qilish -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" (click)="upload()" [disabled]="uploading()"
+              class="rounded-md bg-primary-700 px-4 py-2.5 text-small font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-60">
+              {{ (uploading() ? 'sellerSettings.uploading' : 'sellerSettings.uploadLogo') | translate }}
+            </button>
+            <button type="button" (click)="cancelPreview()" [disabled]="uploading()"
+              class="rounded-md border border-neutral-200 px-4 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100 disabled:opacity-50">
+              {{ 'common.cancel' | translate }}
+            </button>
+          </div>
+        } @else {
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" (click)="openPicker()"
+              class="inline-flex items-center gap-2 rounded-md border border-neutral-200 px-4 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700">
+              <ui-icon name="image" [size]="16" />
+              {{ (currentLogo() ? 'sellerSettings.changeLogo' : 'sellerSettings.uploadLogo') | translate }}
+            </button>
+            @if (currentLogo()) {
+              <button type="button" (click)="deleteLogo()" [disabled]="deleting()"
+                class="inline-flex items-center gap-2 rounded-md border border-neutral-200 px-4 py-2.5 text-small font-medium text-terracotta transition-colors duration-fast hover:bg-terracotta/5 disabled:opacity-50">
+                <ui-icon name="trash" [size]="16" />
+                {{ 'sellerSettings.deleteLogo' | translate }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

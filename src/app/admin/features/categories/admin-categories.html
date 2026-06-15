@@ -1,12 +1,12 @@
 <div class="px-9 py-8">
   <div class="mb-6 flex items-end justify-between gap-4">
     <div>
-      <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">Kategoriyalar</h1>
-      <p class="mt-[7px] text-[14px] text-neutral-500">Katalog daraxti — qo'shish, tahrirlash, o'chirish.</p>
+      <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">{{ 'admin.nav.categories' | translate }}</h1>
+      <p class="mt-[7px] text-[14px] text-neutral-500">{{ 'adminCats.subtitle' | translate }}</p>
     </div>
     <button type="button" (click)="openCreateRoot()"
       class="rounded-md bg-primary-700 px-4 py-2.5 text-[13px] font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
-      + Yangi kategoriya
+      + {{ 'adminCats.new' | translate }}
     </button>
   </div>
 
@@ -18,8 +18,8 @@
     </div>
   } @else if (tree().length === 0) {
     <div class="flex flex-col items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-16 text-center">
-      <p class="text-body font-medium text-neutral-700">Hali kategoriya yo'q</p>
-      <button type="button" (click)="openCreateRoot()" class="text-small font-medium text-primary-600 hover:text-primary-700">Birinchi kategoriyani qo'shing</button>
+      <p class="text-body font-medium text-neutral-700">{{ 'adminCats.empty' | translate }}</p>
+      <button type="button" (click)="openCreateRoot()" class="text-small font-medium text-primary-600 hover:text-primary-700">{{ 'adminCats.addFirst' | translate }}</button>
     </div>
   } @else {
     <div class="rounded-lg border border-neutral-200 bg-neutral-0 p-2">
@@ -35,10 +35,10 @@
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 p-4 backdrop-blur-sm" (click)="closeModal()">
     <div class="max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-lg bg-neutral-0 p-6 shadow-dropdown" (click)="$event.stopPropagation()">
       <h2 class="font-serif text-h3 text-neutral-900">
-        {{ m.mode === 'edit' ? 'Kategoriyani tahrirlash' : 'Yangi kategoriya' }}
+        {{ (m.mode === 'edit' ? 'adminCats.editTitle' : 'adminCats.createTitle') | translate }}
       </h2>
       @if (m.parentName) {
-        <p class="mt-1 text-small text-neutral-500">Ichki kategoriya: <span class="font-medium text-neutral-700">{{ m.parentName }}</span></p>
+        <p class="mt-1 text-small text-neutral-500">{{ 'adminCats.childOf' | translate }} <span class="font-medium text-neutral-700">{{ m.parentName }}</span></p>
       }
 
       @if (errorMessage(); as message) {
@@ -47,57 +47,57 @@
 
       <form [formGroup]="form" (ngSubmit)="save()" class="mt-5 flex flex-col gap-4">
         <div class="grid grid-cols-2 gap-3">
-          <ui-field label="Nomi (UZ)" required
-            [error]="form.controls.name.touched && form.controls.name.invalid ? 'Nom kiriting.' : null">
+          <ui-field [label]="'adminCats.nameUz' | translate" required
+            [error]="form.controls.name.touched && form.controls.name.invalid ? ('adminCats.nameError' | translate) : null">
             <input type="text" formControlName="name" class="field-input" placeholder="Xonaki o'simliklar" />
           </ui-field>
-          <ui-field label="Nomi (RU)" required
-            [error]="form.controls.nameRu.touched && form.controls.nameRu.invalid ? 'Nom kiriting.' : null">
+          <ui-field [label]="'adminCats.nameRu' | translate" required
+            [error]="form.controls.nameRu.touched && form.controls.nameRu.invalid ? ('adminCats.nameError' | translate) : null">
             <input type="text" formControlName="nameRu" class="field-input" placeholder="Комнатные растения" />
           </ui-field>
-          <ui-field label="Nomi (EN)" hint="Ixtiyoriy">
+          <ui-field [label]="'adminCats.nameEn' | translate" [hint]="'common.optional' | translate">
             <input type="text" formControlName="nameEn" class="field-input" placeholder="Houseplants" />
           </ui-field>
-          <ui-field label="Nomi (KA)" hint="Ixtiyoriy">
+          <ui-field [label]="'adminCats.nameKa' | translate" [hint]="'common.optional' | translate">
             <input type="text" formControlName="nameKa" class="field-input" placeholder="—" />
           </ui-field>
         </div>
 
-        <ui-field label="Slug" required
-          [error]="form.controls.slug.touched && form.controls.slug.invalid ? 'Slug kiriting.' : null">
+        <ui-field [label]="'adminCats.slug' | translate" required
+          [error]="form.controls.slug.touched && form.controls.slug.invalid ? ('adminCats.slugError' | translate) : null">
           <input type="text" formControlName="slug" class="field-input" placeholder="xonaki-osimliklar" />
         </ui-field>
 
-        <ui-field label="Tavsif" hint="Ixtiyoriy">
+        <ui-field [label]="'adminCats.description' | translate" [hint]="'common.optional' | translate">
           <textarea formControlName="description" rows="2" class="field-input" placeholder="Kategoriya haqida..."></textarea>
         </ui-field>
 
         <div class="grid grid-cols-2 gap-3">
-          <ui-field label="Tartib" hint="Kichik raqam yuqorida">
+          <ui-field [label]="'adminCats.sortOrder' | translate" [hint]="'adminCats.sortOrderHint' | translate">
             <input type="number" min="0" step="1" formControlName="sortOrder" class="field-input" placeholder="0" />
           </ui-field>
         </div>
 
         <label class="flex items-center gap-2.5">
           <input type="checkbox" formControlName="requiresCareGuide" class="h-4 w-4 rounded border-neutral-200 accent-primary-700" />
-          <span class="text-small text-neutral-700">Parvarish qo'llanmasi talab qilinadi</span>
+          <span class="text-small text-neutral-700">{{ 'adminCats.requiresCareGuide' | translate }}</span>
         </label>
 
         @if (m.mode === 'edit') {
           <label class="flex items-center gap-2.5">
             <input type="checkbox" formControlName="isActive" class="h-4 w-4 rounded border-neutral-200 accent-primary-700" />
-            <span class="text-small text-neutral-700">Faol (ko'rinadi)</span>
+            <span class="text-small text-neutral-700">{{ 'adminCats.active' | translate }}</span>
           </label>
         }
 
         <div class="mt-2 flex justify-end gap-2.5">
           <button type="button" (click)="closeModal()" [disabled]="saving()"
             class="rounded-md border border-neutral-200 px-4 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100 disabled:opacity-50">
-            Bekor qilish
+            {{ 'common.cancel' | translate }}
           </button>
           <button type="submit" [disabled]="saving()"
             class="rounded-md bg-primary-700 px-4 py-2.5 text-small font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-60">
-            {{ saving() ? 'Saqlanmoqda...' : 'Saqlash' }}
+            {{ (saving() ? 'common.saving' : 'common.save') | translate }}
           </button>
         </div>
       </form>

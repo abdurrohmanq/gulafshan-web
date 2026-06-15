@@ -5,6 +5,8 @@ import { Observable } from 'rxjs';
 import { CategoriesApiService } from '@core/api/categories-api.service';
 import { Category, CategoryTreeNode } from '@core/api/models/category.models';
 import { UiField } from '@shared/ui/form/field';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
+import { I18nService } from '@core/i18n/i18n.service';
 import { slugify } from '@shared/utils/slugify';
 import { AdminCategoryNode } from './admin-category-node';
 
@@ -16,12 +18,13 @@ interface ModalState {
 /** Admin — kategoriyalar daraxti: qo'shish (root/ichki), tahrirlash, o'chirish. */
 @Component({
   selector: 'app-admin-categories',
-  imports: [ReactiveFormsModule, UiField, AdminCategoryNode],
+  imports: [ReactiveFormsModule, UiField, AdminCategoryNode, TranslatePipe],
   templateUrl: './admin-categories.html',
 })
 export class AdminCategories {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(CategoriesApiService);
+  private readonly i18n = inject(I18nService);
 
   protected readonly tree = signal<CategoryTreeNode[]>([]);
   protected readonly loading = signal(true);
@@ -102,7 +105,7 @@ export class AdminCategories {
       },
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
-        this.errorMessage.set(error.error?.detail ?? 'Saqlashda xatolik yuz berdi.');
+        this.errorMessage.set(error.error?.detail ?? this.i18n.t('account.profile.saveError'));
       },
     });
   }
@@ -138,11 +141,11 @@ export class AdminCategories {
   }
 
   private doDelete(node: CategoryTreeNode): void {
-    if (!confirm(`"${node.name}" kategoriyasi o'chirilsinmi?`)) return;
+    if (!confirm(this.i18n.t('adminCats.deleteConfirm', { name: node.name }))) return;
     this.api.delete(node.id).subscribe({
       next: () => this.loadTree(),
       error: (error: HttpErrorResponse) =>
-        alert(error.error?.detail ?? "O'chirib bo'lmadi (ichki kategoriya yoki mahsuloti bor)."),
+        alert(error.error?.detail ?? this.i18n.t('adminCats.deleteError')),
     });
   }
 
