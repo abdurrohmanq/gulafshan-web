@@ -12,6 +12,7 @@ import { routes } from './app.routes';
 import { authInterceptor } from '@core/auth/auth.interceptor';
 import { AuthService } from '@core/auth/auth.service';
 import { TokenStorage } from '@core/auth/token-storage.service';
+import { I18nService } from '@core/i18n/i18n.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,6 +23,8 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
     ),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    // Tanlangan (yoki default) tilni ilova ko'rinishidan oldin yuklaymiz.
+    provideAppInitializer(() => inject(I18nService).init()),
     // Sahifa qayta yuklanganda token bo'lsa, foydalanuvchini tiklaymiz.
     provideAppInitializer(() => {
       const tokens = inject(TokenStorage);

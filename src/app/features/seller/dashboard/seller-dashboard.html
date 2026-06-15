@@ -1,0 +1,86 @@
+<div class="p-5 md:p-8">
+  <!-- Salomlashish -->
+  <div class="mb-6 flex flex-col gap-1">
+    <h1 class="font-serif text-h2 text-neutral-900">{{ 'sellerDash.greeting' | translate: { name: greetingName() } }}</h1>
+    <span class="text-small text-neutral-500">{{ today() }}</span>
+  </div>
+
+  <!-- Stat kartalar -->
+  <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <!-- Bugungi savdo -->
+    <div class="flex flex-col gap-2.5 rounded-lg border border-neutral-200 bg-neutral-0 p-5">
+      <span class="text-small font-medium text-neutral-500">{{ 'sellerDash.todaySales' | translate }}</span>
+      <span class="flex items-baseline gap-1.5">
+        <span class="text-[28px] font-bold tabular-nums leading-none text-neutral-900">{{ todaySales() | price }}</span>
+        <span class="text-small text-neutral-500">{{ 'common.currency' | translate }}</span>
+      </span>
+    </div>
+
+    <!-- Yangi buyurtmalar -->
+    <div class="flex flex-col gap-2.5 rounded-lg border border-neutral-200 bg-neutral-0 p-5">
+      <span class="text-small font-medium text-neutral-500">{{ 'sellerDash.newOrders' | translate }}</span>
+      <span class="text-[28px] font-bold tabular-nums leading-none text-neutral-900">{{ newOrders() }}</span>
+    </div>
+
+    <!-- Javobsiz savollar -->
+    <div class="flex flex-col gap-2.5 rounded-lg border border-neutral-200 bg-neutral-0 p-5">
+      <span class="text-small font-medium text-neutral-500">{{ 'sellerDash.unanswered' | translate }}</span>
+      <span class="text-[28px] font-bold tabular-nums leading-none"
+        [class.text-terracotta]="unanswered() > 0"
+        [class.text-neutral-900]="unanswered() === 0">{{ unanswered() }}</span>
+    </div>
+
+    <!-- Faol mahsulotlar -->
+    <div class="flex flex-col gap-2.5 rounded-lg border border-neutral-200 bg-neutral-0 p-5">
+      <span class="text-small font-medium text-neutral-500">{{ 'sellerDash.activeProducts' | translate }}</span>
+      <span class="text-[28px] font-bold tabular-nums leading-none text-neutral-900">{{ productCount() ?? '—' }}</span>
+      <a routerLink="/seller/products" class="text-small font-medium text-primary-600 hover:text-primary-700">{{ 'sellerDash.manage' | translate }}</a>
+    </div>
+  </div>
+
+  <!-- So'nggi buyurtmalar -->
+  <div class="mt-6 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
+    <div class="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+      <span class="text-[15px] font-semibold text-neutral-900">{{ 'sellerDash.recentOrders' | translate }}</span>
+    </div>
+
+    @if (ordersLoading()) {
+      <div class="divide-y divide-neutral-200">
+        @for (s of [1, 2, 3, 4]; track s) {
+          <div class="h-14 animate-pulse bg-neutral-0"></div>
+        }
+      </div>
+    } @else if (recentItems().length === 0) {
+      <div class="flex flex-col items-center gap-2 px-4 py-14 text-center">
+        <span class="grid h-14 w-14 place-items-center rounded-full bg-primary-50 text-primary-500">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 C12 3 7 8 7 13 A5 5 0 0 0 17 13 C17 8 12 3 12 3 Z" />
+          </svg>
+        </span>
+        <p class="text-body font-medium text-neutral-700">{{ 'sellerDash.empty' | translate }}</p>
+        <p class="max-w-xs text-small text-neutral-500">{{ 'sellerDash.emptyHint' | translate }}</p>
+      </div>
+    } @else {
+      <div class="divide-y divide-neutral-200">
+        @for (item of recentItems(); track item.id) {
+          @let badge = itemBadge(item.status);
+          <div class="flex items-center gap-3 px-5 py-3.5">
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-[13px] font-semibold tabular-nums text-neutral-900">{{ item.orderNumber }}</p>
+              <p class="truncate text-[12px] text-neutral-500">
+                {{ item.productName }}@if (item.variantInfo) {, {{ item.variantInfo }}} × {{ item.quantity }}
+              </p>
+            </div>
+            <span class="hidden flex-shrink-0 text-[13px] font-semibold tabular-nums text-neutral-900 sm:block">
+              {{ item.totalPrice | price }} <span class="text-[12px] font-normal text-neutral-500">so'm</span>
+            </span>
+            <span class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium" [class]="badge.chipClass">
+              <span class="h-1.5 w-1.5 rounded-full" [class]="badge.dotClass"></span>{{ badge.label }}
+            </span>
+            <span class="hidden w-14 flex-shrink-0 text-right text-[12px] text-neutral-500 md:block">{{ itemTime(item.placedAtUtc) }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

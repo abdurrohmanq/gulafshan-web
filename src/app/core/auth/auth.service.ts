@@ -1,15 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, map, switchMap, tap } from 'rxjs';
+import { Observable, finalize, map, shareReplay, switchMap, tap } from 'rxjs';
 import { environment } from '@env/environment';
-import {
-  AuthTokens,
-  CurrentUser,
-  LoginRequest,
-  RegisterRequest,
-  UserRole,
-} from './auth.models';
+import { AuthenticateRequest, AuthTokens, CurrentUser, LoginRequest, UserRole } from './auth.models';
 import { TokenStorage } from './token-storage.service';
 
 /**
@@ -33,7 +27,13 @@ export class AuthService {
   readonly isAdmin = computed(
     () => this.currentUser()?.roles.includes(UserRole.Admin) ?? false,
   );
+  readonly isSuperAdmin = computed(
+    () => this.currentUser()?.roles.includes(UserRole.SuperAdmin) ?? false,
+  );
+  /** Admin paneliga kira oladigan foydalanuvchi (Admin yoki SuperAdmin). */
+  readonly isAdminPanelUser = computed(() => this.isAdmin() || this.isSuperAdmin());
 
+  /** Email + parol orqali kirish (admin paneli). Identity `/auth/login`. */
   login(request: LoginRequest): Observable<AuthTokens> {
     return this.http.post<AuthTokens>(`${this.authUrl}/login`, request).pipe(
       tap((tokens) => this.tokens.setTokens(tokens)),
@@ -41,15 +41,35 @@ export class AuthService {
     );
   }
 
-  register(request: RegisterRequest): Observable<void> {
-    return this.http.post<void>(`${this.authUrl}/register`, request);
+  /** Telefon raqam orqali kirish/ro'yxatdan o'tish. Parol yo'q. */
+  authenticate(request: AuthenticateRequest): Observable<AuthTokens> {
+    return this.http.post<AuthTokens>(`${this.authUrl}/authenticate`, request).pipe(
+      tap((tokens) => this.tokens.setTokens(tokens)),
+      switchMap((tokens) => this.loadCurrentUser().pipe(map(() => tokens))),
+    );
   }
 
+  /** Bir vaqtda kelgan 401'lar uchun yagona refresh oqimi (token rotatsiyasi poygasi oldini oladi). */
+  private refreshInFlight: Observable<AuthTokens> | null = null;
+
+  /** Access token (1 kun) muddati o'tganda — refresh token (60 kun) bilan yangilash. */
   refresh(): Observable<AuthTokens> {
+    if (this.refreshInFlight) {
+      return this.refreshInFlight;
+    }
+
+    const accessToken = this.tokens.accessToken();
     const refreshToken = this.tokens.refreshToken();
-    return this.http
-      .post<AuthTokens>(`${this.authUrl}/refresh-token`, { refreshToken })
-      .pipe(tap((tokens) => this.tokens.setTokens(tokens)));
+
+    this.refreshInFlight = this.http
+      .post<AuthTokens>(`${this.authUrl}/refresh-token`, { accessToken, refreshToken })
+      .pipe(
+        tap((tokens) => this.tokens.setTokens(tokens)),
+        finalize(() => (this.refreshInFlight = null)),
+        shareReplay(1),
+      );
+
+    return this.refreshInFlight;
   }
 
   loadCurrentUser(): Observable<CurrentUser> {
@@ -61,6 +81,6 @@ export class AuthService {
   logout(): void {
     this.tokens.clear();
     this.currentUser.set(null);
-    void this.router.navigateByUrl('/auth/login');
+    void this.router.navigateByUrl('/');
   }
 }

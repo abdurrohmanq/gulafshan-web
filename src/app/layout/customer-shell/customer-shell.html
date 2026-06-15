@@ -7,20 +7,101 @@
       <!-- Qidiruv (keyingi bosqichda autocomplete) -->
       <div class="hidden flex-1 md:block">
         <div class="flex items-center gap-2 rounded-md border border-neutral-200 bg-neutral-100 px-3.5 py-2 text-neutral-500">
-          <span class="text-small">O'simlik, do'kon yoki kategoriya qidiring...</span>
+          <span class="text-small">{{ 'header.searchPlaceholder' | translate }}</span>
         </div>
       </div>
 
-      <nav class="ml-auto flex items-center gap-5 text-small text-neutral-700">
-        <a routerLink="/favorites" class="hover:text-primary-700">Sevimlilar</a>
-        <a routerLink="/cart" class="hover:text-primary-700">Savat</a>
+      <nav class="ml-auto flex items-center gap-2.5 text-neutral-700">
+        <!-- Til tanlash -->
+        <ui-lang-switcher />
+
+        <!-- Sevimlilar -->
+        <a routerLink="/favorites" [attr.aria-label]="'header.favorites' | translate"
+          class="grid h-10 w-10 place-items-center rounded-full transition-colors duration-fast hover:bg-neutral-100 hover:text-primary-700">
+          <ui-icon name="heart" [size]="20" />
+        </a>
+
+        <!-- Savat -->
+        <a routerLink="/cart" [attr.aria-label]="'header.cart' | translate"
+          class="grid h-10 w-10 place-items-center rounded-full transition-colors duration-fast hover:bg-neutral-100 hover:text-primary-700">
+          <ui-icon name="cart" [size]="20" />
+        </a>
+
         @if (auth.isAuthenticated()) {
-          <button type="button" (click)="auth.logout()" class="hover:text-primary-700">Chiqish</button>
+          <!-- Account -->
+          <div class="relative ml-1">
+            <button type="button" (click)="toggleMenu()" [attr.aria-label]="'header.account' | translate"
+              class="grid h-9 w-9 place-items-center rounded-full bg-primary-100 font-sans text-small font-semibold text-primary-700 transition-shadow duration-fast hover:shadow-card">
+              {{ initial() }}
+            </button>
+
+            @if (menuOpen()) {
+              <!-- Tashqariga bosilganda yopiladi -->
+              <button type="button" tabindex="-1" aria-hidden="true"
+                class="fixed inset-0 z-40 cursor-default" (click)="closeMenu()"></button>
+
+              <div class="absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 py-1.5 shadow-dropdown">
+                <div class="border-b border-neutral-100 px-4 py-2.5">
+                  <p class="truncate text-small font-semibold text-neutral-900">
+                    {{ auth.currentUser()?.fullName || ('common.user' | translate) }}
+                  </p>
+                  <p class="truncate text-[12px] text-neutral-500">{{ auth.currentUser()?.email }}</p>
+                </div>
+
+                <a routerLink="/account" (click)="closeMenu()"
+                  class="flex items-center gap-2.5 px-4 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100">
+                  <ui-icon name="user" [size]="16" />
+                  {{ 'header.myAccount' | translate }}
+                </a>
+
+                @let action = sellerStatus.action();
+                @switch (action.kind) {
+                  @case ('panel') {
+                    <a [routerLink]="action.link" (click)="closeMenu()"
+                      class="flex items-center gap-2.5 px-4 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100">
+                      <ui-icon name="drop" [size]="17" /> {{ 'header.myStore' | translate }}
+                    </a>
+                  }
+                  @case ('become') {
+                    <a [routerLink]="action.link" (click)="closeMenu()"
+                      class="flex items-center gap-2.5 px-4 py-2.5 text-small font-medium text-primary-700 transition-colors duration-fast hover:bg-primary-50">
+                      <ui-icon name="plus" [size]="17" /> {{ action.labelKey | translate }}
+                    </a>
+                  }
+                  @case ('pending') {
+                    <span class="flex items-center gap-2.5 px-4 py-2.5 text-small font-medium text-neutral-500">
+                      <ui-icon name="check" [size]="17" /> {{ action.labelKey | translate }}
+                    </span>
+                  }
+                  @case ('rejected') {
+                    <a [routerLink]="action.link" (click)="closeMenu()"
+                      class="flex flex-col gap-0.5 px-4 py-2.5 text-small font-medium text-terracotta transition-colors duration-fast hover:bg-terracotta/5">
+                      <span class="flex items-center gap-2.5"><ui-icon name="close" [size]="17" /> {{ action.labelKey | translate }}</span>
+                      @if (action.reason) {
+                        <span class="pl-[27px] text-[12px] font-normal text-neutral-500">{{ action.reason }}</span>
+                      }
+                    </a>
+                  }
+                  @case ('suspended') {
+                    <span class="flex items-center gap-2.5 px-4 py-2.5 text-small font-medium text-neutral-500">
+                      <ui-icon name="close" [size]="17" /> {{ action.labelKey | translate }}
+                    </span>
+                  }
+                }
+
+                <button type="button" (click)="logout()"
+                  class="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100">
+                  <ui-icon name="close" [size]="16" />
+                  {{ 'header.logout' | translate }}
+                </button>
+              </div>
+            }
+          </div>
         } @else {
-          <a routerLink="/auth/login"
-            class="rounded-md bg-primary-700 px-4 py-2 font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
-            Kirish
-          </a>
+          <button type="button" (click)="authDialog.open()"
+            class="ml-1 rounded-md bg-primary-700 px-4 py-2 text-small font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+            {{ 'header.login' | translate }}
+          </button>
         }
       </nav>
     </div>
@@ -34,7 +115,7 @@
   <footer class="mt-16 border-t border-neutral-200 bg-neutral-100">
     <div class="app-container flex flex-col items-center justify-between gap-2 py-8 text-small text-neutral-500 md:flex-row">
       <span class="font-serif text-base text-primary-700">Gulafshan</span>
-      <span>© 2026 Gulafshan — O'simliklar marketplace</span>
+      <span>{{ 'footer.copyright' | translate: { tagline: ('footer.tagline' | translate) } }}</span>
     </div>
   </footer>
 </div>

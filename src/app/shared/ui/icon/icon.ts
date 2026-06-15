@@ -11,7 +11,11 @@ export type IconName =
   | 'plus'
   | 'minus'
   | 'check'
-  | 'trash';
+  | 'trash'
+  | 'user'
+  | 'pencil'
+  | 'image'
+  | 'globe';
 
 /**
  * SVG ikonka registri. Rang `currentColor` — ota element `text-{color}` bilan boshqaradi.
@@ -70,6 +74,22 @@ export type IconName =
         }
         @case ('trash') {
           <path d="M3 4.5 H13 M6.5 4.5 V3.2 A0.7 0.7 0 0 1 7.2 2.5 H8.8 A0.7 0.7 0 0 1 9.5 3.2 V4.5 M4.5 4.5 L5 13 A0.8 0.8 0 0 0 5.8 13.7 H10.2 A0.8 0.8 0 0 0 11 13 L11.5 4.5" />
+        }
+        @case ('user') {
+          <circle cx="8" cy="5.5" r="2.6" />
+          <path d="M3.2 13.5 C3.6 10.8 5.6 9.5 8 9.5 C10.4 9.5 12.4 10.8 12.8 13.5" />
+        }
+        @case ('pencil') {
+          <path d="M10.5 2.8 L13.2 5.5 L6 12.7 L3 13.5 L3.8 10.5 Z" />
+        }
+        @case ('image') {
+          <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+          <circle cx="6" cy="6.5" r="1" />
+          <path d="M3 11 L6.5 8 L9 10 L11 8.5 L13 10.5" />
+        }
+        @case ('globe') {
+          <circle cx="8" cy="8" r="6.2" />
+          <path d="M1.8 8 H14.2 M8 1.8 C5.6 4 5.6 12 8 14.2 C10.4 12 10.4 4 8 1.8 Z" />
         }
       }
     </svg>

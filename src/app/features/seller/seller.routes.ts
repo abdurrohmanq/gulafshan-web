@@ -9,10 +9,21 @@ export const SELLER_ROUTES: Routes = [
     loadComponent: () => import('@layout/seller-shell/seller-shell').then((m) => m.SellerShell),
     children: [
       {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./dashboard/seller-dashboard').then((m) => m.SellerDashboard),
+        title: 'Dashboard — Seller',
+      },
+      {
         path: 'products',
         loadComponent: () =>
           import('./products/seller-products').then((m) => m.SellerProducts),
         title: 'Mahsulotlar — Seller',
+      },
+      {
+        path: 'orders',
+        loadComponent: () => import('./orders/seller-orders').then((m) => m.SellerOrders),
+        title: 'Buyurtmalar — Seller',
       },
       {
         path: 'products/new',
@@ -20,7 +31,19 @@ export const SELLER_ROUTES: Routes = [
           import('./product-wizard/product-wizard').then((m) => m.ProductWizard),
         title: "Yangi mahsulot — Seller",
       },
-      { path: '', redirectTo: 'products', pathMatch: 'full' },
+      {
+        path: 'products/:id/edit',
+        loadComponent: () =>
+          import('./products/edit/product-edit').then((m) => m.ProductEdit),
+        title: 'Mahsulotni tahrirlash — Seller',
+      },
+      {
+        path: 'products/:id/media',
+        loadComponent: () =>
+          import('./products/media/product-media').then((m) => m.ProductMediaPage),
+        title: 'Rasmlar — Seller',
+      },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],
   },
 ];

@@ -87,19 +87,19 @@
                     <input type="text" formControlName="potSize" class="field-input" placeholder="9 sm" />
                   </ui-field>
                   <ui-field label="Narx (so'm)" required>
-                    <input type="number" formControlName="price" class="field-input" placeholder="120000" />
+                    <input type="number" min="0" formControlName="price" class="field-input" placeholder="120000" />
                   </ui-field>
                   <ui-field label="Eski narx" hint="Chegirma uchun">
-                    <input type="number" formControlName="compareAtPrice" class="field-input" placeholder="—" />
+                    <input type="number" min="0" formControlName="compareAtPrice" class="field-input" placeholder="—" />
                   </ui-field>
                   <ui-field label="Stok" required>
-                    <input type="number" formControlName="stockQuantity" class="field-input" placeholder="8" />
+                    <input type="number" min="0" step="1" formControlName="stockQuantity" class="field-input" placeholder="8" />
                   </ui-field>
                   <ui-field label="Balandlik (sm)">
-                    <input type="number" formControlName="heightCm" class="field-input" placeholder="25" />
+                    <input type="number" min="0" step="1" formControlName="heightCm" class="field-input" placeholder="25" />
                   </ui-field>
                   <ui-field label="Yosh (oy)">
-                    <input type="number" formControlName="ageMonths" class="field-input" placeholder="6" />
+                    <input type="number" min="0" step="1" formControlName="ageMonths" class="field-input" placeholder="6" />
                   </ui-field>
                 </div>
                 <ui-field label="SKU" hint="Ixtiyoriy">
@@ -117,9 +117,37 @@
 
         <!-- 3: Media -->
         @case (2) {
-          <div class="rounded-lg border-[1.5px] border-dashed border-primary-500 bg-primary-50 px-6 py-12 text-center">
-            <p class="text-body text-neutral-700">Rasm va video yuklash keyingi bosqichda qo'shiladi.</p>
-            <p class="mt-1 text-small text-neutral-500">Hozircha bu qadamni o'tkazib yuboring.</p>
+          <div class="flex flex-col gap-4">
+            <label
+              (drop)="onDrop($event)" (dragover)="onDragOver($event)"
+              class="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-[1.5px] border-dashed border-neutral-200 bg-neutral-0 px-6 py-10 text-center transition-colors duration-fast hover:border-primary-500 hover:bg-primary-50">
+              <span class="grid h-12 w-12 place-items-center rounded-full bg-primary-100 text-primary-700">
+                <ui-icon name="plus" [size]="20" />
+              </span>
+              <span class="text-body font-medium text-neutral-700">Rasmlarni shu yerga tashlang yoki tanlang</span>
+              <span class="text-small text-neutral-500">JPEG, PNG yoki WebP · har biri max 10 MB · {{ media().length }}/{{ maxImages }}</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" (change)="onFilesSelected($event)" />
+            </label>
+
+            @if (media().length > 0) {
+              <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                @for (item of media(); track item.url; let i = $index) {
+                  <div class="group relative aspect-square overflow-hidden rounded-md border border-neutral-200 bg-neutral-100">
+                    <img [src]="item.url" alt="" class="h-full w-full object-cover" />
+                    @if (i === 0) {
+                      <span class="absolute left-1.5 top-1.5 rounded-sm bg-primary-700 px-1.5 py-0.5 text-[11px] font-semibold text-neutral-0">Asosiy</span>
+                    }
+                    <button type="button" (click)="removeMedia(i)" aria-label="O'chirish"
+                      class="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-neutral-900/60 text-neutral-0 opacity-0 transition-opacity duration-fast group-hover:opacity-100">
+                      <ui-icon name="close" [size]="13" />
+                    </button>
+                  </div>
+                }
+              </div>
+              <p class="text-small text-neutral-500">Birinchi rasm — mahsulotning asosiy rasmi (primary).</p>
+            } @else {
+              <p class="text-small text-neutral-500">Rasm ixtiyoriy, lekin tavsiya etiladi — xaridorlar rasmli mahsulotni ko'proq tanlaydi.</p>
+            }
           </div>
         }
 
@@ -158,10 +186,65 @@
 
         <!-- 5: Atributlar -->
         @case (4) {
-          <div class="rounded-lg border border-neutral-200 px-6 py-10 text-center">
-            <p class="text-body text-neutral-700">Kategoriyaga xos atributlar keyingi bosqichda qo'shiladi.</p>
-            <p class="mt-1 text-small text-neutral-500">E'lon qilishingiz mumkin.</p>
-          </div>
+          @if (attributesLoading()) {
+            <div class="flex flex-col gap-4">
+              @for (s of [1, 2, 3]; track s) {
+                <div class="h-14 animate-pulse rounded-md bg-neutral-100"></div>
+              }
+            </div>
+          } @else if (attributes().length === 0) {
+            <div class="rounded-lg border border-neutral-200 px-6 py-10 text-center">
+              <p class="text-body text-neutral-700">Bu kategoriyada qo'shimcha atributlar yo'q.</p>
+              <p class="mt-1 text-small text-neutral-500">E'lon qilishingiz mumkin.</p>
+            </div>
+          } @else {
+            <div class="flex flex-col gap-5">
+              <p class="text-small text-neutral-500">
+                Kategoriyaga xos xususiyatlar. Majburiylari <span class="text-terracotta">*</span> bilan belgilangan.
+              </p>
+              @for (attr of attributes(); track attr.id) {
+                <ui-field [label]="attr.name" [required]="attr.isRequired" [hint]="attr.unit ?? undefined">
+                  @switch (attr.type) {
+                    @case (attributeType.Select) {
+                      <div class="relative">
+                        <select class="field-input appearance-none pr-9"
+                          [value]="attrValue(attr.id)" (change)="onAttrInput(attr.id, $event)">
+                          <option value="">Tanlang...</option>
+                          @for (option of attr.options; track option) {
+                            <option [value]="option">{{ option }}</option>
+                          }
+                        </select>
+                        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500">
+                          <ui-icon name="chevron-down" [size]="14" />
+                        </span>
+                      </div>
+                    }
+                    @case (attributeType.Boolean) {
+                      <div class="flex gap-2">
+                        @for (opt of [{ v: 'true', l: 'Ha' }, { v: 'false', l: "Yo'q" }]; track opt.v) {
+                          <button type="button" (click)="setAttr(attr.id, opt.v)"
+                            class="rounded-full border px-4 py-2 text-small font-medium transition-colors duration-fast"
+                            [class]="attrValue(attr.id) === opt.v
+                              ? 'border-primary-700 bg-primary-100 text-primary-700'
+                              : 'border-neutral-200 bg-neutral-0 text-neutral-700 hover:border-primary-500'">
+                            {{ opt.l }}
+                          </button>
+                        }
+                      </div>
+                    }
+                    @case (attributeType.Number) {
+                      <input type="number" class="field-input" [value]="attrValue(attr.id)"
+                        (input)="onAttrInput(attr.id, $event)" placeholder="0" />
+                    }
+                    @default {
+                      <input type="text" class="field-input" [value]="attrValue(attr.id)"
+                        (input)="onAttrInput(attr.id, $event)" [placeholder]="attr.name" />
+                    }
+                  }
+                </ui-field>
+              }
+            </div>
+          }
         }
       }
 

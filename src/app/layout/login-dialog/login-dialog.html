@@ -1,0 +1,70 @@
+@if (dialog.isOpen()) {
+  <!-- Backdrop -->
+  <div
+    class="fixed inset-0 z-50 flex items-end justify-center bg-neutral-900/40 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+    (click)="close()">
+    <!-- Karta (backdrop bosilganda yopilmaydi) -->
+    <div
+      class="w-full max-w-[400px] rounded-t-lg bg-neutral-0 p-6 shadow-dropdown sm:rounded-lg sm:p-7"
+      (click)="$event.stopPropagation()">
+      <div class="flex items-start justify-between">
+        <div>
+          <h2 class="font-serif text-h2 text-neutral-900">{{ 'auth.title' | translate }}</h2>
+          <p class="mt-1 text-small text-neutral-500">
+            {{ 'auth.subtitle' | translate }}
+          </p>
+        </div>
+        <button
+          type="button"
+          [attr.aria-label]="'auth.close' | translate"
+          (click)="close()"
+          class="-mr-1 -mt-1 grid h-8 w-8 place-items-center rounded-full text-neutral-500 transition-colors duration-fast hover:bg-neutral-100 hover:text-neutral-900">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M4 4 L12 12 M12 4 L4 12" />
+          </svg>
+        </button>
+      </div>
+
+      @if (errorMessage(); as message) {
+        <div class="mt-5 rounded-md border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-small text-terracotta">
+          {{ message }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="mt-5">
+        <label for="phone" class="mb-1.5 block text-small font-medium text-neutral-700">
+          {{ 'auth.phoneLabel' | translate }}
+        </label>
+        <div
+          class="flex items-center rounded-md border border-neutral-200 bg-neutral-0 transition-colors duration-fast focus-within:border-primary-500">
+          <span class="select-none border-r border-neutral-200 px-3.5 py-3 text-body font-medium text-neutral-700">
+            +998
+          </span>
+          <input
+            id="phone"
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            formControlName="phone"
+            (input)="onPhoneInput($event)"
+            [placeholder]="'auth.phonePlaceholder' | translate"
+            class="w-full bg-transparent px-3.5 py-3 text-body tracking-wide text-neutral-900 outline-none placeholder:text-neutral-500" />
+        </div>
+        @if (form.controls.phone.touched && form.controls.phone.invalid) {
+          <p class="mt-1.5 text-small text-terracotta">{{ 'auth.phoneInvalid' | translate }}</p>
+        }
+
+        <button
+          type="submit"
+          [disabled]="loading()"
+          class="mt-5 flex w-full items-center justify-center rounded-md bg-primary-700 px-4 py-3 text-body font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-60">
+          {{ (loading() ? 'auth.submitting' : 'auth.submit') | translate }}
+        </button>
+      </form>
+
+      <p class="mt-4 text-center text-small text-neutral-500">
+        {{ 'auth.terms' | translate }}
+      </p>
+    </div>
+  </div>
+}

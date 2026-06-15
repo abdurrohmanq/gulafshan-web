@@ -1,44 +1,44 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, computed, effect, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { concatMap, from, toArray } from 'rxjs';
+import { Observable, concatMap, from, of, toArray } from 'rxjs';
 
 import { CategoriesApiService } from '@core/api/categories-api.service';
 import { ProductsApiService } from '@core/api/products-api.service';
-import { CategoryTreeNode } from '@core/api/models/category.models';
+import { AttributeType, CategoryAttribute, CategoryTreeNode } from '@core/api/models/category.models';
 import {
   AddVariantRequest,
   CareGuideData,
   CreateProductRequest,
+  ProductAttributeData,
 } from '@core/api/models/product-write.models';
 
 import { UiStepper } from '@shared/ui/stepper/stepper';
 import { UiField } from '@shared/ui/form/field';
-import { UiRadioPills, PillOption } from '@shared/ui/form/radio-pills';
+import { UiRadioPills } from '@shared/ui/form/radio-pills';
 import { UiButton } from '@shared/ui/button/button';
 import { UiIcon } from '@shared/ui/icon/icon';
 import { slugify } from '@shared/utils/slugify';
+import {
+  DIFFICULTY_OPTIONS,
+  HUMIDITY_OPTIONS,
+  LIGHT_OPTIONS,
+  TOXICITY_OPTIONS,
+  WATERING_OPTIONS,
+} from '@features/seller/care-guide.options';
 
 const STEPS = ['Asosiy', 'Variantlar', 'Media', 'Parvarish', 'Atributlar'];
 
-const WATERING: PillOption[] = [
-  { value: 1, label: 'Har kuni' }, { value: 2, label: 'Haftada 2' },
-  { value: 3, label: 'Haftada 1' }, { value: 4, label: '2 haftada' }, { value: 5, label: 'Oyda 1' },
-];
-const LIGHT: PillOption[] = [
-  { value: 1, label: "To'g'ri quyosh" }, { value: 2, label: 'Yarim soya' },
-  { value: 3, label: 'Tarqoq' }, { value: 4, label: 'Soya' },
-];
-const HUMIDITY: PillOption[] = [
-  { value: 1, label: 'Past' }, { value: 2, label: "O'rta" }, { value: 3, label: 'Yuqori' },
-];
-const DIFFICULTY: PillOption[] = [
-  { value: 1, label: "Boshlang'ich" }, { value: 2, label: "O'rta" }, { value: 3, label: 'Tajribali' },
-];
-const TOXICITY: PillOption[] = [
-  { value: 1, label: 'Xavfsiz' }, { value: 2, label: 'Biroz' }, { value: 3, label: 'Zaharli' },
-];
+/** Backend MediaLimits bilan mos. */
+const MAX_IMAGES = 10;
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+interface MediaPreview {
+  file: File;
+  url: string;
+}
 
 /** Yangi mahsulot qo'shish wizardi (5 qadam). Dizayn: seller-product-wizard.jsx. */
 @Component({
@@ -46,23 +46,34 @@ const TOXICITY: PillOption[] = [
   imports: [ReactiveFormsModule, UiStepper, UiField, UiRadioPills, UiButton, UiIcon],
   templateUrl: './product-wizard.html',
 })
-export class ProductWizard {
+export class ProductWizard implements OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly categoriesApi = inject(CategoriesApiService);
   private readonly productsApi = inject(ProductsApiService);
   private readonly router = inject(Router);
 
   protected readonly steps = STEPS;
-  protected readonly watering = WATERING;
-  protected readonly light = LIGHT;
-  protected readonly humidity = HUMIDITY;
-  protected readonly difficulty = DIFFICULTY;
-  protected readonly toxicity = TOXICITY;
+  protected readonly watering = WATERING_OPTIONS;
+  protected readonly light = LIGHT_OPTIONS;
+  protected readonly humidity = HUMIDITY_OPTIONS;
+  protected readonly difficulty = DIFFICULTY_OPTIONS;
+  protected readonly toxicity = TOXICITY_OPTIONS;
 
   protected readonly step = signal(0);
   protected readonly publishing = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly isLastStep = computed(() => this.step() === STEPS.length - 1);
+
+  // Media (rasmlar) — tanlangan fayllar preview bilan; publish'da yuklanadi.
+  protected readonly media = signal<MediaPreview[]>([]);
+  protected readonly maxImages = MAX_IMAGES;
+
+  // Kategoriyaga xos dinamik atributlar.
+  protected readonly attributeType = AttributeType;
+  protected readonly attributes = signal<CategoryAttribute[]>([]);
+  protected readonly attributesLoading = signal(false);
+  private readonly attrValues = signal<Record<string, string>>({});
+  private lastAttrCategoryId: string | null = null;
 
   // Kategoriya kaskadi (ierarxiya).
   protected readonly tree = signal<CategoryTreeNode[]>([]);
@@ -106,6 +117,44 @@ export class ProductWizard {
         this.form.controls.slug.setValue(slugify(name ?? ''), { emitEvent: false });
       }
     });
+
+    // Tanlangan kategoriyaga qarab dinamik atributlarni yuklaymiz (getter selectedPath()'ni kuzatadi).
+    effect(() => this.loadAttributes(this.categoryId));
+  }
+
+  private loadAttributes(categoryId: string | null): void {
+    if (categoryId === this.lastAttrCategoryId) return;
+    this.lastAttrCategoryId = categoryId;
+    this.attrValues.set({});
+
+    if (!categoryId) {
+      this.attributes.set([]);
+      return;
+    }
+
+    this.attributesLoading.set(true);
+    this.categoriesApi.getAttributes(categoryId).subscribe({
+      next: (attrs) => {
+        this.attributes.set([...attrs].sort((a, b) => a.sortOrder - b.sortOrder));
+        this.attributesLoading.set(false);
+      },
+      error: () => {
+        this.attributes.set([]);
+        this.attributesLoading.set(false);
+      },
+    });
+  }
+
+  protected attrValue(attributeId: string): string {
+    return this.attrValues()[attributeId] ?? '';
+  }
+
+  protected setAttr(attributeId: string, value: string): void {
+    this.attrValues.update((map) => ({ ...map, [attributeId]: value }));
+  }
+
+  protected onAttrInput(attributeId: string, event: Event): void {
+    this.setAttr(attributeId, (event.target as HTMLInputElement | HTMLSelectElement).value);
   }
 
   protected get variants(): FormArray {
@@ -157,6 +206,60 @@ export class ProductWizard {
     if (this.step() > 0) this.step.update((s) => s - 1);
   }
 
+  // ── Media (rasm) tanlash ──
+  protected onFilesSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files) this.addFiles(input.files);
+    input.value = '';
+  }
+
+  protected onDrop(event: DragEvent): void {
+    event.preventDefault();
+    if (event.dataTransfer?.files) this.addFiles(event.dataTransfer.files);
+  }
+
+  protected onDragOver(event: DragEvent): void {
+    event.preventDefault();
+  }
+
+  protected removeMedia(index: number): void {
+    this.media.update((items) => {
+      const target = items[index];
+      if (target) URL.revokeObjectURL(target.url);
+      return items.filter((_, i) => i !== index);
+    });
+  }
+
+  private addFiles(list: FileList): void {
+    const room = MAX_IMAGES - this.media().length;
+    if (room <= 0) {
+      this.errorMessage.set(`Maksimum ${MAX_IMAGES} ta rasm qo'shish mumkin.`);
+      return;
+    }
+
+    const accepted: MediaPreview[] = [];
+    for (const file of Array.from(list).slice(0, room)) {
+      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        this.errorMessage.set('Faqat JPEG, PNG yoki WebP rasm qo’llab-quvvatlanadi.');
+        continue;
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        this.errorMessage.set('Rasm hajmi 10 MB dan oshmasligi kerak.');
+        continue;
+      }
+      accepted.push({ file, url: URL.createObjectURL(file) });
+    }
+
+    if (accepted.length > 0) {
+      this.errorMessage.set(null);
+      this.media.update((items) => [...items, ...accepted]);
+    }
+  }
+
+  ngOnDestroy(): void {
+    for (const item of this.media()) URL.revokeObjectURL(item.url);
+  }
+
   protected publish(): void {
     if (!this.categoryId) {
       this.step.set(0);
@@ -166,6 +269,15 @@ export class ProductWizard {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.errorMessage.set("Majburiy maydonlarni to'ldiring.");
+      return;
+    }
+
+    const missingAttr = this.attributes().some(
+      (a) => a.isRequired && this.attrValue(a.id).trim() === '',
+    );
+    if (missingAttr) {
+      this.step.set(4);
+      this.errorMessage.set('Majburiy atributlarni to\'ldiring.');
       return;
     }
 
@@ -184,30 +296,47 @@ export class ProductWizard {
       pricing: {
         price: defaultVariant.price ?? 0,
         compareAtPrice: defaultVariant.compareAtPrice,
-        stockQuantity: defaultVariant.stockQuantity ?? 0,
+        stockQuantity: this.toInt(defaultVariant.stockQuantity) ?? 0,
         sku: defaultVariant.sku,
         potSize: defaultVariant.potSize,
-        heightCm: defaultVariant.heightCm,
-        ageMonths: defaultVariant.ageMonths,
+        heightCm: this.toInt(defaultVariant.heightCm),
+        ageMonths: this.toInt(defaultVariant.ageMonths),
       },
       careGuide: this.buildCareGuide(),
-      attributes: [],
+      attributes: this.buildAttributes(),
     };
 
     const extras: AddVariantRequest[] = value.variants.slice(1).map((v) => ({
       sku: v.sku,
       price: v.price ?? 0,
       compareAtPrice: v.compareAtPrice,
-      stockQuantity: v.stockQuantity ?? 0,
+      stockQuantity: this.toInt(v.stockQuantity) ?? 0,
       potSize: v.potSize,
-      heightCm: v.heightCm,
-      ageMonths: v.ageMonths,
+      heightCm: this.toInt(v.heightCm),
+      ageMonths: this.toInt(v.ageMonths),
     }));
 
     this.productsApi.create(request).subscribe({
-      next: (productId) => this.saveExtraVariants(productId, extras),
+      next: (productId) => this.uploadMediaThenVariants(productId, extras),
       error: (error: HttpErrorResponse) => this.handleError(error),
     });
+  }
+
+  /** Mahsulot yaratilgach: avval rasmlarni yuklaymiz (birinchisi asosiy), so'ng qo'shimcha variantlar. */
+  private uploadMediaThenVariants(productId: string, extras: AddVariantRequest[]): void {
+    this.uploadAllMedia(productId).subscribe({
+      next: () => this.saveExtraVariants(productId, extras),
+      error: (error: HttpErrorResponse) => this.handleError(error),
+    });
+  }
+
+  private uploadAllMedia(productId: string): Observable<unknown> {
+    const files = this.media().map((item) => item.file);
+    if (files.length === 0) return of(null);
+    return from(files).pipe(
+      concatMap((file) => this.productsApi.uploadMedia(productId, file)),
+      toArray(),
+    );
   }
 
   private saveExtraVariants(productId: string, extras: AddVariantRequest[]): void {
@@ -225,6 +354,19 @@ export class ProductWizard {
         next: () => this.onPublished(),
         error: (error: HttpErrorResponse) => this.handleError(error),
       });
+  }
+
+  /** To'ldirilgan atributlarni { attributeId, value } ko'rinishida yig'adi (bo'shlari tashlanadi). */
+  private buildAttributes(): ProductAttributeData[] {
+    return this.attributes()
+      .map((a) => ({ attributeId: a.id, value: this.attrValue(a.id).trim() }))
+      .filter((x) => x.value !== '');
+  }
+
+  /** Butun (int) maydonlar uchun: bo'sh/NaN → null, kasr → butun (backend int? talab qiladi). */
+  private toInt(value: number | null): number | null {
+    if (value == null || Number.isNaN(value)) return null;
+    return Math.trunc(value);
   }
 
   private buildCareGuide(): CareGuideData | null {

@@ -48,6 +48,21 @@ export interface CreateProductRequest {
   attributes: ProductAttributeData[];
 }
 
+/**
+ * `PUT /products/{id}` (UpdateProductCommand). careGuide=null → o'zgartirilmaydi;
+ * attributes=null → o'zgartirilmaydi (mavjudi saqlanadi).
+ */
+export interface UpdateProductRequest {
+  categoryId: string;
+  name: string;
+  slug: string;
+  description: string;
+  shortDescription: string;
+  pricing: ProductPricingData;
+  careGuide: CareGuideData | null;
+  attributes: ProductAttributeData[] | null;
+}
+
 /** `POST /products/{id}/variants` (AddVariantCommand). */
 export interface AddVariantRequest {
   sku: string | null;

@@ -1,5 +1,24 @@
 // Marketplace API mahsulot kontraktlari (Gulafshan.API → Products).
 
+/** `POST /products/list` element (ProductModel) — seller boshqaruv ro'yxati. */
+export interface ProductListItem {
+  id: string;
+  storeId: string;
+  storeName: string;
+  categoryId: string;
+  categoryName: string;
+  name: string;
+  slug: string;
+  shortDescription: string;
+  price: number | null;
+  compareAtPrice: number | null;
+  isInStock: boolean;
+  thumbnailUrl: string | null;
+  averageRating: number;
+  reviewCount: number;
+  isFeatured: boolean;
+}
+
 /** `POST /products/search` natija elementi (ProductSearchModel). */
 export interface ProductSummary {
   id: string;

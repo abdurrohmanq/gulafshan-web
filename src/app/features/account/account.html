@@ -1,0 +1,259 @@
+<section class="bg-neutral-100 py-8 md:py-12">
+  <div class="app-container flex max-w-4xl flex-col gap-6">
+    <!-- ===== Account header ===== -->
+    <div class="flex flex-col items-start gap-4 rounded-lg border border-neutral-200 bg-neutral-0 p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6">
+      <div class="flex min-w-0 flex-1 items-center gap-4">
+        <span class="grid h-16 w-16 flex-shrink-0 place-items-center rounded-full bg-primary-100 font-serif text-2xl font-semibold text-primary-700">
+          {{ initial() }}
+        </span>
+        <div class="flex min-w-0 flex-col gap-1.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="font-serif text-2xl text-neutral-900">{{ fullName() }}</h1>
+            @if (auth.isSeller()) {
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-primary-100 px-2.5 py-1 text-[11.5px] font-semibold text-primary-700">
+                <span class="h-1.5 w-1.5 rounded-full bg-primary-500"></span>{{ 'account.role.seller' | translate }}
+              </span>
+            } @else {
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-2.5 py-1 text-[11.5px] font-semibold text-neutral-700">
+                <span class="h-1.5 w-1.5 rounded-full bg-neutral-500"></span>{{ 'account.role.buyer' | translate }}
+              </span>
+            }
+          </div>
+          <span class="truncate text-small text-neutral-500">{{ auth.currentUser()?.email }}</span>
+        </div>
+      </div>
+
+      @let action = sellerStatus.action();
+      <div class="flex w-full flex-col items-stretch gap-1.5 sm:w-auto sm:items-end">
+        @switch (action.kind) {
+          @case ('panel') {
+            <a [routerLink]="action.link" ui-button class="w-full sm:w-auto">
+              <ui-icon name="drop" [size]="16" /> {{ action.labelKey | translate }}
+            </a>
+          }
+          @case ('become') {
+            <a [routerLink]="action.link" ui-button class="w-full sm:w-auto">
+              <ui-icon name="plus" [size]="16" /> {{ action.labelKey | translate }}
+            </a>
+          }
+          @case ('rejected') {
+            <a [routerLink]="action.link"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-terracotta bg-neutral-0 px-5 py-2.5 text-body font-medium text-terracotta transition-colors duration-fast hover:bg-terracotta/5 sm:w-auto">
+              <ui-icon name="close" [size]="16" /> {{ action.labelKey | translate }}
+            </a>
+            @if (action.reason) {
+              <span class="max-w-xs text-right text-[12px] text-neutral-500">{{ 'account.reason' | translate: { reason: action.reason } }}</span>
+            }
+          }
+          @case ('pending') {
+            <span class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-neutral-100 px-5 py-2.5 text-body font-medium text-neutral-500 sm:w-auto">
+              <ui-icon name="check" [size]="16" /> {{ action.labelKey | translate }}
+            </span>
+          }
+          @case ('suspended') {
+            <span class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-neutral-100 px-5 py-2.5 text-body font-medium text-neutral-500 sm:w-auto">
+              <ui-icon name="close" [size]="16" /> {{ action.labelKey | translate }}
+            </span>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- ===== Tabs ===== -->
+    <div class="flex gap-7 overflow-x-auto border-b border-neutral-200">
+      @for (t of [{ k: 'orders', lKey: 'account.tab.orders', n: orderCount() }, { k: 'reviews', lKey: 'account.tab.reviews', n: reviewCount() }, { k: 'profile', lKey: 'account.tab.profile', n: -1 }]; track t.k) {
+        <button type="button" (click)="selectTab($any(t.k))"
+          class="relative flex flex-shrink-0 items-center gap-2 whitespace-nowrap py-3.5 text-[15px] transition-colors duration-fast"
+          [class.font-semibold]="activeTab() === t.k"
+          [class.text-primary-700]="activeTab() === t.k"
+          [class.font-medium]="activeTab() !== t.k"
+          [class.text-neutral-500]="activeTab() !== t.k">
+          {{ t.lKey | translate }}
+          @if (t.n >= 0) {
+            <span class="grid h-[19px] min-w-[19px] place-items-center rounded-full px-1.5 text-[11px] font-semibold"
+              [class.bg-primary-100]="activeTab() === t.k"
+              [class.text-primary-700]="activeTab() === t.k"
+              [class.bg-neutral-100]="activeTab() !== t.k"
+              [class.text-neutral-500]="activeTab() !== t.k">{{ t.n }}</span>
+          }
+          @if (activeTab() === t.k) {
+            <span class="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-primary-700"></span>
+          }
+        </button>
+      }
+    </div>
+
+    <!-- ===== Tab content ===== -->
+    @switch (activeTab()) {
+      <!-- ORDERS -->
+      @case ('orders') {
+        <div class="flex flex-col gap-4">
+          <!-- Filter pills -->
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            @for (p of [{ k: 'all', lKey: 'account.filter.all' }, { k: 'unpaid', lKey: 'account.filter.unpaid' }, { k: 'active', lKey: 'account.filter.active' }, { k: 'delivered', lKey: 'account.filter.delivered' }]; track p.k) {
+              <button type="button" (click)="selectFilter($any(p.k))"
+                class="flex-shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-[13px] transition-colors duration-fast"
+                [class.bg-primary-700]="orderFilter() === p.k"
+                [class.border-primary-700]="orderFilter() === p.k"
+                [class.text-neutral-0]="orderFilter() === p.k"
+                [class.font-semibold]="orderFilter() === p.k"
+                [class.bg-neutral-0]="orderFilter() !== p.k"
+                [class.border-neutral-200]="orderFilter() !== p.k"
+                [class.text-neutral-700]="orderFilter() !== p.k"
+                [class.font-medium]="orderFilter() !== p.k">
+                {{ p.lKey | translate }}
+              </button>
+            }
+          </div>
+
+          @if (ordersLoading()) {
+            <div class="flex flex-col gap-3">
+              @for (s of [1, 2, 3]; track s) {
+                <div class="h-28 animate-pulse rounded-lg bg-neutral-0"></div>
+              }
+            </div>
+          } @else if (filteredOrders().length === 0) {
+            <div class="flex flex-col items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-16 text-center">
+              <span class="grid h-14 w-14 place-items-center rounded-full bg-neutral-100 text-neutral-500">
+                <ui-icon name="cart" [size]="24" />
+              </span>
+              <p class="text-body font-medium text-neutral-700">{{ 'account.orders.empty' | translate }}</p>
+              <a routerLink="/" class="text-small font-medium text-primary-600 hover:text-primary-700">{{ 'account.orders.startShopping' | translate }}</a>
+            </div>
+          } @else {
+            <div class="flex flex-col gap-3">
+              @for (order of filteredOrders(); track order.id) {
+                @let badge = orderBadge(order);
+                <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <span class="text-[13.5px] font-semibold tabular-nums text-neutral-900">{{ order.orderNumber }}</span>
+                      <span class="text-[12.5px] text-neutral-500">{{ formatDate(order.placedAtUtc) }}</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold" [class]="badge.chipClass">
+                      <span class="h-1.5 w-1.5 rounded-full" [class]="badge.dotClass"></span>{{ badge.labelKey | translate }}
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-3 px-4 py-3.5">
+                    <span class="grid h-12 w-12 flex-shrink-0 place-items-center overflow-hidden rounded-sm bg-neutral-100">
+                      @if (order.thumbnailUrl) {
+                        <img [src]="order.thumbnailUrl" alt="" class="h-full w-full object-cover" />
+                      } @else {
+                        <ui-icon name="drop" [size]="20" />
+                      }
+                    </span>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-small font-medium text-neutral-900">{{ 'account.orders.itemCount' | translate: { count: order.itemCount } }}</p>
+                    </div>
+                    <span class="flex-shrink-0 text-right text-[12.5px] text-neutral-500">
+                      {{ 'account.orders.total' | translate }}<br />
+                      <span class="text-[16px] font-bold tabular-nums text-neutral-900">{{ order.total | price }}</span> {{ 'common.currency' | translate }}
+                    </span>
+                  </div>
+
+                  @if (canCancel(order)) {
+                    <div class="flex justify-end px-4 pb-3.5">
+                      <button type="button" ui-button variant="outline" size="sm"
+                        [disabled]="cancellingId() === order.id" (click)="cancelOrder(order)"
+                        class="!text-terracotta">
+                        {{ (cancellingId() === order.id ? 'account.orders.cancelling' : 'account.orders.cancel') | translate }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- REVIEWS -->
+      @case ('reviews') {
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center gap-2.5">
+            <h2 class="font-serif text-[17px] text-neutral-900">{{ 'account.reviews.title' | translate }}</h2>
+            <span class="grid h-5 min-w-5 place-items-center rounded-full bg-neutral-100 px-1.5 text-[11.5px] font-semibold text-neutral-500">{{ reviewCount() }}</span>
+          </div>
+
+          @if (reviewsLoading()) {
+            <div class="grid gap-3.5 sm:grid-cols-2">
+              @for (s of [1, 2]; track s) {
+                <div class="h-32 animate-pulse rounded-md bg-neutral-0"></div>
+              }
+            </div>
+          } @else if (reviews().length === 0) {
+            <div class="flex flex-col items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-16 text-center">
+              <span class="grid h-14 w-14 place-items-center rounded-full bg-neutral-100 text-neutral-500">
+                <ui-icon name="check" [size]="24" />
+              </span>
+              <p class="text-body font-medium text-neutral-700">{{ 'account.reviews.empty' | translate }}</p>
+              <p class="max-w-xs text-small text-neutral-500">{{ 'account.reviews.emptyHint' | translate }}</p>
+            </div>
+          } @else {
+            <div class="grid gap-3.5 sm:grid-cols-2">
+              @for (review of reviews(); track review.id) {
+                <div class="flex flex-col gap-2.5 rounded-md border border-neutral-200 bg-neutral-0 p-4">
+                  <div class="flex items-center gap-3">
+                    <span class="grid h-10 w-10 flex-shrink-0 place-items-center rounded-sm bg-neutral-100 text-neutral-500">
+                      <ui-icon name="drop" [size]="18" />
+                    </span>
+                    <span class="min-w-0 flex-1 truncate text-[13.5px] font-medium text-neutral-900">{{ review.productName }}</span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="flex gap-0.5">
+                      @for (s of stars; track s) {
+                        <svg width="14" height="14" viewBox="0 0 14 14" [attr.fill]="s <= review.rating ? '#E9C46A' : 'none'" [attr.stroke]="s <= review.rating ? '#E9C46A' : '#E8E8E4'" stroke-width="1.2" aria-hidden="true">
+                          <path d="M7 1 L8.6 4.4 L12.4 4.9 L9.7 7.5 L10.3 11.2 L7 9.4 L3.7 11.2 L4.3 7.5 L1.6 4.9 L5.4 4.4 Z" />
+                        </svg>
+                      }
+                    </span>
+                    <span class="text-[12px] text-neutral-500">{{ formatReviewDate(review.createdAt) }}</span>
+                  </div>
+                  @if (review.comment) {
+                    <p class="text-[13.5px] leading-relaxed text-neutral-700">{{ review.comment }}</p>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- PROFILE -->
+      @case ('profile') {
+        <div class="flex max-w-xl flex-col gap-5">
+          @if (profileError(); as message) {
+            <div class="rounded-md border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-small text-terracotta">{{ message }}</div>
+          }
+          @if (profileSaved()) {
+            <div class="rounded-md border border-primary-500/30 bg-primary-50 px-4 py-3 text-small text-primary-700">{{ 'account.profile.saved' | translate }}</div>
+          }
+
+          <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="flex flex-col gap-5">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <ui-field [label]="'account.profile.firstName' | translate" required
+                [error]="profileForm.controls.firstName.touched && profileForm.controls.firstName.invalid ? ('account.profile.firstNameError' | translate) : null">
+                <input class="field-input" type="text" formControlName="firstName" placeholder="Dilnoza" />
+              </ui-field>
+              <ui-field [label]="'account.profile.lastName' | translate" required
+                [error]="profileForm.controls.lastName.touched && profileForm.controls.lastName.invalid ? ('account.profile.lastNameError' | translate) : null">
+                <input class="field-input" type="text" formControlName="lastName" placeholder="Karimova" />
+              </ui-field>
+            </div>
+            <ui-field [label]="'account.profile.middleName' | translate" [hint]="'account.profile.optional' | translate">
+              <input class="field-input" type="text" formControlName="middleName" placeholder="Akmalovna" />
+            </ui-field>
+
+            <div class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+              <button type="submit" ui-button [disabled]="savingProfile()">
+                {{ (savingProfile() ? 'account.profile.saving' : 'account.profile.save') | translate }}
+              </button>
+              <button type="button" ui-button variant="ghost" (click)="logout()">{{ 'header.logout' | translate }}</button>
+            </div>
+          </form>
+        </div>
+      }
+    }
+  </div>
+</section>

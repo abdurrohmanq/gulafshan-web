@@ -25,6 +25,7 @@ module.exports = {
         terracotta: '#C8553D', // chegirma, kam stok
         amber: '#E9C46A', //     rating yulduzi
         sage: '#95A985', //      care guide ikonka
+        info: '#4A7BA6', //      admin: info/statistika ko'k
       },
       fontFamily: {
         serif: ['Lora', 'Georgia', 'serif'],

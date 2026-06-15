@@ -1,0 +1,163 @@
+<div class="px-9 py-8">
+  <div class="mb-6">
+    <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">Atributlar</h1>
+    <p class="mt-[7px] text-[14px] text-neutral-500">Kategoriya tanlang va uning filtr/forma atributlarini boshqaring.</p>
+  </div>
+
+  <!-- Kategoriya tanlash -->
+  <div class="mb-5 max-w-md">
+    <label class="mb-1.5 block text-small font-medium text-neutral-700">Kategoriya</label>
+    <select [value]="selectedCategoryId()" (change)="onCategoryChange($event)"
+      class="h-11 w-full rounded-md border border-neutral-200 bg-neutral-0 px-3 text-body text-neutral-900 outline-none focus:border-primary-500">
+      <option value="">Tanlang...</option>
+      @for (c of categories(); track c.id) {
+        <option [value]="c.id">{{ c.label }}</option>
+      }
+    </select>
+  </div>
+
+  @if (!selectedCategoryId()) {
+    <div class="rounded-lg border border-dashed border-neutral-200 bg-neutral-100 px-6 py-14 text-center text-body text-neutral-500">
+      Atributlarni ko'rish uchun kategoriya tanlang.
+    </div>
+  } @else if (loading()) {
+    <div class="flex flex-col gap-2">
+      @for (s of [1, 2, 3]; track s) { <div class="h-14 animate-pulse rounded-lg bg-neutral-100"></div> }
+    </div>
+  } @else {
+    <div class="flex flex-col gap-6">
+      <!-- O'z atributlari -->
+      <div>
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-[15px] font-semibold text-neutral-900">Shu kategoriya atributlari</h2>
+          <button type="button" (click)="openCreate()"
+            class="rounded-md bg-primary-700 px-3.5 py-2 text-[13px] font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+            + Atribut
+          </button>
+        </div>
+
+        @if (own().length === 0) {
+          <p class="rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-8 text-center text-small text-neutral-500">
+            Bu kategoriyaning o'z atributlari yo'q. Yangi atribut qo'shing.
+          </p>
+        } @else {
+          <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
+            @for (a of own(); track a.id; let last = $last) {
+              <div class="flex items-center gap-3 px-4 py-3" [class.border-b]="!last" [class.border-neutral-200]="!last">
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[14px] font-medium text-neutral-900">
+                    {{ a.name }}
+                    @if (a.isRequired) { <span class="ml-1 text-terracotta">*</span> }
+                  </p>
+                  <p class="truncate text-[12px] text-neutral-500">
+                    {{ typeLabel(a.type) }}@if (a.unit) { · {{ a.unit }} }@if (a.options.length) { · {{ a.options.join(', ') }} }
+                  </p>
+                </div>
+                @if (a.isFilterable) {
+                  <span class="hidden flex-shrink-0 rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-medium text-primary-600 sm:inline">filtr</span>
+                }
+                <button type="button" (click)="openEdit(a)" class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-neutral-700 hover:border-primary-500 hover:text-primary-700">Tahrirlash</button>
+                <button type="button" (click)="delete(a)" class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-terracotta hover:bg-terracotta/5">O'chirish</button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Merosdan -->
+      @if (inherited().length > 0) {
+        <div>
+          <h2 class="mb-3 text-[15px] font-semibold text-neutral-900">Ota kategoriyalardan (meros)</h2>
+          <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100">
+            @for (a of inherited(); track a.id; let last = $last) {
+              <div class="flex items-center gap-3 px-4 py-2.5" [class.border-b]="!last" [class.border-neutral-200]="!last">
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[13.5px] font-medium text-neutral-700">{{ a.name }}</p>
+                  <p class="truncate text-[12px] text-neutral-500">{{ typeLabel(a.type) }}@if (a.options.length) { · {{ a.options.join(', ') }} }</p>
+                </div>
+                <span class="flex-shrink-0 text-[12px] text-neutral-500">meros — ota kategoriyada tahrirlanadi</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- ===== Modal ===== -->
+@if (modal(); as mode) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 p-4 backdrop-blur-sm" (click)="closeModal()">
+    <div class="max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-lg bg-neutral-0 p-6 shadow-dropdown" (click)="$event.stopPropagation()">
+      <h2 class="font-serif text-h3 text-neutral-900">{{ mode === 'edit' ? 'Atributni tahrirlash' : 'Yangi atribut' }}</h2>
+
+      @if (errorMessage(); as message) {
+        <div class="mt-4 rounded-md border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-small text-terracotta">{{ message }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="save()" class="mt-5 flex flex-col gap-4">
+        <div class="grid grid-cols-2 gap-3">
+          <ui-field label="Nomi" required
+            [error]="form.controls.name.touched && form.controls.name.invalid ? 'Nom kiriting.' : null">
+            <input type="text" formControlName="name" class="field-input" placeholder="Gul rangi" />
+          </ui-field>
+          <ui-field label="Slug" required
+            [error]="form.controls.slug.touched && form.controls.slug.invalid ? 'Slug kiriting.' : null">
+            <input type="text" formControlName="slug" class="field-input" placeholder="gul-rangi" />
+          </ui-field>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <ui-field label="Turi">
+            <select formControlName="type" class="field-input">
+              @for (t of typeOptions; track t.value) {
+                <option [value]="t.value">{{ t.label }}</option>
+              }
+            </select>
+          </ui-field>
+          @if (form.controls.type.value === attributeType.Number) {
+            <ui-field label="Birlik" hint="masalan: sm, litr">
+              <input type="text" formControlName="unit" class="field-input" placeholder="sm" />
+            </ui-field>
+          } @else {
+            <ui-field label="Tartib">
+              <input type="number" min="0" step="1" formControlName="sortOrder" class="field-input" placeholder="0" />
+            </ui-field>
+          }
+        </div>
+
+        @if (form.controls.type.value === attributeType.Number) {
+          <ui-field label="Tartib">
+            <input type="number" min="0" step="1" formControlName="sortOrder" class="field-input" placeholder="0" />
+          </ui-field>
+        }
+
+        @if (form.controls.type.value === attributeType.Select) {
+          <ui-field label="Variantlar" hint="Har biri yangi qatordan yoki vergul bilan">
+            <textarea formControlName="options" rows="4" class="field-input" placeholder="Oq&#10;Pushti&#10;Qizil"></textarea>
+          </ui-field>
+        }
+
+        <div class="flex flex-col gap-2.5">
+          <label class="flex items-center gap-2.5">
+            <input type="checkbox" formControlName="isRequired" class="h-4 w-4 rounded border-neutral-200 accent-primary-700" />
+            <span class="text-small text-neutral-700">Majburiy (mahsulot qo'shishda)</span>
+          </label>
+          <label class="flex items-center gap-2.5">
+            <input type="checkbox" formControlName="isFilterable" class="h-4 w-4 rounded border-neutral-200 accent-primary-700" />
+            <span class="text-small text-neutral-700">Filtrlanadi (xaridor filtrlay oladi)</span>
+          </label>
+        </div>
+
+        <div class="mt-2 flex justify-end gap-2.5">
+          <button type="button" (click)="closeModal()" [disabled]="saving()"
+            class="rounded-md border border-neutral-200 px-4 py-2.5 text-small font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-50">Bekor qilish</button>
+          <button type="submit" [disabled]="saving()"
+            class="rounded-md bg-primary-700 px-4 py-2.5 text-small font-medium text-neutral-0 hover:bg-primary-600 disabled:opacity-60">
+            {{ saving() ? 'Saqlanmoqda...' : 'Saqlash' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

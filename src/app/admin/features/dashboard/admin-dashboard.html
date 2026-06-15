@@ -1,0 +1,133 @@
+<div class="mx-auto flex max-w-[1180px] flex-col gap-6 px-9 pb-12 pt-7">
+  <!-- Sarlavha + davr -->
+  <div class="flex flex-wrap items-end justify-between gap-5">
+    <div>
+      <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">Boshqaruv paneli</h1>
+      <p class="mt-[7px] text-[14px] text-neutral-500">{{ today }}</p>
+    </div>
+
+    <div class="relative">
+      <button type="button" (click)="periodOpen.set(!periodOpen())"
+        class="flex items-center gap-2.5 rounded-md border border-neutral-200 bg-neutral-0 px-3.5 py-2.5 text-[13px] font-semibold text-neutral-900">
+        <span class="h-[7px] w-[7px] rounded-full bg-primary-500"></span>
+        {{ period() }}
+        <admin-icon name="chevron" [size]="15" />
+      </button>
+      @if (periodOpen()) {
+        <button type="button" tabindex="-1" aria-hidden="true" class="fixed inset-0 z-40 cursor-default" (click)="periodOpen.set(false)"></button>
+        <div class="absolute right-0 top-[calc(100%+6px)] z-50 w-[150px] rounded-md border border-neutral-200 bg-neutral-0 p-1.5 shadow-dropdown">
+          @for (p of periods; track p) {
+            <button type="button" (click)="selectPeriod(p)"
+              class="flex w-full items-center justify-between rounded-sm px-3 py-2 text-left text-[13px]"
+              [class]="p === period() ? 'bg-primary-100 font-semibold text-primary-700' : 'font-medium text-neutral-700 hover:bg-neutral-100'">
+              {{ p }}
+              @if (p === period()) {
+                <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 L6 10.5 L11 4" /></svg>
+              }
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- KPI qatori -->
+  <div class="grid grid-cols-4 gap-4">
+    @for (kpi of kpis(); track kpi.label) {
+      <div class="flex flex-col gap-3.5 rounded-lg border border-neutral-200 bg-neutral-0 px-5 py-[18px]">
+        <div class="flex items-start justify-between">
+          <span class="text-[13px] font-medium text-neutral-500">{{ kpi.label }}</span>
+          <span class="grid h-[34px] w-[34px] place-items-center rounded-md" [class]="kpi.tile">
+            <admin-icon [name]="kpi.icon" [size]="18" />
+          </span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span class="text-[30px] font-bold leading-none tracking-tight tabular-nums text-neutral-900">{{ kpi.value }}</span>
+          @if (kpi.unit) { <span class="text-[14px] text-neutral-500">{{ kpi.unit }}</span> }
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1 rounded-sm px-[7px] py-[3px] text-[12px] font-semibold tabular-nums"
+            [class]="kpi.trend.up ? 'bg-primary-100 text-primary-700' : 'bg-terracotta/10 text-terracotta'">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              @if (kpi.trend.up) { <path d="M2.5 8 L6 4 L9.5 8" /> } @else { <path d="M2.5 4 L6 8 L9.5 4" /> }
+            </svg>{{ kpi.trend.text }}
+          </span>
+          <span class="text-[12px] text-neutral-500">o'tgan davrga nisbatan</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Grafiklar -->
+  <div class="grid grid-cols-[1.5fr_1fr] gap-4">
+    <!-- Savdo dinamikasi -->
+    <div class="flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
+      <div class="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+        <div class="flex flex-col gap-0.5">
+          <span class="text-[15px] font-semibold text-neutral-900">Savdo dinamikasi</span>
+          <span class="text-[12.5px] text-neutral-500">{{ chartSubtitle() }}</span>
+        </div>
+        <a routerLink="/admin/payments" class="text-[13px] font-medium text-primary-600">Hisobot →</a>
+      </div>
+      <app-sales-line-chart [data]="data().line" [labels]="data().labels" />
+    </div>
+
+    <!-- Kategoriya donut -->
+    <div class="flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
+      <div class="border-b border-neutral-200 px-5 py-4">
+        <div class="flex flex-col gap-0.5">
+          <span class="text-[15px] font-semibold text-neutral-900">Kategoriya bo'yicha savdo</span>
+          <span class="text-[12.5px] text-neutral-500">Ulush taqsimoti</span>
+        </div>
+      </div>
+      <app-category-donut [segments]="segments" [total]="data().total" />
+    </div>
+  </div>
+
+  <!-- Pastki qator -->
+  <div class="grid grid-cols-[1fr_1.2fr] items-start gap-4">
+    <!-- Diqqat talab qiladi -->
+    <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
+      <div class="border-b border-neutral-200 px-5 py-4">
+        <span class="text-[15px] font-semibold text-neutral-900">Diqqat talab qiladi</span>
+        <p class="mt-0.5 text-[12.5px] text-neutral-500">Tezkor harakat kerak bo'lgan bandlar</p>
+      </div>
+      @for (a of attention; track a.title; let last = $last) {
+        <a [routerLink]="a.link" class="flex items-center gap-3.5 px-5 py-3.5 hover:bg-neutral-100"
+          [class.border-b]="!last" [class.border-neutral-200]="!last">
+          <span class="grid h-10 w-10 flex-shrink-0 place-items-center rounded-md" [class]="a.tileClass">
+            <admin-icon [name]="a.icon" [size]="20" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-[14px] font-semibold text-neutral-900">{{ a.title }}</div>
+            <div class="mt-0.5 text-[12.5px] text-neutral-500">{{ a.sub }}</div>
+          </div>
+          <span class="text-[20px] font-bold tabular-nums" [class]="a.toneClass">{{ a.count }}</span>
+          <span class="text-neutral-500"><admin-icon name="arrow" [size]="18" /></span>
+        </a>
+      }
+    </div>
+
+    <!-- So'nggi faollik -->
+    <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
+      <div class="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+        <span class="text-[15px] font-semibold text-neutral-900">So'nggi faollik</span>
+        <a routerLink="/admin/audit" class="text-[13px] font-medium text-primary-600">Hammasi →</a>
+      </div>
+      @for (a of activity; track $index; let last = $last) {
+        <div class="flex gap-3 px-5 py-3" [class.border-b]="!last" [class.border-neutral-200]="!last">
+          <span class="flex w-2.5 flex-shrink-0 justify-center">
+            <span class="mt-[5px] h-[9px] w-[9px] rounded-full" [style.background]="a.dot" [style.box-shadow]="'0 0 0 3px ' + a.dot + '22'"></span>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-[13.5px] leading-snug text-neutral-700">
+              <span class="font-semibold text-neutral-900">{{ a.lead }}</span> {{ a.rest }}
+            </div>
+            <div class="mt-0.5 text-[12px] text-neutral-500">{{ a.meta }}</div>
+          </div>
+          <span class="flex-shrink-0 whitespace-nowrap text-[12px] text-neutral-500">{{ a.time }}</span>
+        </div>
+      }
+    </div>
+  </div>
+</div>

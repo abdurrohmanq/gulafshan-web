@@ -2,12 +2,12 @@
 <section class="app-container pt-8">
   <div class="grid gap-4 md:grid-cols-3">
     <div class="flex flex-col justify-center rounded-lg bg-primary-50 p-8 md:col-span-2 md:p-12">
-      <span class="text-small font-medium uppercase tracking-wide text-primary-600">Mavsumiy kolleksiya</span>
+      <span class="text-small font-medium uppercase tracking-wide text-primary-600">{{ 'home.hero.badge' | translate }}</span>
       <h1 class="mt-2 max-w-md font-serif text-h1 text-primary-700">
-        Uyingizga yashil hayot olib kiring
+        {{ 'home.hero.title' | translate }}
       </h1>
       <p class="mt-3 max-w-sm text-body text-neutral-700">
-        Eng sara o'simliklar, gullar va bog' mahsulotlari — ishonchli sotuvchilardan.
+        {{ 'home.hero.subtitle' | translate }}
       </p>
     </div>
     <div class="hidden rounded-lg bg-neutral-100 md:block"></div>
@@ -17,7 +17,7 @@
 <!-- Yangi kelganlar -->
 <section class="app-container mt-12">
   <div class="mb-5 flex items-baseline justify-between">
-    <h2 class="font-serif text-h2 text-neutral-900">Yangi kelganlar</h2>
+    <h2 class="font-serif text-h2 text-neutral-900">{{ 'home.newest' | translate }}</h2>
   </div>
 
   @if (loading()) {
@@ -32,7 +32,7 @@
     </div>
   } @else if (newest().length === 0) {
     <p class="rounded-md bg-neutral-100 px-4 py-8 text-center text-body text-neutral-500">
-      Hozircha mahsulot yo'q. Backend ishga tushganda bu yer to'ladi.
+      {{ 'home.empty' | translate }}
     </p>
   } @else {
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -46,7 +46,7 @@
 <!-- Ko'p sotilganlar -->
 @if (!loading() && popular().length > 0) {
   <section class="app-container mt-14">
-    <h2 class="mb-5 font-serif text-h2 text-neutral-900">Ko'p sotilganlar</h2>
+    <h2 class="mb-5 font-serif text-h2 text-neutral-900">{{ 'home.popular' | translate }}</h2>
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       @for (product of popular(); track product.id) {
         <ui-product-card [product]="product" />

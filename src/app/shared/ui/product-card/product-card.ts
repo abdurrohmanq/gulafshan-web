@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { RouterLink } from '@angular/router';
 import { ProductSummary } from '@core/api/models/product.models';
 import { PricePipe } from '../../pipes/price.pipe';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { UiIcon } from '../icon/icon';
 import { UiRating } from '../rating/rating';
 import { UiCareRow } from '../care-row/care-row';
@@ -21,7 +22,7 @@ const DIFFICULTY_LEVEL: Record<string, number> = {
 @Component({
   selector: 'ui-product-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, PricePipe, UiIcon, UiRating, UiCareRow],
+  imports: [RouterLink, PricePipe, TranslatePipe, UiIcon, UiRating, UiCareRow],
   templateUrl: './product-card.html',
 })
 export class UiProductCard {

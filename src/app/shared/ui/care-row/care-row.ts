@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { UiIcon } from '../icon/icon';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 
 /**
  * Mahsulot kartochkasidagi parvarish mini-ikonkalari: sug'orish, yorug'lik, qiyinlik.
@@ -9,23 +10,23 @@ import { UiIcon } from '../icon/icon';
 @Component({
   selector: 'ui-care-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [UiIcon],
+  imports: [UiIcon, TranslatePipe],
   template: `
     <div class="flex items-center gap-3 text-[11px] text-neutral-500">
       @if (water()) {
-        <span class="inline-flex items-center gap-1" [title]="'Sug\\'orish: ' + water()">
+        <span class="inline-flex items-center gap-1" [title]="('careRow.water' | translate) + ': ' + water()">
           <span class="text-sage"><ui-icon name="drop" [size]="13" /></span>
           {{ water() }}
         </span>
       }
       @if (sun()) {
-        <span class="inline-flex items-center gap-1" [title]="'Yorug\\'lik: ' + sun()">
+        <span class="inline-flex items-center gap-1" [title]="('careRow.sun' | translate) + ': ' + sun()">
           <span class="text-sage"><ui-icon name="sun" [size]="13" /></span>
           {{ sun() }}
         </span>
       }
       @if (difficultyLevel()) {
-        <span class="inline-flex items-center" title="Parvarish qiyinligi">
+        <span class="inline-flex items-center" [title]="'careRow.difficulty' | translate">
           <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
             @for (bar of bars; track bar.x) {
               <rect

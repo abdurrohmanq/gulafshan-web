@@ -12,7 +12,7 @@
 
     <button
       type="button"
-      aria-label="Sevimlilarga"
+      [attr.aria-label]="'product.addToFavorites' | translate"
       (click)="onFavoriteToggle($event)"
       class="absolute right-2.5 top-2.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-neutral-0/90 shadow-card transition-opacity duration-fast"
       [class.opacity-0]="!faved()"
@@ -59,19 +59,19 @@
     <!-- Narx + savat -->
     <div class="mt-0.5 flex items-center justify-between">
       @if (!p.inStock) {
-        <span class="text-price text-neutral-500">Stokda yo'q</span>
+        <span class="text-price text-neutral-500">{{ 'product.outOfStock' | translate }}</span>
       } @else if (p.hasDiscount && p.compareAtPrice) {
         <span class="flex items-baseline gap-2">
-          <span class="text-price text-neutral-900">{{ p.price | price }} <span class="text-[13px] font-normal">so'm</span></span>
+          <span class="text-price text-neutral-900">{{ p.price | price }} <span class="text-[13px] font-normal">{{ 'common.currency' | translate }}</span></span>
           <span class="text-small text-neutral-500 line-through">{{ p.compareAtPrice | price }}</span>
         </span>
       } @else {
-        <span class="text-price text-neutral-900">{{ p.price | price }} <span class="text-[13px] font-normal">so'm</span></span>
+        <span class="text-price text-neutral-900">{{ p.price | price }} <span class="text-[13px] font-normal">{{ 'common.currency' | translate }}</span></span>
       }
 
       <button
         type="button"
-        aria-label="Savatga qo'shish"
+        [attr.aria-label]="'product.addToCart' | translate"
         [disabled]="!p.inStock"
         (click)="onCartAdd($event)"
         class="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors duration-fast"

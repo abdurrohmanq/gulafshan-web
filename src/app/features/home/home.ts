@@ -3,6 +3,7 @@ import { ProductsApiService } from '@core/api/products-api.service';
 import { ProductSort } from '@core/api/models/product-search.models';
 import { ProductSummary } from '@core/api/models/product.models';
 import { UiProductCard } from '@shared/ui/product-card/product-card';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 /**
  * Bosh sahifa — kashfiyot. Hozir: hero + "Yangi kelganlar" + "Ko'p sotilganlar" gridlari.
@@ -10,7 +11,7 @@ import { UiProductCard } from '@shared/ui/product-card/product-card';
  */
 @Component({
   selector: 'app-home',
-  imports: [UiProductCard],
+  imports: [UiProductCard, TranslatePipe],
   templateUrl: './home.html',
 })
 export class Home {
