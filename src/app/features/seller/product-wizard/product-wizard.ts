@@ -2,7 +2,7 @@ import { Component, OnDestroy, computed, effect, inject, signal } from '@angular
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Observable, concatMap, from, of, toArray } from 'rxjs';
+import { Observable, concatMap, from, toArray } from 'rxjs';
 
 import { CategoriesApiService } from '@core/api/categories-api.service';
 import { ProductsApiService } from '@core/api/products-api.service';
@@ -46,6 +46,8 @@ const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 interface MediaPreview {
   file: File;
   url: string;
+  /** null = umumiy (barcha variantlar); 1+ = extra variant FormArray indeksi. */
+  variantIndex: number | null;
 }
 
 /** Yangi mahsulot qo'shish wizardi (5 qadam). Dizayn: seller-product-wizard.jsx. */
@@ -73,9 +75,11 @@ export class ProductWizard implements OnDestroy {
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly isLastStep = computed(() => this.step() === STEP_KEYS.length - 1);
 
-  // Media (rasmlar) — tanlangan fayllar preview bilan; publish'da yuklanadi.
+  // Media (rasmlar) — tanlangan fayllar preview + variant biriktirish bilan; publish'da yuklanadi.
   protected readonly media = signal<MediaPreview[]>([]);
   protected readonly maxImages = MAX_IMAGES;
+  /** Media bosqichi uchun extra variantlar (FormArray index 1+). Bosqichga kirganda yangilanadi. */
+  protected readonly extraVariantsForMedia = signal<{ index: number; label: string }[]>([]);
 
   // Kategoriyaga xos dinamik atributlar.
   protected readonly attributeType = AttributeType;
@@ -127,7 +131,7 @@ export class ProductWizard implements OnDestroy {
       }
     });
 
-    // Tanlangan kategoriyaga qarab dinamik atributlarni yuklaymiz (getter selectedPath()'ni kuzatadi).
+    // Tanlangan kategoriyaga qarab dinamik atributlarni yuklaymiz.
     effect(() => this.loadAttributes(this.categoryId));
   }
 
@@ -208,11 +212,37 @@ export class ProductWizard implements OnDestroy {
   }
 
   protected next(): void {
-    if (this.step() < STEP_KEYS.length - 1) this.step.update((s) => s + 1);
+    if (this.step() < STEP_KEYS.length - 1) {
+      this.step.update((s) => s + 1);
+      if (this.step() === 2) this.snapshotVariantsForMedia();
+    }
   }
 
   protected back(): void {
-    if (this.step() > 0) this.step.update((s) => s - 1);
+    if (this.step() > 0) {
+      this.step.update((s) => s - 1);
+      if (this.step() === 2) this.snapshotVariantsForMedia();
+    }
+  }
+
+  /**
+   * Media bosqichiga kirganda FormArray dan extra variantlar shart-nomlarini signal'ga yozadi.
+   * index 0 (asosiy) "barcha variantlar" sifatida ishlatiladi — alohida tanlov sifatida ko'rinmaydi.
+   */
+  private snapshotVariantsForMedia(): void {
+    const opts = this.variants.controls.slice(1).map((ctrl, i) => {
+      const size = ((ctrl.get('potSize')?.value as string | null) ?? '').trim();
+      const label = size || this.i18n.t('productForm.variant', { n: i + 2 });
+      return { index: i + 1, label };
+    });
+    this.extraVariantsForMedia.set(opts);
+  }
+
+  /** Rasmdagi variant biriktirmasini yangilaydi (media signal ikonografik yangilanadi). */
+  protected setMediaVariant(imageIndex: number, variantIndex: number | null): void {
+    this.media.update((items) =>
+      items.map((item, idx) => idx === imageIndex ? { ...item, variantIndex } : item),
+    );
   }
 
   // ── Media (rasm) tanlash ──
@@ -256,7 +286,7 @@ export class ProductWizard implements OnDestroy {
         this.errorMessage.set(this.i18n.t('wizard.error.imageSize'));
         continue;
       }
-      accepted.push({ file, url: URL.createObjectURL(file) });
+      accepted.push({ file, url: URL.createObjectURL(file), variantIndex: null });
     }
 
     if (accepted.length > 0) {
@@ -326,37 +356,50 @@ export class ProductWizard implements OnDestroy {
     }));
 
     this.productsApi.create(request).subscribe({
-      next: (productId) => this.uploadMediaThenVariants(productId, extras),
+      next: (productId) => this.saveExtraVariantsThenMedia(productId, extras),
       error: (error: HttpErrorResponse) => this.handleError(error),
     });
   }
 
-  /** Mahsulot yaratilgach: avval rasmlarni yuklaymiz (birinchisi asosiy), so'ng qo'shimcha variantlar. */
-  private uploadMediaThenVariants(productId: string, extras: AddVariantRequest[]): void {
-    this.uploadAllMedia(productId).subscribe({
-      next: () => this.saveExtraVariants(productId, extras),
-      error: (error: HttpErrorResponse) => this.handleError(error),
-    });
-  }
-
-  private uploadAllMedia(productId: string): Observable<unknown> {
-    const files = this.media().map((item) => item.file);
-    if (files.length === 0) return of(null);
-    return from(files).pipe(
-      concatMap((file) => this.productsApi.uploadMedia(productId, file)),
-      toArray(),
-    );
-  }
-
-  private saveExtraVariants(productId: string, extras: AddVariantRequest[]): void {
+  /**
+   * Extra variantlarni yaratadi (har biri variantId qaytaradi), so'ng rasmlarni yuklaymiz.
+   * Tartib muhim: variantId'lar extras indeksi bilan mos kelishi kerak.
+   */
+  private saveExtraVariantsThenMedia(productId: string, extras: AddVariantRequest[]): void {
     if (extras.length === 0) {
+      this.uploadMediaWithAssignments(productId, []);
+      return;
+    }
+    from(extras)
+      .pipe(
+        concatMap((req) => this.productsApi.addVariant(productId, req)),
+        toArray(),
+      )
+      .subscribe({
+        next: (extraVariantIds) => this.uploadMediaWithAssignments(productId, extraVariantIds),
+        error: (error: HttpErrorResponse) => this.handleError(error),
+      });
+  }
+
+  /**
+   * Har rasmni to'g'ri variantId bilan yuklaydi.
+   * variantIndex 1 → extraVariantIds[0], 2 → extraVariantIds[1], null/0 → umumiy (null).
+   */
+  private uploadMediaWithAssignments(productId: string, extraVariantIds: string[]): void {
+    const items = this.media();
+    if (items.length === 0) {
       this.onPublished();
       return;
     }
-
-    from(extras)
+    from(items)
       .pipe(
-        concatMap((request) => this.productsApi.addVariant(productId, request)),
+        concatMap((item) => {
+          const variantId =
+            item.variantIndex != null && item.variantIndex > 0
+              ? (extraVariantIds[item.variantIndex - 1] ?? null)
+              : null;
+          return this.productsApi.uploadMedia(productId, item.file, variantId);
+        }),
         toArray(),
       )
       .subscribe({

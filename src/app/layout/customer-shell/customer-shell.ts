@@ -1,45 +1,117 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY, Subject } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { AuthDialogService } from '@core/auth/auth-dialog.service';
 import { AuthService } from '@core/auth/auth.service';
+import { CartStore } from '@core/cart/cart-store.service';
+import { ProductsApiService } from '@core/api/products-api.service';
+import { ProductSummary } from '@core/api/models/product.models';
 import { SellerStatusService } from '@core/seller/seller-status.service';
 import { UiIcon } from '@shared/ui/icon/icon';
 import { UiLangSwitcher } from '@shared/ui/lang-switcher/lang-switcher';
+import { PricePipe } from '@shared/pipes/price.pipe';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 /** Xaridor (customer) tomoni layout: sticky header + kontent + footer. */
 @Component({
   selector: 'app-customer-shell',
-  imports: [RouterOutlet, RouterLink, UiIcon, UiLangSwitcher, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, UiIcon, UiLangSwitcher, PricePipe, TranslatePipe],
   templateUrl: './customer-shell.html',
 })
 export class CustomerShell {
   protected readonly auth = inject(AuthService);
   protected readonly authDialog = inject(AuthDialogService);
   protected readonly sellerStatus = inject(SellerStatusService);
+  protected readonly cart = inject(CartStore);
+  private readonly router = inject(Router);
+  private readonly productsApi = inject(ProductsApiService);
 
-  /** Account dropdown ochiq holati. */
+  // ─── Account dropdown ────────────────────────────────────────
   protected readonly menuOpen = signal(false);
-
-  /** Ko'rsatiladigan ism (sotuvchi → Identity profili). Manba: SellerStatusService. */
   protected readonly displayName = this.sellerStatus.displayName;
-
-  /** Avatar harfi (ism yoki "G"). */
   protected readonly initial = computed(() => (this.displayName() || 'G')[0].toUpperCase());
 
+  // ─── Header qidiruv ──────────────────────────────────────────
+  protected readonly searchQuery = signal('');
+  protected readonly searchFocused = signal(false);
+  protected readonly autocompleteResults = signal<ProductSummary[]>([]);
+  protected readonly autocompleteCategories = signal<string[]>([]);
+  protected readonly autocompleteLoading = signal(false);
+
+  protected readonly showAutocomplete = computed(
+    () => this.searchFocused() && this.searchQuery().trim().length >= 1,
+  );
+
+  private readonly searchInput$ = new Subject<string>();
+
   constructor() {
-    // Kirilganda sotuvchi holatini yuklaymiz; chiqilganda tozalaymiz.
     effect(() => {
       if (this.auth.isAuthenticated()) {
         this.sellerStatus.load();
+        this.cart.load();
       } else {
         this.sellerStatus.reset();
+        this.cart.reset();
       }
     });
+
+    // Debounced autocomplete — switchMap avvalgi so'rovni bekor qiladi
+    this.searchInput$
+      .pipe(
+        debounceTime(280),
+        distinctUntilChanged(),
+        switchMap(q => {
+          this.autocompleteLoading.set(true);
+          return this.productsApi.search({ text: q, pageSize: 5 }).pipe(
+            catchError(() => { this.autocompleteLoading.set(false); return EMPTY; }),
+          );
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe(result => {
+        this.autocompleteResults.set(result.items.data);
+        const cats = new Map<string, string>();
+        result.items.data.forEach(p => cats.set(p.categoryId, p.categoryName));
+        this.autocompleteCategories.set([...cats.values()].slice(0, 3));
+        this.autocompleteLoading.set(false);
+      });
   }
 
+  // ─── Qidiruv metodlari ───────────────────────────────────────
+  protected onSearchInput(value: string): void {
+    this.searchQuery.set(value);
+    const q = value.trim();
+    if (q) {
+      this.searchInput$.next(q);
+    } else {
+      this.autocompleteResults.set([]);
+      this.autocompleteCategories.set([]);
+      this.autocompleteLoading.set(false);
+    }
+  }
+
+  protected onSearchKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter') this.submitSearch();
+    if (event.key === 'Escape') this.searchFocused.set(false);
+  }
+
+  protected submitSearch(): void {
+    const q = this.searchQuery().trim();
+    this.searchFocused.set(false);
+    void this.router.navigate(['/search'], q ? { queryParams: { q } } : {});
+  }
+
+  protected navigateToCategory(categoryName: string): void {
+    this.searchFocused.set(false);
+    this.searchQuery.set('');
+    void this.router.navigate(['/search'], { queryParams: { q: categoryName } });
+  }
+
+  // ─── Account dropdown metodlari ─────────────────────────────
   protected toggleMenu(): void {
-    this.menuOpen.update((open) => !open);
+    this.menuOpen.update(open => !open);
   }
 
   protected closeMenu(): void {

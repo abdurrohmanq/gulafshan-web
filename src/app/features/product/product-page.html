@@ -1,0 +1,411 @@
+<div class="min-h-screen bg-neutral-0">
+
+  <!-- ── Yuklanmoqda skelet ── -->
+  @if (loading()) {
+    <div class="app-container py-8">
+      <div class="h-4 w-48 animate-pulse rounded bg-neutral-100"></div>
+      <div class="mt-6 grid gap-8 lg:grid-cols-[3fr,2fr]">
+        <div class="aspect-square animate-pulse rounded-lg bg-neutral-100"></div>
+        <div class="flex flex-col gap-4 pt-2">
+          <div class="h-8 w-3/4 animate-pulse rounded bg-neutral-100"></div>
+          <div class="h-4 w-1/2 animate-pulse rounded bg-neutral-100"></div>
+          <div class="h-6 w-1/3 animate-pulse rounded bg-neutral-100"></div>
+          <div class="h-11 animate-pulse rounded-lg bg-neutral-100"></div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ── Topilmadi ── -->
+  @else if (notFound()) {
+    <div class="app-container flex flex-col items-center gap-4 py-24 text-center">
+      <span class="grid h-16 w-16 place-items-center rounded-full bg-neutral-100 text-neutral-400">
+        <ui-icon name="drop" [size]="28" />
+      </span>
+      <p class="text-body font-medium text-neutral-700">{{ 'product.notFound' | translate }}</p>
+      <a routerLink="/" class="text-small font-medium text-primary-600 hover:text-primary-700">← {{ 'common.back' | translate }}</a>
+    </div>
+  }
+
+  <!-- ── Mahsulot ── -->
+  @else if (product(); as p) {
+    <!-- Breadcrumb -->
+    <nav class="app-container pt-5 text-[13px] text-neutral-500" aria-label="breadcrumb">
+      <a routerLink="/" class="hover:text-primary-600">Gulafshan</a>
+      <span class="mx-2">›</span>
+      <a [routerLink]="['/store', p.storeSlug]" class="hover:text-primary-600">{{ p.storeName }}</a>
+      <span class="mx-2">›</span>
+      <span class="text-neutral-900">{{ p.name }}</span>
+    </nav>
+
+    <!-- Asosiy qism -->
+    <div class="app-container mt-5 pb-40 lg:pb-16">
+      <div class="grid gap-8 lg:grid-cols-[3fr,2fr] lg:items-start">
+
+        <!-- ── Sol: Galereya ── -->
+        <div>
+          <!-- Asosiy rasm -->
+          <div class="relative aspect-square overflow-hidden rounded-lg bg-neutral-100">
+            @if (activeMedia(); as m) {
+              <img
+                [src]="m.mediumUrl ?? m.originalUrl"
+                [alt]="p.name"
+                class="h-full w-full object-cover" />
+            } @else if (p.media.length === 0) {
+              <div class="flex h-full w-full items-center justify-center text-neutral-300">
+                <ui-icon name="drop" [size]="64" />
+              </div>
+            }
+            <!-- Chegirma badge -->
+            @if (selectedVariant()?.compareAtPrice) {
+              <span class="absolute left-3 top-3 rounded-sm bg-terracotta px-2.5 py-1 text-[12px] font-semibold text-neutral-0">
+                SALE
+              </span>
+            }
+          </div>
+          <!-- Kichik rasmlar — displayedMedia (variant xos + umumiy) -->
+          @if (displayedMedia().length > 1) {
+            <div class="mt-3 flex gap-2.5 overflow-x-auto pb-1">
+              @for (m of displayedMedia(); track m.id; let i = $index) {
+                <button
+                  type="button"
+                  (click)="activeIndex.set(i)"
+                  class="relative h-[72px] w-[72px] flex-shrink-0 overflow-hidden rounded-md border transition-colors duration-fast"
+                  [class.border-primary-700]="activeIndex() === i"
+                  [class.border-neutral-200]="activeIndex() !== i">
+                  @if (m.thumbnailUrl ?? m.originalUrl; as url) {
+                    <img [src]="url" [alt]="p.name" class="h-full w-full object-cover" />
+                  }
+                  <!-- Variant belgisi: variantga xos rasmda kichik nuqta -->
+                  @if (m.variantId !== null) {
+                    <span class="absolute right-1 top-1 h-2 w-2 rounded-full bg-primary-500 ring-1 ring-neutral-0"></span>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- ── O'ng: Ma'lumot paneli ── -->
+        <div class="flex flex-col gap-4">
+          <!-- Kategoriya chip -->
+          <span class="w-fit rounded-full bg-primary-50 px-3 py-1 text-[12px] font-medium text-primary-600">
+            {{ p.categoryName }}
+          </span>
+
+          <!-- Nom -->
+          <h1 class="font-serif text-[26px] font-medium leading-tight text-neutral-900">{{ p.name }}</h1>
+
+          <!-- Do'kon + reyting -->
+          <div class="flex flex-wrap items-center gap-3">
+            <a [routerLink]="['/store', p.storeSlug]"
+              class="text-small font-medium text-primary-600 hover:text-primary-700">
+              {{ p.storeName }}
+            </a>
+            @if (p.reviewCount > 0) {
+              <ui-rating [rating]="p.averageRating" [count]="p.reviewCount" />
+            }
+          </div>
+
+          <!-- Variantlar (bir nechta bo'lsa) -->
+          @if (hasMultipleVariants()) {
+            <div>
+              <p class="mb-2 text-small font-medium text-neutral-700">{{ 'product.page.variantSize' | translate }}</p>
+              <div class="flex flex-wrap gap-2">
+                @for (v of activeVariants(); track v.id) {
+                  <button
+                    type="button"
+                    (click)="selectVariant(v.id)"
+                    class="flex flex-col gap-0.5 rounded-md border px-3 py-2 transition-colors duration-fast"
+                    [class.border-primary-700]="selectedVariantId() === v.id"
+                    [class.bg-primary-50]="selectedVariantId() === v.id"
+                    [class.border-neutral-200]="selectedVariantId() !== v.id">
+                    <span class="text-small font-semibold"
+                      [class.text-primary-700]="selectedVariantId() === v.id"
+                      [class.text-neutral-900]="selectedVariantId() !== v.id">
+                      {{ v.potSize ?? (('product.page.variant' | translate) + ' ' + ($index + 1)) }}
+                    </span>
+                    <span class="text-[12px] text-neutral-500">{{ v.price | price }} {{ 'common.currency' | translate }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Narx -->
+          @if (selectedVariant(); as v) {
+            <div class="flex items-baseline gap-2.5">
+              <span class="text-price text-neutral-900">{{ v.price | price }}</span>
+              <span class="text-[15px] text-neutral-600">{{ 'common.currency' | translate }}</span>
+              @if (v.compareAtPrice) {
+                <span class="text-small text-neutral-400 line-through">{{ v.compareAtPrice | price }}</span>
+              }
+            </div>
+          }
+
+          <!-- Stok holati -->
+          @if (selectedVariant(); as v) {
+            @if (v.availableQuantity > 0) {
+              <span class="w-fit rounded-full bg-primary-100 px-2.5 py-0.5 text-[12px] font-medium text-primary-700">
+                {{ 'sellerProducts.inStock' | translate }}
+              </span>
+            } @else {
+              <span class="w-fit rounded-full bg-neutral-100 px-2.5 py-0.5 text-[12px] font-medium text-neutral-500">
+                {{ 'product.outOfStock' | translate }}
+              </span>
+            }
+          }
+
+          <!-- Miqdor + Savatga -->
+          <div class="flex gap-3">
+            <!-- Miqdor -->
+            <div class="flex items-center rounded-md border border-neutral-200">
+              <button type="button" (click)="decrement()"
+                class="h-11 w-10 text-lg font-medium text-neutral-700 hover:bg-neutral-50 transition-colors duration-fast rounded-l-md">
+                −
+              </button>
+              <span class="min-w-[28px] select-none text-center text-small font-semibold text-neutral-900">
+                {{ quantity() }}
+              </span>
+              <button type="button" (click)="increment()"
+                class="h-11 w-10 text-lg font-medium text-neutral-700 hover:bg-neutral-50 transition-colors duration-fast rounded-r-md">
+                +
+              </button>
+            </div>
+            <!-- Savatga qo'shish (desktop) -->
+            <button
+              type="button"
+              (click)="addToCart()"
+              [disabled]="adding() || (selectedVariant()?.availableQuantity ?? 0) === 0"
+              class="hidden flex-1 items-center justify-center gap-2 rounded-md text-small font-semibold text-neutral-0 transition-colors duration-fast disabled:opacity-60 lg:flex"
+              [class.bg-primary-700]="!added()"
+              [class.hover:bg-primary-600]="!added()"
+              [class.bg-primary-500]="added()">
+              @if (!added()) {
+                <ui-icon name="cart" [size]="16" />
+                {{ adding() ? ('product.page.addingToCart' | translate) : ('product.addToCart' | translate) }}
+              } @else {
+                <ui-icon name="check" [size]="16" />
+                {{ 'product.page.added' | translate }}
+              }
+            </button>
+          </div>
+
+          <!-- Sotuvchiga savol -->
+          <a [routerLink]="['/store', p.storeSlug]"
+            class="flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-200 text-small font-medium text-neutral-700 transition-colors duration-fast hover:border-neutral-300 hover:bg-neutral-50">
+            <ui-icon name="chat-bubble" [size]="15" />
+            {{ 'product.page.askSeller' | translate }}
+          </a>
+
+          <!-- Yetkazish -->
+          <p class="text-[12px] text-neutral-500">{{ 'product.page.delivery' | translate }}</p>
+
+          <!-- Qisqa parvarish -->
+          @if (careCards().length > 0) {
+            <div class="flex flex-wrap gap-x-4 gap-y-1 border-t border-neutral-100 pt-4">
+              @for (card of careCards(); track card.label) {
+                <span class="inline-flex items-center gap-1.5 text-[12px] text-neutral-500">
+                  <span class="text-sage"><ui-icon [name]="card.icon" [size]="13" /></span>
+                  {{ card.value }}
+                </span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- ── Tablar ── -->
+      <div class="mt-12">
+        <!-- Tab navigatsiya -->
+        <div class="flex gap-1 border-b border-neutral-200">
+          @for (tab of tabs; track tab.key) {
+            <button
+              type="button"
+              (click)="selectTab(tab.key)"
+              class="-mb-px border-b-2 pb-3 pr-5 text-small font-medium transition-colors duration-fast"
+              [class.border-primary-700]="activeTab() === tab.key"
+              [class.text-primary-700]="activeTab() === tab.key"
+              [class.font-semibold]="activeTab() === tab.key"
+              [class.border-transparent]="activeTab() !== tab.key"
+              [class.text-neutral-500]="activeTab() !== tab.key">
+              {{ tab.labelKey | translate }}
+            </button>
+          }
+        </div>
+
+        <!-- Tab kontent -->
+        <div class="mt-6">
+
+          <!-- Tavsif -->
+          @if (activeTab() === 'tavsif') {
+            <p class="max-w-2xl whitespace-pre-wrap text-body leading-relaxed text-neutral-700">
+              {{ p.description || p.shortDescription }}
+            </p>
+          }
+
+          <!-- Parvarish -->
+          @if (activeTab() === 'parvarish') {
+            @if (careCards().length > 0) {
+              <div class="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                @for (card of careCards(); track card.label) {
+                  <div class="flex flex-col gap-2 rounded-lg border border-neutral-200 bg-neutral-0 p-4 lg:p-5">
+                    <span class="text-sage"><ui-icon [name]="card.icon" [size]="24" /></span>
+                    <span class="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+                      {{ card.label }}
+                    </span>
+                    <span class="text-small font-semibold text-neutral-900">{{ card.value }}</span>
+                  </div>
+                }
+              </div>
+              @if (p.careGuide?.additionalNotes) {
+                <p class="mt-5 max-w-xl text-small text-neutral-600">{{ p.careGuide!.additionalNotes }}</p>
+              }
+            } @else {
+              <p class="text-small text-neutral-500">—</p>
+            }
+          }
+
+          <!-- Sharhlar -->
+          @if (activeTab() === 'sharhlar') {
+            <div class="max-w-3xl">
+
+              <!-- Reyting xulosa -->
+              @if (p.reviewCount > 0) {
+                <div class="mb-6 flex items-center gap-6">
+                  <div class="flex flex-col items-center gap-1">
+                    <span class="font-serif text-[40px] font-medium leading-none text-neutral-900">
+                      {{ p.averageRating.toFixed(1) }}
+                    </span>
+                    <ui-rating [rating]="p.averageRating" [size]="16" />
+                    <span class="text-[12px] text-neutral-500">
+                      {{ 'product.review.total' | translate: { n: p.reviewCount } }}
+                    </span>
+                  </div>
+                </div>
+              }
+
+              <!-- Sharhlar ro'yxati -->
+              @if (reviewsLoading()) {
+                <div class="flex flex-col gap-3">
+                  @for (s of [1, 2]; track s) {
+                    <div class="h-24 animate-pulse rounded-lg bg-neutral-100"></div>
+                  }
+                </div>
+              } @else if (reviews().length === 0) {
+                <p class="text-small text-neutral-500">{{ 'product.review.empty' | translate }}</p>
+              } @else {
+                <div class="grid gap-4 sm:grid-cols-2">
+                  @for (r of reviews(); track r.id) {
+                    <div class="flex flex-col gap-2 rounded-lg border border-neutral-200 p-4">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-small font-semibold text-neutral-900">{{ r.customerName }}</span>
+                        <span class="text-[12px] text-neutral-400">{{ formatDate(r.createdAt) }}</span>
+                      </div>
+                      <ui-rating [rating]="r.rating" [size]="13" />
+                      @if (r.comment) {
+                        <p class="text-small leading-relaxed text-neutral-700">{{ r.comment }}</p>
+                      }
+                      @if (r.isVerifiedPurchase) {
+                        <span class="text-[11px] font-medium text-primary-600">
+                          ✓ {{ 'product.review.verified' | translate }}
+                        </span>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+
+              <!-- Sharh yozish -->
+              <div class="mt-8 border-t border-neutral-200 pt-6">
+                <h3 class="mb-4 text-h3 text-neutral-900">{{ 'product.review.write' | translate }}</h3>
+
+                @if (!auth.isAuthenticated()) {
+                  <p class="text-small text-neutral-500">
+                    {{ 'product.review.loginRequired' | translate }}
+                    <button type="button" (click)="authDialog.open()"
+                      class="ml-1 font-medium text-primary-600 hover:text-primary-700">
+                      {{ 'auth.submit' | translate }}
+                    </button>
+                  </p>
+                } @else if (reviewSuccess()) {
+                  <p class="text-small font-medium text-primary-600">
+                    ✓ {{ 'product.review.success' | translate }}
+                  </p>
+                } @else {
+                  <!-- Yulduzlar -->
+                  <div class="mb-3 flex gap-1">
+                    @for (star of stars; track star) {
+                      <button
+                        type="button"
+                        (click)="reviewRating.set(star)"
+                        (mouseenter)="hoverRating.set(star)"
+                        (mouseleave)="hoverRating.set(0)"
+                        class="transition-transform duration-fast hover:scale-110">
+                        <svg width="28" height="28" viewBox="0 0 16 16" aria-hidden="true">
+                          @for (angle of [0, 72, 144, 216, 288]; track angle) {
+                            <ellipse cx="8" cy="4.2" rx="2.25" ry="3.1"
+                              [attr.fill]="star <= (hoverRating() || reviewRating()) ? '#E9C46A' : '#E8E8E4'"
+                              [attr.transform]="'rotate(' + angle + ' 8 8)'" />
+                          }
+                          <circle cx="8" cy="8" r="1.85" fill="#FFFFFF" />
+                        </svg>
+                      </button>
+                    }
+                  </div>
+                  <!-- Izoh -->
+                  <textarea
+                    [value]="reviewComment()"
+                    (input)="reviewComment.set($any($event.target).value)"
+                    rows="3"
+                    [placeholder]="'product.review.commentPlaceholder' | translate"
+                    class="w-full max-w-xl rounded-md border border-neutral-200 px-3 py-2.5 text-small text-neutral-900 outline-none transition-colors duration-fast focus:border-primary-500 placeholder:text-neutral-400">
+                  </textarea>
+                  @if (reviewError()) {
+                    <p class="mt-1 text-small text-terracotta">{{ reviewError() }}</p>
+                  }
+                  <button
+                    type="button"
+                    (click)="submitReview()"
+                    [disabled]="reviewRating() === 0 || reviewSubmitting()"
+                    class="mt-3 rounded-md bg-primary-700 px-5 py-2.5 text-small font-semibold text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-50">
+                    {{ reviewSubmitting() ? ('product.review.submitting' | translate) : ('product.review.submit' | translate) }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Mobil pastki panel (sticky) ── -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 flex items-center gap-3 border-t border-neutral-200 bg-neutral-0 px-4 py-3 shadow-hover lg:hidden">
+      @if (selectedVariant(); as v) {
+        <div class="flex flex-col">
+          @if (hasMultipleVariants() && v.potSize) {
+            <span class="text-[11px] text-neutral-500">{{ v.potSize }}</span>
+          }
+          <span class="text-price leading-tight text-neutral-900">
+            {{ v.price | price }} <span class="text-[13px] font-normal text-neutral-600">{{ 'common.currency' | translate }}</span>
+          </span>
+        </div>
+      }
+      <button
+        type="button"
+        (click)="addToCart()"
+        [disabled]="adding() || (selectedVariant()?.availableQuantity ?? 0) === 0"
+        class="flex flex-1 items-center justify-center gap-2 rounded-md py-3 text-small font-semibold text-neutral-0 transition-colors duration-fast disabled:opacity-60"
+        [class.bg-primary-700]="!added()"
+        [class.bg-primary-500]="added()">
+        @if (!added()) {
+          <ui-icon name="cart" [size]="16" />
+          {{ adding() ? ('product.page.addingToCart' | translate) : ('product.addToCart' | translate) }}
+        } @else {
+          <ui-icon name="check" [size]="16" />
+          {{ 'product.page.added' | translate }}
+        }
+      </button>
+    </div>
+  }
+</div>

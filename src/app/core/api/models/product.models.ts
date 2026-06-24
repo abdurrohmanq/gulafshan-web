@@ -30,6 +30,8 @@ export interface ProductSummary {
   storeSlug: string;
   categoryId: string;
   categoryName: string;
+  /** Default variant Id — kartochkadan to'g'ridan-to'g'ri savatga qo'shish uchun. */
+  defaultVariantId: string | null;
   /** Default variant narxi (ko'rsatish uchun). */
   price: number;
   compareAtPrice: number | null;

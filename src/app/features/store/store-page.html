@@ -188,7 +188,7 @@
     } @else {
       <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         @for (product of products(); track product.id) {
-          <ui-product-card [product]="product" />
+          <ui-product-card [product]="product" (cartAdd)="cartAction.addToCart($event)" />
         }
       </div>
     }

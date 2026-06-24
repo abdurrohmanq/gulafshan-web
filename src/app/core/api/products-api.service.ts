@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, switchMap, of } from 'rxjs';
 import { environment } from '@env/environment';
 import {
   ProductSearchCriteria,
@@ -84,6 +84,24 @@ export class ProductsApiService {
     return this.http.get<ProductDetails>(`${this.baseUrl}/${id}`);
   }
 
+  /**
+   * Slug bo'yicha mahsulot detali. Backend direct endpoint yo'q — list filter orqali ID topiladi.
+   * Topilmasa null qaytaradi.
+   */
+  getBySlug(slug: string): Observable<ProductDetails | null> {
+    const body = {
+      filters: [{ field: 'Slug', logic: 'equals', value: slug, operator: 'and' }],
+      pageSize: 1,
+    };
+    return this.http.post<PagedList<ProductListItem>>(`${this.baseUrl}/list`, body).pipe(
+      switchMap((result) => {
+        const id = result.data[0]?.id;
+        if (!id) return of(null);
+        return this.getById(id);
+      }),
+    );
+  }
+
   /** `PUT /products/{id}` — mahsulotni yangilash. */
   update(id: string, request: UpdateProductRequest): Observable<void> {
     return this.http.put<void>(`${this.baseUrl}/${id}`, request);
@@ -92,6 +110,11 @@ export class ProductsApiService {
   /** `DELETE /products/{id}` — mahsulotni o'chirish. */
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  /** `PUT /products/{id}/featured` — admin: "tavsiya etilamiz" belgisini o'rnatish/olib tashlash. */
+  setFeatured(id: string, isFeatured: boolean): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${id}/featured`, { isFeatured });
   }
 
   /** `DELETE /products/{id}/media/{mediaId}` — rasmni o'chirish. */
@@ -125,12 +148,27 @@ export class ProductsApiService {
   }
 
   /**
-   * `POST /products/{id}/media` — rasm/video yuklash (multipart). Birinchi rasm avtomatik
-   * asosiy (primary) bo'ladi. Yaratilgan media Id'sini qaytaradi.
+   * `POST /products/{id}/media` — rasm/video yuklash (multipart).
+   * variantId berilsa, faqat shu variantga xos rasm bo'ladi; null = umumiy.
+   * Yaratilgan media Id'sini qaytaradi.
    */
-  uploadMedia(productId: string, file: File): Observable<string> {
+  uploadMedia(productId: string, file: File, variantId?: string | null): Observable<string> {
     const form = new FormData();
     form.append('file', file);
-    return this.http.post<string>(`${this.baseUrl}/${productId}/media`, form);
+    const url = variantId
+      ? `${this.baseUrl}/${productId}/media?variantId=${variantId}`
+      : `${this.baseUrl}/${productId}/media`;
+    return this.http.post<string>(url, form);
+  }
+
+  /**
+   * `PUT /products/{productId}/media/{mediaId}/variant` — mavjud rasmni variantga biriktirish.
+   * variantId = null → umumiyga qaytarish.
+   */
+  assignMediaToVariant(productId: string, mediaId: string, variantId: string | null): Observable<void> {
+    return this.http.put<void>(
+      `${this.baseUrl}/${productId}/media/${mediaId}/variant`,
+      { variantId },
+    );
   }
 }

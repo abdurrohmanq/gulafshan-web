@@ -128,21 +128,73 @@
             </label>
 
             @if (media().length > 0) {
-              <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+              @if (extraVariantsForMedia().length > 0) {
+                <p class="text-[12px] text-neutral-500">{{ 'productMedia.variant.hint' | translate }}</p>
+              }
+
+              <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 @for (item of media(); track item.url; let i = $index) {
-                  <div class="group relative aspect-square overflow-hidden rounded-md border border-neutral-200 bg-neutral-100">
-                    <img [src]="item.url" alt="" class="h-full w-full object-cover" />
-                    @if (i === 0) {
-                      <span class="absolute left-1.5 top-1.5 rounded-sm bg-primary-700 px-1.5 py-0.5 text-[11px] font-semibold text-neutral-0">{{ 'productForm.primary' | translate }}</span>
+                  <div class="flex flex-col gap-2">
+
+                    <!-- ─── Rasm karta ─── -->
+                    <div class="group relative aspect-square overflow-hidden rounded-lg border-2 bg-neutral-100"
+                      [class.border-primary-500]="i === 0"
+                      [class.border-neutral-200]="i !== 0">
+                      <img [src]="item.url" alt="" class="h-full w-full object-cover" />
+
+                      <!-- Asosiy badge -->
+                      @if (i === 0) {
+                        <span class="absolute left-2 top-2 rounded-sm bg-primary-700 px-1.5 py-0.5 text-[11px] font-semibold text-neutral-0 shadow">
+                          {{ 'productForm.primary' | translate }}
+                        </span>
+                      }
+
+                      <!-- O'chirish tugmasi (hover) -->
+                      <button type="button" (click)="removeMedia(i)" [attr.aria-label]="'common.delete' | translate"
+                        class="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-neutral-900/60 text-neutral-0 opacity-0 transition-opacity duration-fast group-hover:opacity-100">
+                        <ui-icon name="close" [size]="13" />
+                      </button>
+                    </div>
+
+                    <!-- ─── Variant tanlash ─── -->
+                    @if (extraVariantsForMedia().length > 0) {
+                      <div class="flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 transition-colors duration-fast"
+                        [class.border-primary-300]="item.variantIndex !== null"
+                        [class.bg-primary-50]="item.variantIndex !== null"
+                        [class.border-neutral-200]="item.variantIndex === null"
+                        [class.bg-neutral-0]="item.variantIndex === null">
+
+                        <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full transition-colors duration-fast"
+                          [class.bg-primary-500]="item.variantIndex !== null"
+                          [class.bg-neutral-300]="item.variantIndex === null">
+                        </span>
+
+                        <select
+                          (change)="setMediaVariant(i, $any($event.target).value === '' ? null : +$any($event.target).value)"
+                          class="flex-1 appearance-none bg-transparent text-[11px] font-medium outline-none transition-colors duration-fast"
+                          [class.text-primary-700]="item.variantIndex !== null"
+                          [class.text-neutral-500]="item.variantIndex === null">
+                          <option value="" [selected]="item.variantIndex === null">
+                            {{ 'productMedia.variant.all' | translate }}
+                          </option>
+                          @for (opt of extraVariantsForMedia(); track opt.index) {
+                            <option [value]="opt.index" [selected]="item.variantIndex === opt.index">
+                              {{ opt.label }}
+                            </option>
+                          }
+                        </select>
+
+                        <svg class="flex-shrink-0 text-neutral-400" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 6 L8 10.5 L12 6" />
+                        </svg>
+                      </div>
                     }
-                    <button type="button" (click)="removeMedia(i)" [attr.aria-label]="'common.delete' | translate"
-                      class="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-neutral-900/60 text-neutral-0 opacity-0 transition-opacity duration-fast group-hover:opacity-100">
-                      <ui-icon name="close" [size]="13" />
-                    </button>
+
                   </div>
                 }
               </div>
-              <p class="text-small text-neutral-500">{{ 'wizard.media.primaryNote' | translate }}</p>
+
+              <p class="text-[12px] text-neutral-400">{{ 'wizard.media.primaryNote' | translate }}</p>
             } @else {
               <p class="text-small text-neutral-500">{{ 'wizard.media.emptyNote' | translate }}</p>
             }

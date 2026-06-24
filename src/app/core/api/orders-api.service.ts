@@ -3,7 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '@env/environment';
 import { PagedList } from './models/paging.models';
-import { OrderItemStatus, OrderSummary, StoreOrderItem } from './models/order.models';
+import { OrderItemStatus, OrderSummary, PlaceOrderRequest, StoreOrderItem } from './models/order.models';
+import { OrderDetails } from './models/order-detail.models';
 
 function statusFilterBody(status: OrderItemStatus, page: number, pageSize: number): Record<string, unknown> {
   return {
@@ -18,6 +19,16 @@ function statusFilterBody(status: OrderItemStatus, page: number, pageSize: numbe
 export class OrdersApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.marketplaceApiUrl}/orders`;
+
+  /** `POST /orders` — savatdan buyurtma yaratish (checkout). Order Id qaytaradi. */
+  placeOrder(request: PlaceOrderRequest): Observable<string> {
+    return this.http.post<string>(this.baseUrl, request);
+  }
+
+  /** `GET /orders/{id}` — buyurtma tafsiloti. */
+  getById(orderId: string): Observable<OrderDetails> {
+    return this.http.get<OrderDetails>(`${this.baseUrl}/${orderId}`);
+  }
 
   /** `POST /orders/list` — joriy mijozning buyurtmalari. */
   getMyOrders(): Observable<PagedList<OrderSummary>> {

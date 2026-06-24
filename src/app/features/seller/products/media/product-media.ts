@@ -4,18 +4,19 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { concatMap, from, toArray } from 'rxjs';
 import { ProductsApiService } from '@core/api/products-api.service';
 import { I18nService } from '@core/i18n/i18n.service';
-import { ProductDetails, ProductMedia } from '@core/api/models/product-detail.models';
+import { ProductDetails, ProductMedia, ProductVariant } from '@core/api/models/product-detail.models';
 import { UiIcon } from '@shared/ui/icon/icon';
+import { PricePipe } from '@shared/pipes/price.pipe';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 const MAX_IMAGES = 10;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-/** Mahsulot rasmlarini boshqarish: yuklash, o'chirish, asosiy qilish. */
+/** Mahsulot rasmlarini boshqarish: yuklash, o'chirish, asosiy qilish, variantga biriktirish. */
 @Component({
   selector: 'app-product-media',
-  imports: [RouterLink, UiIcon, TranslatePipe],
+  imports: [RouterLink, UiIcon, PricePipe, TranslatePipe],
   templateUrl: './product-media.html',
 })
 export class ProductMediaPage {
@@ -29,11 +30,15 @@ export class ProductMediaPage {
   protected readonly loading = signal(true);
   protected readonly uploading = signal(false);
   protected readonly busyMediaId = signal<string | null>(null);
+  protected readonly assigningMediaId = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
 
   protected readonly maxImages = MAX_IMAGES;
   protected readonly media = computed<ProductMedia[]>(() =>
     [...(this.product()?.media ?? [])].sort((a, b) => a.sortOrder - b.sortOrder),
+  );
+  protected readonly variants = computed<ProductVariant[]>(
+    () => this.product()?.variants ?? [],
   );
 
   constructor() {
@@ -70,6 +75,18 @@ export class ProductMediaPage {
     this.productsApi.deleteMedia(this.id(), media.id).subscribe({
       next: () => this.reload(),
       error: () => this.busyMediaId.set(null),
+    });
+  }
+
+  protected assignVariant(media: ProductMedia, variantId: string | null): void {
+    if (media.variantId === variantId) return;
+    this.assigningMediaId.set(media.id);
+    this.productsApi.assignMediaToVariant(this.id(), media.id, variantId).subscribe({
+      next: () => {
+        this.assigningMediaId.set(null);
+        this.reload();
+      },
+      error: () => this.assigningMediaId.set(null),
     });
   }
 

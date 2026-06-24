@@ -19,3 +19,16 @@ export interface MyReview {
   status: ReviewStatus;
   createdAt: string;
 }
+
+/** `POST /products/{id}/reviews/list` element (ReviewModel). */
+export interface ProductReview {
+  id: string;
+  productId: string;
+  customerId: string;
+  customerName: string;
+  rating: number;
+  comment: string | null;
+  isVerifiedPurchase: boolean;
+  status: ReviewStatus;
+  createdAt: string;
+}

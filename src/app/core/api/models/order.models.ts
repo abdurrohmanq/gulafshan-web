@@ -19,6 +19,22 @@ export const PaymentStatus = {
 } as const;
 export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus];
 
+/** Backend PaymentMethod enum. */
+export const PaymentMethod = {
+  Click: 1,
+  Payme: 2,
+  Uzum: 3,
+  Cash: 4,
+} as const;
+export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
+
+/** `POST /orders` (PlaceOrderCommand) — checkout. */
+export interface PlaceOrderRequest {
+  shippingAddressId: string;
+  paymentMethod: PaymentMethod;
+  customerNote?: string | null;
+}
+
 /** Backend OrderItemStatus enum (seller tomoni element holati). */
 export const OrderItemStatus = {
   Pending: 1,

@@ -18,7 +18,10 @@ export type IconName =
   | 'globe'
   | 'layers'
   | 'arrow-left'
-  | 'x';
+  | 'x'
+  | 'thermometer'
+  | 'shield-check'
+  | 'chat-bubble';
 
 /**
  * SVG ikonka registri. Rang `currentColor` — ota element `text-{color}` bilan boshqaradi.
@@ -102,6 +105,18 @@ export type IconName =
         }
         @case ('x') {
           <path d="M4 4 L12 12 M12 4 L4 12" />
+        }
+        @case ('thermometer') {
+          <path d="M9.5 2.5 A1.3 1.3 0 0 1 12.1 2.5 V9.4 A3.1 3.1 0 1 1 9.5 9.4 Z" />
+          <circle cx="10.8" cy="11.5" r="1.1" fill="currentColor" stroke="none" />
+          <path d="M10.8 10.2 V6.5" />
+        }
+        @case ('shield-check') {
+          <path d="M8 1.8 L13.2 4 V8 C13.2 11 10.9 13.3 8 14.2 C5.1 13.3 2.8 11 2.8 8 V4 Z" />
+          <path d="M5.5 8 L7 9.5 L10.5 6" stroke-width="1.8" />
+        }
+        @case ('chat-bubble') {
+          <path d="M2.5 3 H13.5 A1 1 0 0 1 14.5 4 V9.5 A1 1 0 0 1 13.5 10.5 H8 L5 13 V10.5 H2.5 A1 1 0 0 1 1.5 9.5 V4 A1 1 0 0 1 2.5 3 Z" />
         }
       }
     </svg>

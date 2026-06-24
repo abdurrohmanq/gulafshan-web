@@ -6,6 +6,8 @@ export type MediaType = (typeof MediaType)[keyof typeof MediaType];
 
 export interface ProductMedia {
   id: string;
+  /** null = umumiy (barcha variantlarda), qiymat = faqat shu variantga xos */
+  variantId: string | null;
   type: MediaType;
   originalUrl: string;
   mediumUrl: string | null;

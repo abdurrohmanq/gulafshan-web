@@ -1,0 +1,120 @@
+<div class="bg-neutral-100 min-h-[60vh]">
+  <div class="app-container max-w-3xl py-6 md:py-8">
+    @if (loading()) {
+      <div class="h-80 animate-pulse rounded-lg border border-neutral-200 bg-neutral-0"></div>
+    } @else if (notFound()) {
+      <div class="rounded-lg border border-neutral-200 bg-neutral-0 p-10 text-center">
+        <p class="mb-4 text-neutral-600">{{ 'order.notFound' | translate }}</p>
+        <a routerLink="/account" [queryParams]="{ tab: 'orders' }"
+          class="inline-flex rounded-md bg-primary-700 px-5 py-2.5 text-small font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+          {{ 'order.myOrders' | translate }}
+        </a>
+      </div>
+    } @else if (order(); as o) {
+      <!-- Muvaffaqiyat banneri -->
+      @if (justPlaced()) {
+        <div class="mb-5 flex items-start gap-3 rounded-lg border border-primary-200 bg-primary-50 p-5">
+          <span class="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full bg-primary-700 text-neutral-0">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9" /></svg>
+          </span>
+          <div>
+            <h2 class="font-serif text-xl text-primary-700">{{ 'order.success.title' | translate }}</h2>
+            <p class="mt-0.5 text-small text-neutral-600">{{ 'order.success.subtitle' | translate }}</p>
+          </div>
+        </div>
+      }
+
+      <!-- Sarlavha + holat -->
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="font-serif text-2xl text-neutral-900">{{ 'order.number' | translate: { n: o.orderNumber } }}</h1>
+          <p class="mt-1 text-[13px] text-neutral-500">{{ formatDate(o.placedAtUtc) }}</p>
+        </div>
+        <span class="rounded-full px-3 py-1.5 text-[12px] font-medium" [class]="statusBadge(o.status).chipClass">
+          {{ statusBadge(o.status).labelKey | translate }}
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <!-- Mahsulotlar -->
+        <section class="rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
+          <h3 class="mb-3 text-[15px] font-semibold text-neutral-900">{{ 'order.items' | translate }}</h3>
+          <div class="flex flex-col divide-y divide-neutral-200">
+            @for (item of o.items; track item.id) {
+              <div class="flex gap-3 py-3 first:pt-0 last:pb-0">
+                <div class="h-16 w-16 flex-shrink-0 overflow-hidden rounded-md bg-neutral-100">
+                  @if (item.thumbnailUrl) {
+                    <img [src]="item.thumbnailUrl" [alt]="item.productName" class="h-full w-full object-cover" />
+                  }
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[14px] font-medium text-neutral-900">{{ item.productName }}</p>
+                  @if (item.variantInfo) {
+                    <p class="text-[12px] text-neutral-500">{{ item.variantInfo }}</p>
+                  }
+                  <p class="text-[12px] text-neutral-500">{{ item.storeName }}</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[14px] font-bold text-neutral-900">{{ item.totalPrice | price }}</p>
+                  <p class="text-[12px] text-neutral-500">{{ item.quantity }} × {{ item.unitPrice | price }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- Yetkazib berish + to'lov -->
+        <div class="grid gap-4 sm:grid-cols-2">
+          <section class="rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
+            <h3 class="mb-2 text-[15px] font-semibold text-neutral-900">{{ 'order.delivery' | translate }}</h3>
+            <p class="text-small text-neutral-700">{{ fullAddress(o) }}</p>
+            @if (o.customerNote) {
+              <p class="mt-2 text-[13px] text-neutral-500">{{ o.customerNote }}</p>
+            }
+          </section>
+          <section class="rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
+            <h3 class="mb-2 text-[15px] font-semibold text-neutral-900">{{ 'order.payment' | translate }}</h3>
+            <p class="text-small text-neutral-700">{{ o.paymentMethod || ('order.paymentUnknown' | translate) }}</p>
+            <span class="mt-2 inline-flex rounded-full px-2.5 py-1 text-[12px] font-medium"
+              [class]="isPaid() ? 'bg-primary-100 text-primary-700' : 'bg-amber/20 text-neutral-900'">
+              {{ (isPaid() ? 'order.paid' : 'order.unpaid') | translate }}
+            </span>
+          </section>
+        </div>
+
+        <!-- Yig'indi -->
+        <section class="rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
+          <div class="flex flex-col gap-2">
+            <div class="flex justify-between text-small text-neutral-600">
+              <span>{{ 'order.subtotal' | translate }}</span>
+              <span>{{ o.subtotal | price }} {{ 'common.currency' | translate }}</span>
+            </div>
+            @if (o.deliveryFee > 0) {
+              <div class="flex justify-between text-small text-neutral-600">
+                <span>{{ 'order.deliveryFee' | translate }}</span>
+                <span>{{ o.deliveryFee | price }} {{ 'common.currency' | translate }}</span>
+              </div>
+            }
+            @if (o.discountAmount > 0) {
+              <div class="flex justify-between text-small text-primary-700">
+                <span>{{ 'order.discount' | translate }}</span>
+                <span>−{{ o.discountAmount | price }} {{ 'common.currency' | translate }}</span>
+              </div>
+            }
+            <div class="mt-1 flex items-baseline justify-between border-t border-neutral-200 pt-3">
+              <span class="text-base font-semibold text-neutral-900">{{ 'cart.total' | translate }}</span>
+              <span class="text-xl font-bold text-neutral-900">
+                {{ o.total | price }} <span class="text-small font-normal">{{ 'common.currency' | translate }}</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <a routerLink="/account" [queryParams]="{ tab: 'orders' }"
+          class="text-center text-small font-medium text-primary-600 transition-colors duration-fast hover:text-primary-700">
+          {{ 'order.myOrders' | translate }} →
+        </a>
+      </div>
+    }
+  </div>
+</div>

@@ -18,15 +18,18 @@
   }
 
   @if (loading()) {
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-      @for (s of [1, 2, 3]; track s) {
-        <div class="aspect-square animate-pulse rounded-md bg-neutral-100"></div>
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+      @for (s of [1, 2, 3, 4]; track s) {
+        <div class="flex flex-col gap-2">
+          <div class="aspect-square animate-pulse rounded-lg bg-neutral-100"></div>
+          <div class="h-8 animate-pulse rounded-md bg-neutral-100"></div>
+        </div>
       }
     </div>
   } @else if (!product()) {
     <p class="rounded-md bg-neutral-100 px-4 py-8 text-center text-body text-neutral-500">{{ 'product.notFound' | translate }}</p>
   } @else {
-    <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-5">
       <!-- Yuklash zonasi -->
       <label
         (drop)="onDrop($event)" (dragover)="onDragOver($event)"
@@ -37,40 +40,111 @@
         <span class="text-small font-medium text-neutral-700">
           {{ (uploading() ? 'common.loading' : 'productMedia.uploadPrompt') | translate }}
         </span>
-        <span class="text-[12px] text-neutral-500">{{ 'productMedia.constraints' | translate: { count: media().length, max: maxImages } }}</span>
+        <span class="text-[12px] text-neutral-500">
+          {{ 'productMedia.constraints' | translate: { count: media().length, max: maxImages } }}
+        </span>
         <input type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden"
           [disabled]="uploading()" (change)="onFilesSelected($event)" />
       </label>
 
       @if (media().length > 0) {
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          @for (item of media(); track item.id) {
-            <div class="group relative aspect-square overflow-hidden rounded-md border bg-neutral-100"
-              [class.border-primary-500]="item.isPrimary"
-              [class.border-neutral-200]="!item.isPrimary">
-              <img [src]="item.thumbnailUrl ?? item.originalUrl" alt="" class="h-full w-full object-cover" />
+        <!-- Variant tushuntirish (faqat variantlar bor bo'lsa) -->
+        @if (variants().length > 0) {
+          <p class="text-[12px] text-neutral-500">
+            {{ 'productMedia.variant.hint' | translate }}
+          </p>
+        }
 
-              @if (item.isPrimary) {
-                <span class="absolute left-1.5 top-1.5 rounded-sm bg-primary-700 px-1.5 py-0.5 text-[11px] font-semibold text-neutral-0">{{ 'productMedia.primary' | translate }}</span>
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+          @for (item of media(); track item.id) {
+            <div class="flex flex-col gap-2">
+
+              <!-- ─── Rasm karta ─── -->
+              <div class="group relative aspect-square overflow-hidden rounded-lg border-2 bg-neutral-100 transition-colors duration-fast"
+                [class.border-primary-500]="item.isPrimary"
+                [class.border-neutral-200]="!item.isPrimary">
+                <img [src]="item.mediumUrl ?? item.originalUrl" alt="" class="h-full w-full object-cover" />
+
+                <!-- Asosiy badge -->
+                @if (item.isPrimary) {
+                  <span class="absolute left-2 top-2 rounded-sm bg-primary-700 px-1.5 py-0.5 text-[11px] font-semibold text-neutral-0 shadow">
+                    {{ 'productMedia.primary' | translate }}
+                  </span>
+                }
+
+                <!-- Hover amallar -->
+                <div class="absolute inset-0 flex flex-col items-stretch justify-end bg-gradient-to-t from-neutral-900/70 via-transparent to-transparent opacity-0 transition-opacity duration-fast group-hover:opacity-100">
+                  <div class="flex items-center justify-between gap-1 px-2.5 py-2">
+                    @if (!item.isPrimary && item.variantId === null) {
+                      <button type="button" (click)="setPrimary(item)"
+                        [disabled]="busyMediaId() === item.id"
+                        class="text-[11px] font-medium text-neutral-0 underline-offset-2 hover:underline disabled:opacity-50">
+                        {{ 'productMedia.makePrimary' | translate }}
+                      </button>
+                    } @else {
+                      <span></span>
+                    }
+                    <button type="button" (click)="remove(item)"
+                      [disabled]="busyMediaId() === item.id"
+                      class="grid h-7 w-7 place-items-center rounded-full bg-neutral-900/50 text-neutral-0 backdrop-blur-sm hover:bg-terracotta/80 disabled:opacity-50">
+                      <ui-icon name="trash" [size]="13" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ─── Variant tanlash ─── -->
+              @if (variants().length > 1) {
+                <div class="relative">
+                  <!-- Variant chip (chiroyli ko'rinish) -->
+                  <div class="flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 transition-colors duration-fast"
+                    [class.border-primary-300]="item.variantId !== null"
+                    [class.bg-primary-50]="item.variantId !== null"
+                    [class.border-neutral-200]="item.variantId === null"
+                    [class.bg-neutral-0]="item.variantId === null">
+
+                    <!-- Rang nuqtasi -->
+                    <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full transition-colors duration-fast"
+                      [class.bg-primary-500]="item.variantId !== null"
+                      [class.bg-neutral-300]="item.variantId === null">
+                    </span>
+
+                    <!-- Native select — appearance-none bilan butunlay yashirin, div ustida -->
+                    <select
+                      [disabled]="assigningMediaId() === item.id"
+                      (change)="assignVariant(item, $any($event.target).value || null)"
+                      class="flex-1 appearance-none bg-transparent text-[11px] font-medium outline-none transition-colors duration-fast disabled:cursor-not-allowed"
+                      [class.text-primary-700]="item.variantId !== null"
+                      [class.text-neutral-500]="item.variantId === null">
+                      <option value="" [selected]="item.variantId === null">
+                        {{ 'productMedia.variant.all' | translate }}
+                      </option>
+                      @for (v of variants(); track v.id) {
+                        <option [value]="v.id" [selected]="item.variantId === v.id">
+                          {{ v.potSize ?? ('productMedia.variant.variant' | translate) }} — {{ v.price | price }}
+                        </option>
+                      }
+                    </select>
+
+                    <!-- O'ng taraf: spinner yoki chevron -->
+                    @if (assigningMediaId() === item.id) {
+                      <span class="flex-shrink-0">
+                        <span class="block h-3 w-3 animate-spin rounded-full border-[1.5px] border-primary-500 border-t-transparent"></span>
+                      </span>
+                    } @else {
+                      <svg class="flex-shrink-0 text-neutral-400" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6 L8 10.5 L12 6" />
+                      </svg>
+                    }
+                  </div>
+                </div>
               }
 
-              <!-- Amallar -->
-              <div class="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-neutral-900/55 px-2 py-1.5 opacity-0 transition-opacity duration-fast group-hover:opacity-100">
-                @if (!item.isPrimary) {
-                  <button type="button" (click)="setPrimary(item)" [disabled]="busyMediaId() === item.id"
-                    class="text-[12px] font-medium text-neutral-0 hover:underline disabled:opacity-50">{{ 'productMedia.makePrimary' | translate }}</button>
-                } @else {
-                  <span class="text-[12px] text-neutral-0/70">{{ 'productMedia.primaryImage' | translate }}</span>
-                }
-                <button type="button" (click)="remove(item)" [disabled]="busyMediaId() === item.id" [attr.aria-label]="'common.delete' | translate"
-                  class="grid h-6 w-6 place-items-center rounded-full text-neutral-0 hover:bg-neutral-0/20 disabled:opacity-50">
-                  <ui-icon name="trash" [size]="14" />
-                </button>
-              </div>
             </div>
           }
         </div>
-        <p class="text-small text-neutral-500">{{ 'productMedia.primaryHint' | translate }}</p>
+
+        <p class="text-[12px] text-neutral-400">{{ 'productMedia.primaryHint' | translate }}</p>
       } @else {
         <p class="text-small text-neutral-500">{{ 'productMedia.empty' | translate }}</p>
       }

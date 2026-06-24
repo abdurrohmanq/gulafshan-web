@@ -1,0 +1,160 @@
+<div class="bg-neutral-100 min-h-[60vh]">
+  <div class="app-container py-6 md:py-8">
+    <h1 class="mb-5 font-serif text-2xl text-neutral-900 md:mb-6 md:text-[28px]">{{ 'checkout.title' | translate }}</h1>
+
+    @if (loading()) {
+      <div class="grid gap-7 md:grid-cols-[1fr_360px] md:items-start">
+        <div class="h-96 animate-pulse rounded-lg border border-neutral-200 bg-neutral-0"></div>
+        <div class="hidden h-64 animate-pulse rounded-lg border border-neutral-200 bg-neutral-0 md:block"></div>
+      </div>
+    } @else if (cart.loaded() && cart.isEmpty()) {
+      <div class="rounded-lg border border-neutral-200 bg-neutral-0 p-10 text-center">
+        <p class="mb-4 text-neutral-600">{{ 'checkout.emptyCart' | translate }}</p>
+        <button type="button" (click)="goToCart()"
+          class="inline-flex rounded-md bg-primary-700 px-5 py-2.5 text-small font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+          {{ 'checkout.toCart' | translate }}
+        </button>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="placeOrder()" class="grid gap-7 md:grid-cols-[1fr_360px] md:items-start">
+        <div class="flex flex-col gap-4">
+          <!-- 1. Aloqa ma'lumotlari -->
+          <section class="rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
+            <h2 class="mb-4 text-[17px] font-semibold text-neutral-900">{{ 'checkout.contact' | translate }}</h2>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <ui-field [label]="'checkout.firstName' | translate" required
+                [error]="form.controls.firstName.touched && form.controls.firstName.invalid ? ('checkout.required' | translate) : null">
+                <input class="field-input" type="text" formControlName="firstName" placeholder="Dilnoza" />
+              </ui-field>
+              <ui-field [label]="'checkout.lastName' | translate" required
+                [error]="form.controls.lastName.touched && form.controls.lastName.invalid ? ('checkout.required' | translate) : null">
+                <input class="field-input" type="text" formControlName="lastName" placeholder="Karimova" />
+              </ui-field>
+            </div>
+          </section>
+
+          <!-- 2. Yetkazib berish manzili -->
+          <section class="rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
+            <h2 class="mb-4 text-[17px] font-semibold text-neutral-900">{{ 'checkout.address' | translate }}</h2>
+
+            @if (savedAddresses().length > 0) {
+              <div class="mb-4 flex flex-col gap-2.5">
+                @for (addr of savedAddresses(); track addr.id) {
+                  <button type="button" (click)="selectSavedAddress(addr.id)"
+                    class="flex items-start gap-3 rounded-md border p-3.5 text-left transition-colors duration-fast"
+                    [class]="addressMode() === 'saved' && selectedAddressId() === addr.id ? 'border-primary-600 bg-primary-50' : 'border-neutral-200 hover:border-neutral-300'">
+                    <span class="mt-0.5 grid h-4 w-4 flex-shrink-0 place-items-center rounded-full border"
+                      [class]="addressMode() === 'saved' && selectedAddressId() === addr.id ? 'border-primary-600' : 'border-neutral-300'">
+                      @if (addressMode() === 'saved' && selectedAddressId() === addr.id) {
+                        <span class="h-2 w-2 rounded-full bg-primary-700"></span>
+                      }
+                    </span>
+                    <span class="min-w-0">
+                      <span class="block text-small font-medium text-neutral-900">{{ addr.label }}</span>
+                      <span class="block text-[13px] text-neutral-500">{{ formatAddress(addr) }}</span>
+                    </span>
+                  </button>
+                }
+              </div>
+              <button type="button" (click)="useNewAddress()"
+                class="text-small font-medium text-primary-600 transition-colors duration-fast hover:text-primary-700"
+                [class.font-semibold]="addressMode() === 'new'">
+                + {{ 'checkout.newAddress' | translate }}
+              </button>
+            }
+
+            @if (addressMode() === 'new') {
+              <div class="grid gap-3 sm:grid-cols-2" [class.mt-4]="savedAddresses().length > 0">
+                <ui-field [label]="'checkout.region' | translate" required>
+                  <select class="field-input" formControlName="regionId" (change)="onRegionChange($any($event.target).value)">
+                    <option value="">{{ 'checkout.selectRegion' | translate }}</option>
+                    @for (region of regions(); track region.id) {
+                      <option [value]="region.id">{{ region.name }}</option>
+                    }
+                  </select>
+                </ui-field>
+                <ui-field [label]="'checkout.city' | translate" required>
+                  <select class="field-input" formControlName="cityId" [disabled]="cities().length === 0">
+                    <option value="">{{ 'checkout.selectCity' | translate }}</option>
+                    @for (city of cities(); track city.id) {
+                      <option [value]="city.id">{{ city.name }}</option>
+                    }
+                  </select>
+                </ui-field>
+                <ui-field [label]="'checkout.district' | translate" required>
+                  <input class="field-input" type="text" formControlName="district" placeholder="Yunusobod" />
+                </ui-field>
+                <ui-field [label]="'checkout.street' | translate" required>
+                  <input class="field-input" type="text" formControlName="street" placeholder="Amir Temur" />
+                </ui-field>
+                <ui-field [label]="'checkout.house' | translate" required>
+                  <input class="field-input" type="text" formControlName="houseNumber" placeholder="14A" />
+                </ui-field>
+                <ui-field [label]="'checkout.landmark' | translate" [hint]="'checkout.optional' | translate">
+                  <input class="field-input" type="text" formControlName="referencePoint" placeholder="Metro yonida" />
+                </ui-field>
+              </div>
+            }
+          </section>
+
+          <!-- 3. To'lov usuli -->
+          <section class="rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
+            <h2 class="mb-4 text-[17px] font-semibold text-neutral-900">{{ 'checkout.payment' | translate }}</h2>
+            <div class="flex flex-col gap-2.5">
+              @for (option of paymentOptions; track option.value) {
+                <button type="button" (click)="selectPayment(option.value)"
+                  class="flex items-center gap-3 rounded-md border p-3.5 text-left transition-colors duration-fast"
+                  [class]="paymentMethod() === option.value ? 'border-primary-600 bg-primary-50' : 'border-neutral-200 hover:border-neutral-300'">
+                  <span class="grid h-4 w-4 flex-shrink-0 place-items-center rounded-full border"
+                    [class]="paymentMethod() === option.value ? 'border-primary-600' : 'border-neutral-300'">
+                    @if (paymentMethod() === option.value) {
+                      <span class="h-2 w-2 rounded-full bg-primary-700"></span>
+                    }
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-small font-medium text-neutral-900">{{ option.labelKey | translate }}</span>
+                    <span class="block text-[12px] text-neutral-500">{{ option.noteKey | translate }}</span>
+                  </span>
+                </button>
+              }
+            </div>
+
+            <div class="mt-4">
+              <ui-field [label]="'checkout.note' | translate" [hint]="'checkout.optional' | translate">
+                <textarea class="field-input" rows="2" formControlName="customerNote"
+                  [placeholder]="'checkout.notePlaceholder' | translate"></textarea>
+              </ui-field>
+            </div>
+          </section>
+        </div>
+
+        <!-- Buyurtma xulosasi -->
+        <aside class="rounded-lg border border-neutral-200 bg-neutral-0 p-6 md:sticky md:top-24">
+          <h3 class="mb-4 text-[17px] font-semibold text-neutral-900">{{ 'checkout.summary' | translate }}</h3>
+          <div class="flex flex-col gap-2.5 border-b border-neutral-200 pb-3.5">
+            <div class="flex items-baseline justify-between">
+              <span class="text-small text-neutral-500">{{ 'cart.products' | translate: { n: itemCount() } }}</span>
+              <span class="text-small font-medium text-neutral-900">{{ cart.subtotal() | price }} {{ 'common.currency' | translate }}</span>
+            </div>
+          </div>
+          <div class="flex items-baseline justify-between py-3.5">
+            <span class="text-base font-semibold text-neutral-900">{{ 'cart.total' | translate }}</span>
+            <span class="text-xl font-bold text-neutral-900">
+              {{ cart.subtotal() | price }} <span class="text-small font-normal">{{ 'common.currency' | translate }}</span>
+            </span>
+          </div>
+
+          @if (error()) {
+            <p class="mb-3 rounded-md bg-terracotta/10 px-3 py-2 text-[13px] text-terracotta">{{ error() }}</p>
+          }
+
+          <button type="submit" [disabled]="submitting()"
+            class="h-[50px] w-full rounded-md bg-primary-700 text-base font-semibold text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-60">
+            {{ (submitting() ? 'checkout.placing' : 'checkout.placeOrder') | translate }}
+          </button>
+          <p class="mt-3 text-center text-[12px] leading-relaxed text-neutral-500">{{ 'cart.guarantee' | translate }}</p>
+        </aside>
+      </form>
+    }
+  </div>
+</div>

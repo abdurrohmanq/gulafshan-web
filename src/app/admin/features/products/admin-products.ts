@@ -25,6 +25,7 @@ export class AdminProducts {
   protected readonly page = signal(1);
   protected readonly search = signal('');
   protected readonly deletingId = signal<string | null>(null);
+  protected readonly featuringId = signal<string | null>(null);
 
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -56,6 +57,21 @@ export class AdminProducts {
         this.fetch();
       },
       error: () => this.deletingId.set(null),
+    });
+  }
+
+  /** "Tavsiya etilamiz" belgisini almashtiradi — bosh sahifaga chiqishni boshqaradi. */
+  protected toggleFeatured(product: ProductListItem): void {
+    const next = !product.isFeatured;
+    this.featuringId.set(product.id);
+    this.api.setFeatured(product.id, next).subscribe({
+      next: () => {
+        this.items.update((list) =>
+          list.map((item) => (item.id === product.id ? { ...item, isFeatured: next } : item)),
+        );
+        this.featuringId.set(null);
+      },
+      error: () => this.featuringId.set(null),
     });
   }
 

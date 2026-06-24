@@ -1,0 +1,395 @@
+<div class="min-h-screen bg-neutral-50">
+
+  <!-- ── Mobile: filter chip bar ── -->
+  <div class="flex gap-2 overflow-x-auto border-b border-neutral-200 bg-neutral-0 px-4 py-2.5 md:hidden">
+    <!-- Filtrlar toggle -->
+    <button type="button" (click)="mobileFilterOpen.set(true)"
+      class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-[13px] font-medium transition-colors duration-fast"
+      [class.border-primary-700]="activeFilterCount() > 0"
+      [class.bg-primary-700]="activeFilterCount() > 0"
+      [class.text-neutral-0]="activeFilterCount() > 0"
+      [class.border-neutral-200]="activeFilterCount() === 0"
+      [class.bg-neutral-0]="activeFilterCount() === 0"
+      [class.text-neutral-700]="activeFilterCount() === 0">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M2 4h12M4 8h8M6 12h4" />
+      </svg>
+      {{ 'search.filters' | translate }}
+      @if (activeFilterCount() > 0) {
+        <span class="ml-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-neutral-0 text-[10px] font-bold text-primary-700">
+          {{ activeFilterCount() }}
+        </span>
+      }
+    </button>
+
+    <!-- Active filter chips (o'chirish uchun) -->
+    @if (selectedCategoryId()) {
+      <button type="button" (click)="toggleCategory(selectedCategoryId()!)"
+        class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border border-primary-300 bg-primary-50 px-3 py-2 text-[13px] font-medium text-primary-700">
+        {{ categoryName(selectedCategoryId()!) }}
+        <span class="text-[11px] leading-none">×</span>
+      </button>
+    }
+    @if (selectedDifficulty()) {
+      <button type="button" (click)="toggleDifficulty(selectedDifficulty()!)"
+        class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border border-primary-300 bg-primary-50 px-3 py-2 text-[13px] font-medium text-primary-700">
+        {{ difficultyLabels[selectedDifficulty()!] ?? selectedDifficulty()! }}
+        <span class="text-[11px] leading-none">×</span>
+      </button>
+    }
+    @if (selectedLightNeed()) {
+      <button type="button" (click)="toggleLightNeed(selectedLightNeed()!)"
+        class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border border-primary-300 bg-primary-50 px-3 py-2 text-[13px] font-medium text-primary-700">
+        {{ lightLabels[selectedLightNeed()!] ?? selectedLightNeed()! }}
+        <span class="text-[11px] leading-none">×</span>
+      </button>
+    }
+    @if (minRating()) {
+      <button type="button" (click)="setMinRating(null)"
+        class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border border-primary-300 bg-primary-50 px-3 py-2 text-[13px] font-medium text-primary-700">
+        {{ minRating() }}★ +
+        <span class="text-[11px] leading-none">×</span>
+      </button>
+    }
+    @if (filterPriceFrom() || filterPriceTo()) {
+      <button type="button" (click)="applyPrice()"
+        class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border border-primary-300 bg-primary-50 px-3 py-2 text-[13px] font-medium text-primary-700">
+        @if (filterPriceFrom()) { {{ +filterPriceFrom() | price }} }
+        @if (filterPriceFrom() && filterPriceTo()) { – }
+        @if (filterPriceTo()) { {{ +filterPriceTo() | price }} }
+      </button>
+    }
+  </div>
+
+  <!-- ── Desktop: 2-ustun tartib ── -->
+  <div class="app-container py-5 md:grid md:grid-cols-[240px_1fr] md:gap-9 md:py-8">
+
+    <!-- Filtr paneli (faqat desktop) -->
+    <aside class="hidden md:block">
+      <div class="sticky top-24">
+        <ng-container [ngTemplateOutlet]="filterContent" />
+      </div>
+    </aside>
+
+    <!-- Natijalar ustuni -->
+    <div class="min-w-0">
+
+      <!-- Natijalar sarlavhasi + saralash -->
+      <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 class="font-serif text-[22px] leading-tight text-neutral-900">
+            @if (queryText()) {
+              "{{ queryText() }}"
+            } @else {
+              {{ 'search.browse' | translate }}
+            }
+          </h1>
+          @if (!loading() || results().length > 0) {
+            <p class="mt-1 text-small text-neutral-500">
+              {{ 'search.resultCount' | translate: { n: total() } }}
+            </p>
+          }
+        </div>
+
+        <!-- Saralash dropdown -->
+        <div class="relative">
+          <button type="button" (click)="sortOpen.update(o => !o)"
+            class="inline-flex items-center gap-2 rounded-md border border-neutral-200 bg-neutral-0 px-3.5 py-2 text-small font-medium text-neutral-700 transition-colors duration-fast hover:border-neutral-300">
+            {{ sortLabel() | translate }}
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </button>
+
+          @if (sortOpen()) {
+            <button type="button" tabindex="-1" aria-hidden="true"
+              class="fixed inset-0 z-10 cursor-default" (click)="sortOpen.set(false)"></button>
+            <div class="absolute right-0 top-11 z-20 w-52 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 py-1 shadow-dropdown">
+              @for (opt of sortOptions; track opt.value) {
+                <button type="button" (click)="setSort(opt.value)"
+                  class="flex w-full items-center justify-between px-4 py-2.5 text-left text-small text-neutral-700 transition-colors duration-fast hover:bg-neutral-100"
+                  [class.text-primary-700]="sortBy() === opt.value"
+                  [class.font-medium]="sortBy() === opt.value">
+                  {{ opt.labelKey | translate }}
+                  @if (sortBy() === opt.value) {
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 8l3.5 3.5L13 4" />
+                    </svg>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Yuklanmoqda (birinchi yuklash) -->
+      @if (loading() && results().length === 0) {
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          @for (s of [1, 2, 3, 4, 5, 6]; track s) {
+            <div class="flex flex-col gap-2">
+              <div class="aspect-[3/4] animate-pulse rounded-lg bg-neutral-100"></div>
+              <div class="h-4 w-3/4 animate-pulse rounded bg-neutral-100"></div>
+              <div class="h-4 w-1/2 animate-pulse rounded bg-neutral-100"></div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Natija topilmadi -->
+      @else if (!loading() && results().length === 0) {
+        <div class="py-20 text-center">
+          <div class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-neutral-100 text-neutral-400">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" /><path d="M16.5 16.5L21 21" />
+            </svg>
+          </div>
+          <h2 class="mb-2 font-serif text-h3 text-neutral-900">{{ 'search.noResults' | translate }}</h2>
+          <p class="text-small text-neutral-500">{{ 'search.noResultsHint' | translate }}</p>
+          @if (activeFilterCount() > 0) {
+            <button type="button" (click)="clearFilters()"
+              class="mt-5 rounded-md border border-neutral-200 px-4 py-2 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100">
+              {{ 'search.clearFilters' | translate }}
+            </button>
+          }
+        </div>
+      }
+
+      <!-- Mahsulotlar grid -->
+      @else {
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          @for (item of results(); track item.id) {
+            <ui-product-card [product]="item" (cartAdd)="cartAction.addToCart($event)" />
+          }
+
+          <!-- Ko'proq yuklash vaqtida skeleton -->
+          @if (loading()) {
+            @for (s of [1, 2, 3]; track s) {
+              <div class="flex flex-col gap-2">
+                <div class="aspect-[3/4] animate-pulse rounded-lg bg-neutral-100"></div>
+                <div class="h-4 w-3/4 animate-pulse rounded bg-neutral-100"></div>
+                <div class="h-4 w-1/2 animate-pulse rounded bg-neutral-100"></div>
+              </div>
+            }
+          }
+        </div>
+
+        @if (hasNextPage()) {
+          <div class="mt-8 flex justify-center">
+            <button type="button" (click)="loadMore()" [disabled]="loading()"
+              class="rounded-md border border-neutral-200 bg-neutral-0 px-6 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100 disabled:opacity-60">
+              {{ (loading() ? 'common.loading' : 'search.loadMore') | translate }}
+            </button>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- ── Mobil filter drawer ── -->
+  @if (mobileFilterOpen()) {
+    <div class="fixed inset-0 z-50 md:hidden">
+      <!-- Overlay -->
+      <button type="button" tabindex="-1" aria-hidden="true"
+        class="absolute inset-0 bg-neutral-900/40" (click)="mobileFilterOpen.set(false)"></button>
+
+      <!-- Panel (o'ngdan chiqadi) -->
+      <div class="absolute right-0 top-0 flex h-full w-full max-w-xs flex-col bg-neutral-0">
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+          <h2 class="font-serif text-h3 text-neutral-900">{{ 'search.filters' | translate }}</h2>
+          <button type="button" (click)="mobileFilterOpen.set(false)"
+            class="grid h-8 w-8 place-items-center rounded-full text-neutral-500 hover:bg-neutral-100">
+            <ui-icon name="close" [size]="16" />
+          </button>
+        </div>
+
+        <!-- Filtr mazmuni -->
+        <div class="flex-1 overflow-y-auto p-5">
+          <ng-container [ngTemplateOutlet]="filterContent" />
+        </div>
+
+        <!-- Tasdiqlash -->
+        <div class="border-t border-neutral-200 p-5">
+          <button type="button" (click)="mobileFilterOpen.set(false)"
+            class="w-full rounded-md bg-primary-700 py-3 text-small font-semibold text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+            {{ 'search.filter.showResults' | translate: { n: total() } }}
+          </button>
+          @if (activeFilterCount() > 0) {
+            <button type="button" (click)="clearFilters(); mobileFilterOpen.set(false)"
+              class="mt-3 w-full text-small text-neutral-500 hover:text-neutral-700">
+              {{ 'search.clearFilters' | translate }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- ─────────────────────────────────────────────────────────────────────── -->
+<!-- Filtr mazmuni — desktop va mobile drawer ikkalasida ngTemplateOutlet   -->
+<!-- bilan ishlatiladi                                                       -->
+<!-- ─────────────────────────────────────────────────────────────────────── -->
+<ng-template #filterContent>
+  <div class="space-y-0">
+    <!-- Sarlavha (faqat desktop) -->
+    <div class="hidden items-center justify-between pb-4 md:flex">
+      <h3 class="text-[15px] font-semibold text-neutral-900">{{ 'search.filters' | translate }}</h3>
+      @if (activeFilterCount() > 0) {
+        <button type="button" (click)="clearFilters()"
+          class="text-[13px] text-primary-600 hover:text-primary-700">
+          {{ 'search.clearFilters' | translate }}
+        </button>
+      }
+    </div>
+
+    <!-- ── Kategoriya ── -->
+    @if ((facets()?.categories ?? []).length > 0) {
+      <div class="border-b border-neutral-200 py-4">
+        <h4 class="mb-3 text-[13px] font-semibold text-neutral-900">{{ 'search.filter.category' | translate }}</h4>
+        <div class="space-y-1.5">
+          @for (c of facets()!.categories; track c.key) {
+            <label class="flex cursor-pointer items-center gap-2.5 py-1">
+              <span class="grid h-[17px] w-[17px] flex-shrink-0 place-items-center rounded"
+                [class.bg-primary-700]="selectedCategoryId() === c.key"
+                [class.border-primary-700]="selectedCategoryId() === c.key"
+                [class.border]="selectedCategoryId() !== c.key"
+                [class.border-neutral-200]="selectedCategoryId() !== c.key"
+                [class.bg-neutral-0]="selectedCategoryId() !== c.key">
+                @if (selectedCategoryId() === c.key) {
+                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.5 6.2l2.3 2.3 4.7-5" />
+                  </svg>
+                }
+              </span>
+              <input type="checkbox" class="sr-only" [checked]="selectedCategoryId() === c.key"
+                (change)="toggleCategory(c.key)" />
+              <span class="flex-1 text-[14px] text-neutral-700">{{ categoryName(c.key) }}</span>
+              <span class="text-[12px] text-neutral-400">{{ c.count }}</span>
+            </label>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ── Narx ── -->
+    <div class="border-b border-neutral-200 py-4">
+      <h4 class="mb-3 text-[13px] font-semibold text-neutral-900">{{ 'search.filter.price' | translate }}</h4>
+      <div class="flex items-center gap-2">
+        <input type="number" min="0"
+          [value]="filterPriceFrom()"
+          (input)="filterPriceFrom.set($any($event.target).value)"
+          [placeholder]="'search.filter.priceFrom' | translate"
+          class="w-full min-w-0 rounded-md border border-neutral-200 bg-neutral-0 px-3 py-2 text-[13px] outline-none transition-colors duration-fast focus:border-primary-500" />
+        <span class="flex-shrink-0 text-[12px] text-neutral-400">—</span>
+        <input type="number" min="0"
+          [value]="filterPriceTo()"
+          (input)="filterPriceTo.set($any($event.target).value)"
+          [placeholder]="'search.filter.priceTo' | translate"
+          class="w-full min-w-0 rounded-md border border-neutral-200 bg-neutral-0 px-3 py-2 text-[13px] outline-none transition-colors duration-fast focus:border-primary-500" />
+      </div>
+      @if (filterPriceFrom() || filterPriceTo()) {
+        <button type="button" (click)="applyPrice()"
+          class="mt-2.5 w-full rounded-md bg-primary-700 py-2 text-[13px] font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+          {{ 'search.filter.apply' | translate }}
+        </button>
+      }
+    </div>
+
+    <!-- ── Parvarish darajasi ── -->
+    @if ((facets()?.difficulty ?? []).length > 0) {
+      <div class="border-b border-neutral-200 py-4">
+        <h4 class="mb-3 text-[13px] font-semibold text-neutral-900">{{ 'search.filter.difficulty' | translate }}</h4>
+        <div class="space-y-1.5">
+          @for (d of facets()!.difficulty; track d.key) {
+            <label class="flex cursor-pointer items-center gap-2.5 py-1">
+              <span class="grid h-[17px] w-[17px] flex-shrink-0 place-items-center rounded"
+                [class.bg-primary-700]="selectedDifficulty() === d.key"
+                [class.border-primary-700]="selectedDifficulty() === d.key"
+                [class.border]="selectedDifficulty() !== d.key"
+                [class.border-neutral-200]="selectedDifficulty() !== d.key"
+                [class.bg-neutral-0]="selectedDifficulty() !== d.key">
+                @if (selectedDifficulty() === d.key) {
+                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.5 6.2l2.3 2.3 4.7-5" />
+                  </svg>
+                }
+              </span>
+              <input type="checkbox" class="sr-only" [checked]="selectedDifficulty() === d.key"
+                (change)="toggleDifficulty(d.key)" />
+              <span class="flex-1 text-[14px] text-neutral-700">{{ difficultyLabels[d.key] ?? d.key }}</span>
+              <span class="text-[12px] text-neutral-400">{{ d.count }}</span>
+            </label>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ── Yorug'lik ── -->
+    @if ((facets()?.lightNeed ?? []).length > 0) {
+      <div class="border-b border-neutral-200 py-4">
+        <h4 class="mb-3 text-[13px] font-semibold text-neutral-900">{{ 'search.filter.light' | translate }}</h4>
+        <div class="space-y-1.5">
+          @for (l of facets()!.lightNeed; track l.key) {
+            <label class="flex cursor-pointer items-center gap-2.5 py-1">
+              <span class="grid h-[17px] w-[17px] flex-shrink-0 place-items-center rounded"
+                [class.bg-primary-700]="selectedLightNeed() === l.key"
+                [class.border-primary-700]="selectedLightNeed() === l.key"
+                [class.border]="selectedLightNeed() !== l.key"
+                [class.border-neutral-200]="selectedLightNeed() !== l.key"
+                [class.bg-neutral-0]="selectedLightNeed() !== l.key">
+                @if (selectedLightNeed() === l.key) {
+                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.5 6.2l2.3 2.3 4.7-5" />
+                  </svg>
+                }
+              </span>
+              <input type="checkbox" class="sr-only" [checked]="selectedLightNeed() === l.key"
+                (change)="toggleLightNeed(l.key)" />
+              <span class="flex-1 text-[14px] text-neutral-700">{{ lightLabels[l.key] ?? l.key }}</span>
+              <span class="text-[12px] text-neutral-400">{{ l.count }}</span>
+            </label>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ── Reyting ── -->
+    <div class="py-4">
+      <h4 class="mb-3 text-[13px] font-semibold text-neutral-900">{{ 'search.filter.rating' | translate }}</h4>
+      <div class="space-y-1.5">
+        @for (r of [5, 4]; track r) {
+          <label class="flex cursor-pointer items-center gap-2.5 py-1">
+            <span class="grid h-[17px] w-[17px] flex-shrink-0 place-items-center rounded-full border transition-colors duration-fast"
+              [class.bg-primary-700]="minRating() === r"
+              [class.border-primary-700]="minRating() === r"
+              [class.border-neutral-200]="minRating() !== r">
+              @if (minRating() === r) {
+                <span class="h-[7px] w-[7px] rounded-full bg-neutral-0"></span>
+              }
+            </span>
+            <input type="radio" class="sr-only" name="rating" [checked]="minRating() === r"
+              (change)="setMinRating(r)" />
+            <span class="flex items-center gap-0.5">
+              @for (i of [1, 2, 3, 4, 5]; track i) {
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"
+                  [class.text-amber]="i <= r"
+                  [class.text-neutral-200]="i > r">
+                  <path d="M8 1.5l1.74 3.52L13.5 5.6l-2.75 2.68.65 3.78L8 10.25l-3.4 1.81.65-3.78L2.5 5.6l3.76-.58z" />
+                </svg>
+              }
+            </span>
+            <span class="text-[13px] text-neutral-500">{{ 'search.filter.ratingAbove' | translate }}</span>
+          </label>
+        }
+        @if (minRating()) {
+          <button type="button" (click)="setMinRating(null)"
+            class="text-[13px] text-neutral-400 hover:text-neutral-600">
+            {{ 'common.all' | translate }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+</ng-template>

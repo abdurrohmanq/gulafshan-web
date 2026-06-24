@@ -1,0 +1,188 @@
+<div class="bg-neutral-100 min-h-[60vh]">
+  <div class="app-container py-6 md:py-8 pb-28 md:pb-12">
+    <!-- Sarlavha -->
+    <h1 class="mb-5 font-serif text-2xl text-neutral-900 md:mb-6 md:text-[28px]">
+      {{ 'cart.title' | translate }}
+      @if (itemCount() > 0) {
+        <span class="font-sans text-base font-normal text-neutral-500">
+          · {{ 'cart.itemCount' | translate: { n: itemCount() } }}
+        </span>
+      }
+    </h1>
+
+    <!-- Auth talab qilinadi -->
+    @if (!auth.isAuthenticated()) {
+      <div class="rounded-lg border border-neutral-200 bg-neutral-0 p-10 text-center">
+        <ui-icon name="cart" [size]="40" class="mb-3 inline-block text-neutral-300" />
+        <p class="mb-4 text-neutral-600">{{ 'cart.loginRequired' | translate }}</p>
+        <a routerLink="/"
+          class="inline-flex rounded-md bg-primary-700 px-5 py-2.5 text-small font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+          {{ 'cart.continueShopping' | translate }}
+        </a>
+      </div>
+    } @else if (isLoading()) {
+      <!-- Skeleton -->
+      <div class="grid gap-7 md:grid-cols-[1fr_360px] md:items-start">
+        <div class="space-y-4">
+          @for (i of [1, 2]; track i) {
+            <div class="h-32 animate-pulse rounded-lg border border-neutral-200 bg-neutral-0"></div>
+          }
+        </div>
+        <div class="hidden h-64 animate-pulse rounded-lg border border-neutral-200 bg-neutral-0 md:block"></div>
+      </div>
+    } @else if (cart.isEmpty()) {
+      <!-- Bo'sh savat -->
+      <div class="rounded-lg border border-neutral-200 bg-neutral-0 p-10 text-center md:p-16">
+        <ui-icon name="cart" [size]="48" class="mb-4 inline-block text-neutral-300" />
+        <h2 class="mb-1.5 font-serif text-xl text-neutral-900">{{ 'cart.empty' | translate }}</h2>
+        <p class="mb-5 text-small text-neutral-500">{{ 'cart.emptyHint' | translate }}</p>
+        <a routerLink="/"
+          class="inline-flex items-center gap-2 rounded-md bg-primary-700 px-5 py-2.5 text-small font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+          {{ 'cart.continueShopping' | translate }}
+        </a>
+      </div>
+    } @else {
+      <div class="grid gap-7 md:grid-cols-[1fr_360px] md:items-start">
+        <!-- Qatorlar (do'kon bo'yicha guruhlangan) -->
+        <div>
+          @if (cart.hasUnavailableItems()) {
+            <div class="mb-4 flex items-start gap-2.5 rounded-md border border-terracotta/30 bg-terracotta/5 px-4 py-3">
+              <ui-icon name="x" [size]="16" class="mt-0.5 flex-shrink-0 text-terracotta" />
+              <p class="text-small text-neutral-700">{{ 'cart.unavailableWarning' | translate }}</p>
+            </div>
+          }
+
+          @for (group of cart.groups(); track group.storeId) {
+            <div class="mb-4 rounded-lg border border-neutral-200 bg-neutral-0 px-4 pb-2 md:px-6">
+              <!-- Do'kon sarlavhasi -->
+              <div class="flex items-center gap-2.5 py-4">
+                <span class="grid h-7 w-7 place-items-center rounded-full bg-primary-100 font-serif text-[13px] font-semibold text-primary-700">
+                  {{ group.storeName[0] }}
+                </span>
+                <span class="text-small font-semibold text-neutral-900">{{ group.storeName }}</span>
+              </div>
+
+              @for (item of group.items; track item.productVariantId) {
+                <div class="flex gap-3 border-t border-neutral-200 py-4 md:gap-4"
+                  [class.opacity-60]="cart.isPending(item.productVariantId) || !item.isAvailable">
+                  <!-- Rasm -->
+                  <a [routerLink]="['/product', item.productSlug]"
+                    class="h-[72px] w-[72px] flex-shrink-0 overflow-hidden rounded-md bg-neutral-100 md:h-[92px] md:w-[92px]">
+                    @if (item.thumbnailUrl) {
+                      <img [src]="item.thumbnailUrl" [alt]="item.productName" class="h-full w-full object-cover" />
+                    }
+                  </a>
+
+                  <!-- Tafsilotlar -->
+                  <div class="flex min-w-0 flex-1 flex-col gap-1">
+                    <div class="flex items-start justify-between gap-2.5">
+                      <a [routerLink]="['/product', item.productSlug]"
+                        class="text-[14px] font-medium leading-snug text-neutral-900 hover:text-primary-700 md:text-[15px]">
+                        {{ item.productName }}
+                      </a>
+                      <button type="button" (click)="remove(item)"
+                        [attr.aria-label]="'cart.remove' | translate"
+                        class="hidden flex-shrink-0 p-1 text-neutral-400 transition-colors duration-fast hover:text-terracotta md:block">
+                        <ui-icon name="trash" [size]="16" />
+                      </button>
+                    </div>
+
+                    @if (item.potSize) {
+                      <span class="text-[13px] text-neutral-500">{{ item.potSize }}</span>
+                    }
+
+                    @if (!item.isAvailable) {
+                      <span class="text-[12px] font-medium text-terracotta">{{ 'cart.outOfStock' | translate }}</span>
+                    } @else if (isLowStock(item)) {
+                      <span class="text-[12px] font-medium text-terracotta">
+                        {{ 'cart.lastFew' | translate: { n: item.availableQuantity } }}
+                      </span>
+                    }
+
+                    <!-- Miqdor + narx -->
+                    <div class="mt-auto flex items-center justify-between gap-2.5 pt-1">
+                      <div class="flex items-center rounded-md border border-neutral-200">
+                        <button type="button" (click)="decrement(item)"
+                          [disabled]="cart.isPending(item.productVariantId)"
+                          class="grid h-[30px] w-[30px] place-items-center text-neutral-700 transition-colors duration-fast hover:text-primary-700 disabled:opacity-40 md:h-[34px] md:w-[34px]">
+                          <ui-icon name="minus" [size]="14" />
+                        </button>
+                        <span class="min-w-[22px] text-center text-[14px] font-semibold text-neutral-900">
+                          {{ item.quantity }}
+                        </span>
+                        <button type="button" (click)="increment(item)"
+                          [disabled]="cart.isPending(item.productVariantId) || item.quantity >= item.availableQuantity"
+                          class="grid h-[30px] w-[30px] place-items-center text-neutral-700 transition-colors duration-fast hover:text-primary-700 disabled:opacity-40 md:h-[34px] md:w-[34px]">
+                          <ui-icon name="plus" [size]="14" />
+                        </button>
+                      </div>
+
+                      <div class="flex items-center gap-2">
+                        <span class="text-[15px] font-bold text-neutral-900 md:text-[16px]">
+                          {{ item.lineTotal | price }}
+                          <span class="text-[11px] font-normal text-neutral-500">{{ 'common.currency' | translate }}</span>
+                        </span>
+                        <button type="button" (click)="remove(item)"
+                          [attr.aria-label]="'cart.remove' | translate"
+                          class="p-1 text-neutral-400 transition-colors duration-fast hover:text-terracotta md:hidden">
+                          <ui-icon name="trash" [size]="16" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <a routerLink="/"
+            class="mt-1 inline-flex items-center gap-1.5 text-small font-medium text-primary-600 transition-colors duration-fast hover:text-primary-700">
+            <ui-icon name="arrow-left" [size]="15" />
+            {{ 'cart.continueShopping' | translate }}
+          </a>
+        </div>
+
+        <!-- Buyurtma xulosasi (desktop sticky) -->
+        <aside class="hidden rounded-lg border border-neutral-200 bg-neutral-0 p-6 md:sticky md:top-24 md:block">
+          <h3 class="mb-4 text-[17px] font-semibold text-neutral-900">{{ 'cart.summary' | translate }}</h3>
+          <div class="flex flex-col gap-2.5 border-b border-neutral-200 pb-3.5">
+            <div class="flex items-baseline justify-between">
+              <span class="text-small text-neutral-500">
+                {{ 'cart.products' | translate: { n: itemCount() } }}
+              </span>
+              <span class="text-small font-medium text-neutral-900">
+                {{ cart.subtotal() | price }} {{ 'common.currency' | translate }}
+              </span>
+            </div>
+            <p class="text-[12px] text-neutral-400">{{ 'cart.deliveryNote' | translate }}</p>
+          </div>
+          <div class="flex items-baseline justify-between py-3.5">
+            <span class="text-base font-semibold text-neutral-900">{{ 'cart.total' | translate }}</span>
+            <span class="text-xl font-bold text-neutral-900">
+              {{ cart.subtotal() | price }} <span class="text-small font-normal">{{ 'common.currency' | translate }}</span>
+            </span>
+          </div>
+          <button type="button" (click)="checkout()"
+            class="h-[50px] w-full rounded-md bg-primary-700 text-base font-semibold text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+            {{ 'cart.checkout' | translate }}
+          </button>
+          <p class="mt-3 text-center text-[12px] leading-relaxed text-neutral-500">{{ 'cart.guarantee' | translate }}</p>
+        </aside>
+      </div>
+
+      <!-- Mobil: pastki sticky bar -->
+      <div class="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3.5 border-t border-neutral-200 bg-neutral-0 px-4 py-3 md:hidden">
+        <span class="flex flex-col">
+          <span class="text-[11px] text-neutral-500">{{ 'cart.total' | translate }}</span>
+          <span class="text-lg font-bold text-neutral-900">
+            {{ cart.subtotal() | price }} {{ 'common.currency' | translate }}
+          </span>
+        </span>
+        <button type="button" (click)="checkout()"
+          class="h-12 flex-1 rounded-md bg-primary-700 text-[15px] font-semibold text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+          {{ 'cart.checkoutShort' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+</div>

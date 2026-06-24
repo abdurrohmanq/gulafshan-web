@@ -26,6 +26,33 @@ export const routes: Routes = [
         title: "Do'kon — Gulafshan",
       },
       {
+        path: 'search',
+        loadComponent: () => import('@features/search/search-page').then((m) => m.SearchPage),
+        title: "Qidiruv — Gulafshan",
+      },
+      {
+        path: 'product/:slug',
+        loadComponent: () => import('@features/product/product-page').then((m) => m.ProductPage),
+        title: 'Mahsulot — Gulafshan',
+      },
+      {
+        path: 'cart',
+        loadComponent: () => import('@features/cart/cart-page').then((m) => m.CartPage),
+        title: 'Savat — Gulafshan',
+      },
+      {
+        path: 'checkout',
+        canActivate: [authGuard],
+        loadComponent: () => import('@features/checkout/checkout-page').then((m) => m.CheckoutPage),
+        title: 'Buyurtma — Gulafshan',
+      },
+      {
+        path: 'orders/:id',
+        canActivate: [authGuard],
+        loadComponent: () => import('@features/orders/order-detail').then((m) => m.OrderDetail),
+        title: 'Buyurtma — Gulafshan',
+      },
+      {
         path: 'account',
         canActivate: [authGuard],
         loadComponent: () => import('@features/account/account').then((m) => m.Account),
