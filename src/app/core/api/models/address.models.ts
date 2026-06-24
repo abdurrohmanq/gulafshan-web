@@ -1,6 +1,6 @@
-// Manzil kontraktlari (Gulafshan.API → Customers/Addresses).
+// Manzil kontraktlari (Gulafshan.API → Addresses).
 
-/** `GET /customers/addresses` element (AddressModel). */
+/** `GET /addresses` element (AddressModel). */
 export interface Address {
   id: string;
   label: string;
@@ -10,16 +10,31 @@ export interface Address {
   district: string;
   street: string;
   houseNumber: string;
+  entrance: string | null;
+  floor: string | null;
+  flat: string | null;
+  doorphone: string | null;
   referencePoint: string | null;
+  /** Xaritadan — ixtiyoriy. */
+  latitude: number | null;
+  longitude: number | null;
   isDefault: boolean;
+  fullAddress: string;
 }
 
-/** `POST /customers/addresses` (CreateCustomerAddressCommand). */
-export interface CreateAddressRequest {
+/** `POST /addresses` (CreateAddressCommand) / `PUT /addresses/{id}` tanasi. */
+export interface SaveAddressRequest {
+  label: string;
   cityId: string;
   district: string;
   street: string;
   houseNumber: string;
+  entrance?: string | null;
+  floor?: string | null;
+  flat?: string | null;
+  doorphone?: string | null;
   referencePoint?: string | null;
-  label?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  isDefault?: boolean;
 }

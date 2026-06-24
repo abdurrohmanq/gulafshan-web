@@ -7,16 +7,17 @@ import { Observable, of, switchMap } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { CartStore } from '@core/cart/cart-store.service';
 import { CustomersApiService } from '@core/api/customers-api.service';
+import { AddressesApiService } from '@core/api/addresses-api.service';
 import { OrdersApiService } from '@core/api/orders-api.service';
-import { GeoApiService } from '@core/api/geo-api.service';
-import { Address } from '@core/api/models/address.models';
-import { City, Region } from '@core/api/models/geo.models';
+import { Address, SaveAddressRequest } from '@core/api/models/address.models';
 import { PaymentMethod } from '@core/api/models/order.models';
 import { I18nService } from '@core/i18n/i18n.service';
 
 import { UiField } from '@shared/ui/form/field';
 import { PricePipe } from '@shared/pipes/price.pipe';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
+
+import { AddressPicker } from './address-picker/address-picker';
 
 interface PaymentOption {
   value: PaymentMethod;
@@ -25,12 +26,12 @@ interface PaymentOption {
 }
 
 /**
- * Checkout `/checkout` — mijoz ma'lumotlari + yetkazib berish manzili + to'lov usuli,
- * so'ng buyurtmani rasmiylashtirish. Savatdan keyingi qadam.
+ * Checkout `/checkout` — mijoz ma'lumotlari + yetkazib berish manzili (xarita/qo'lda)
+ * + to'lov usuli, so'ng buyurtmani rasmiylashtirish.
  */
 @Component({
   selector: 'app-checkout-page',
-  imports: [ReactiveFormsModule, UiField, PricePipe, TranslatePipe],
+  imports: [ReactiveFormsModule, UiField, PricePipe, TranslatePipe, AddressPicker],
   templateUrl: './checkout-page.html',
 })
 export class CheckoutPage {
@@ -40,21 +41,18 @@ export class CheckoutPage {
   private readonly i18n = inject(I18nService);
   protected readonly cart = inject(CartStore);
   private readonly customersApi = inject(CustomersApiService);
+  private readonly addressesApi = inject(AddressesApiService);
   private readonly ordersApi = inject(OrdersApiService);
-  private readonly geoApi = inject(GeoApiService);
 
   protected readonly loading = signal(true);
   protected readonly submitting = signal(false);
+  protected readonly savingAddress = signal(false);
   protected readonly error = signal<string | null>(null);
 
   private customerId: string | null = null;
   protected readonly savedAddresses = signal<Address[]>([]);
-  protected readonly regions = signal<Region[]>([]);
-  protected readonly cities = signal<City[]>([]);
-
-  /** 'saved' — mavjud manzilni tanlash, 'new' — yangi manzil formasi. */
-  protected readonly addressMode = signal<'saved' | 'new'>('new');
   protected readonly selectedAddressId = signal<string | null>(null);
+  protected readonly showPicker = signal(false);
   protected readonly paymentMethod = signal<PaymentMethod>(PaymentMethod.Cash);
 
   protected readonly paymentOptions: readonly PaymentOption[] = [
@@ -66,12 +64,6 @@ export class CheckoutPage {
   protected readonly form = this.fb.nonNullable.group({
     firstName: ['', Validators.required],
     lastName: ['', Validators.required],
-    regionId: [''],
-    cityId: [''],
-    district: [''],
-    street: [''],
-    houseNumber: [''],
-    referencePoint: [''],
     customerNote: [''],
   });
 
@@ -79,24 +71,14 @@ export class CheckoutPage {
 
   constructor() {
     this.cart.load();
-    this.loadGeo();
     this.loadProfileAndAddresses();
-  }
-
-  // ── Boshlang'ich yuklash ──
-  private loadGeo(): void {
-    this.geoApi.getCountries().subscribe({
-      next: (countries) => {
-        const uz = countries.find((c) => c.code === 'UZ') ?? countries[0];
-        if (uz) this.geoApi.getRegions(uz.id).subscribe((regions) => this.regions.set(regions));
-      },
-    });
   }
 
   private loadProfileAndAddresses(): void {
     const userId = this.auth.currentUser()?.id;
     if (!userId) {
       this.loading.set(false);
+      this.showPicker.set(true);
       return;
     }
 
@@ -106,42 +88,74 @@ export class CheckoutPage {
         this.customersApi.getById(id).subscribe((customer) => {
           this.form.patchValue({ firstName: customer.firstName, lastName: customer.lastName });
         });
-        this.customersApi.getMyAddresses().subscribe((addresses) => {
-          this.savedAddresses.set(addresses);
-          if (addresses.length > 0) {
-            this.addressMode.set('saved');
-            this.selectedAddressId.set(addresses[0].id);
-          }
+        this.addressesApi.getMyAddresses().subscribe((addresses) => {
+          this.applyAddresses(addresses);
           this.loading.set(false);
         });
       },
       error: () => {
-        // Profil hali yo'q — ism JWT fullName'dan oldindan to'ldiriladi.
         const parts = (this.auth.currentUser()?.fullName ?? '').split(/\s+/);
         this.form.patchValue({ firstName: parts[0] ?? '', lastName: parts.slice(1).join(' ') });
+        this.showPicker.set(true);
         this.loading.set(false);
       },
     });
   }
 
-  // ── Geo cascade ──
-  protected onRegionChange(regionId: string): void {
-    this.form.patchValue({ regionId, cityId: '' });
-    this.cities.set([]);
-    if (regionId) this.geoApi.getCities(regionId).subscribe((cities) => this.cities.set(cities));
+  private applyAddresses(addresses: Address[]): void {
+    this.savedAddresses.set(addresses);
+    if (addresses.length > 0) {
+      const preferred = addresses.find((a) => a.isDefault) ?? addresses[0];
+      this.selectedAddressId.set(preferred.id);
+      this.showPicker.set(false);
+    } else {
+      this.showPicker.set(true);
+    }
   }
 
-  // ── Manzil rejimi ──
-  protected useNewAddress(): void {
-    this.addressMode.set('new');
-    this.selectedAddressId.set(null);
-  }
-
-  protected selectSavedAddress(id: string): void {
-    this.addressMode.set('saved');
+  // ── Manzil ──
+  protected selectAddress(id: string): void {
     this.selectedAddressId.set(id);
+    this.showPicker.set(false);
   }
 
+  protected openPicker(): void {
+    this.showPicker.set(true);
+  }
+
+  protected closePicker(): void {
+    if (this.savedAddresses().length > 0) this.showPicker.set(false);
+  }
+
+  /** AddressPicker `save` — customer profilini ta'minlab, manzilni yaratadi. */
+  protected onAddressSaved(request: SaveAddressRequest): void {
+    if (this.form.controls.firstName.invalid || this.form.controls.lastName.invalid) {
+      this.form.markAllAsTouched();
+      this.error.set(this.i18n.t('checkout.error.contact'));
+      return;
+    }
+    this.error.set(null);
+    this.savingAddress.set(true);
+
+    this.ensureCustomer()
+      .pipe(switchMap(() => this.addressesApi.create(request)))
+      .subscribe({
+        next: (newId) => {
+          this.addressesApi.getMyAddresses().subscribe((addresses) => {
+            this.savedAddresses.set(addresses);
+            this.selectedAddressId.set(newId);
+            this.showPicker.set(false);
+            this.savingAddress.set(false);
+          });
+        },
+        error: (err: HttpErrorResponse) => {
+          this.savingAddress.set(false);
+          this.error.set(err.error?.detail ?? this.i18n.t('checkout.error.addressSave'));
+        },
+      });
+  }
+
+  // ── To'lov ──
   protected selectPayment(method: PaymentMethod): void {
     this.paymentMethod.set(method);
   }
@@ -154,13 +168,16 @@ export class CheckoutPage {
       this.form.markAllAsTouched();
       return;
     }
-    if (!this.validateAddress()) return;
+    const addressId = this.selectedAddressId();
+    if (!addressId) {
+      this.error.set(this.i18n.t('checkout.error.address'));
+      return;
+    }
 
     this.submitting.set(true);
     this.ensureCustomer()
       .pipe(
-        switchMap(() => this.ensureAddress()),
-        switchMap((addressId) =>
+        switchMap(() =>
           this.ordersApi.placeOrder({
             shippingAddressId: addressId,
             paymentMethod: this.paymentMethod(),
@@ -180,18 +197,6 @@ export class CheckoutPage {
       });
   }
 
-  private validateAddress(): boolean {
-    if (this.addressMode() === 'saved') {
-      if (this.selectedAddressId()) return true;
-      this.error.set(this.i18n.t('checkout.error.address'));
-      return false;
-    }
-    const v = this.form.getRawValue();
-    if (v.cityId && v.district.trim() && v.street.trim() && v.houseNumber.trim()) return true;
-    this.error.set(this.i18n.t('checkout.error.address'));
-    return false;
-  }
-
   /** Customer profili bo'lmasa yaratadi, Id'ni qaytaradi. */
   private ensureCustomer(): Observable<string> {
     if (this.customerId) return of(this.customerId);
@@ -204,23 +209,8 @@ export class CheckoutPage {
     );
   }
 
-  /** Tanlangan saqlangan manzil Id'sini yoki yangi yaratilgan manzil Id'sini qaytaradi. */
-  private ensureAddress(): Observable<string> {
-    const savedId = this.selectedAddressId();
-    if (this.addressMode() === 'saved' && savedId) return of(savedId);
-
-    const v = this.form.getRawValue();
-    return this.customersApi.createAddress({
-      cityId: v.cityId,
-      district: v.district.trim(),
-      street: v.street.trim(),
-      houseNumber: v.houseNumber.trim(),
-      referencePoint: v.referencePoint.trim() || null,
-    });
-  }
-
   protected formatAddress(a: Address): string {
-    return `${a.cityName}, ${a.district}, ${a.street}, ${a.houseNumber}`;
+    return a.fullAddress;
   }
 
   protected goToCart(): void {

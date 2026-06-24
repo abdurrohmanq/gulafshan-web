@@ -16,12 +16,12 @@
         </button>
       </div>
     } @else {
-      <form [formGroup]="form" (ngSubmit)="placeOrder()" class="grid gap-7 md:grid-cols-[1fr_360px] md:items-start">
+      <div class="grid gap-7 md:grid-cols-[1fr_360px] md:items-start">
         <div class="flex flex-col gap-4">
           <!-- 1. Aloqa ma'lumotlari -->
           <section class="rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
             <h2 class="mb-4 text-[17px] font-semibold text-neutral-900">{{ 'checkout.contact' | translate }}</h2>
-            <div class="grid gap-3 sm:grid-cols-2">
+            <form [formGroup]="form" class="grid gap-3 sm:grid-cols-2">
               <ui-field [label]="'checkout.firstName' | translate" required
                 [error]="form.controls.firstName.touched && form.controls.firstName.invalid ? ('checkout.required' | translate) : null">
                 <input class="field-input" type="text" formControlName="firstName" placeholder="Dilnoza" />
@@ -30,7 +30,7 @@
                 [error]="form.controls.lastName.touched && form.controls.lastName.invalid ? ('checkout.required' | translate) : null">
                 <input class="field-input" type="text" formControlName="lastName" placeholder="Karimova" />
               </ui-field>
-            </div>
+            </form>
           </section>
 
           <!-- 2. Yetkazib berish manzili -->
@@ -40,60 +40,37 @@
             @if (savedAddresses().length > 0) {
               <div class="mb-4 flex flex-col gap-2.5">
                 @for (addr of savedAddresses(); track addr.id) {
-                  <button type="button" (click)="selectSavedAddress(addr.id)"
+                  <button type="button" (click)="selectAddress(addr.id)"
                     class="flex items-start gap-3 rounded-md border p-3.5 text-left transition-colors duration-fast"
-                    [class]="addressMode() === 'saved' && selectedAddressId() === addr.id ? 'border-primary-600 bg-primary-50' : 'border-neutral-200 hover:border-neutral-300'">
+                    [class]="!showPicker() && selectedAddressId() === addr.id ? 'border-primary-600 bg-primary-50' : 'border-neutral-200 hover:border-neutral-300'">
                     <span class="mt-0.5 grid h-4 w-4 flex-shrink-0 place-items-center rounded-full border"
-                      [class]="addressMode() === 'saved' && selectedAddressId() === addr.id ? 'border-primary-600' : 'border-neutral-300'">
-                      @if (addressMode() === 'saved' && selectedAddressId() === addr.id) {
+                      [class]="!showPicker() && selectedAddressId() === addr.id ? 'border-primary-600' : 'border-neutral-300'">
+                      @if (!showPicker() && selectedAddressId() === addr.id) {
                         <span class="h-2 w-2 rounded-full bg-primary-700"></span>
                       }
                     </span>
                     <span class="min-w-0">
-                      <span class="block text-small font-medium text-neutral-900">{{ addr.label }}</span>
+                      <span class="flex items-center gap-2 text-small font-medium text-neutral-900">
+                        {{ addr.label }}
+                        @if (addr.isDefault) {
+                          <span class="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-semibold text-primary-700">{{ 'address.default' | translate }}</span>
+                        }
+                      </span>
                       <span class="block text-[13px] text-neutral-500">{{ formatAddress(addr) }}</span>
                     </span>
                   </button>
                 }
               </div>
-              <button type="button" (click)="useNewAddress()"
-                class="text-small font-medium text-primary-600 transition-colors duration-fast hover:text-primary-700"
-                [class.font-semibold]="addressMode() === 'new'">
-                + {{ 'checkout.newAddress' | translate }}
-              </button>
             }
 
-            @if (addressMode() === 'new') {
-              <div class="grid gap-3 sm:grid-cols-2" [class.mt-4]="savedAddresses().length > 0">
-                <ui-field [label]="'checkout.region' | translate" required>
-                  <select class="field-input" formControlName="regionId" (change)="onRegionChange($any($event.target).value)">
-                    <option value="">{{ 'checkout.selectRegion' | translate }}</option>
-                    @for (region of regions(); track region.id) {
-                      <option [value]="region.id">{{ region.name }}</option>
-                    }
-                  </select>
-                </ui-field>
-                <ui-field [label]="'checkout.city' | translate" required>
-                  <select class="field-input" formControlName="cityId" [disabled]="cities().length === 0">
-                    <option value="">{{ 'checkout.selectCity' | translate }}</option>
-                    @for (city of cities(); track city.id) {
-                      <option [value]="city.id">{{ city.name }}</option>
-                    }
-                  </select>
-                </ui-field>
-                <ui-field [label]="'checkout.district' | translate" required>
-                  <input class="field-input" type="text" formControlName="district" placeholder="Yunusobod" />
-                </ui-field>
-                <ui-field [label]="'checkout.street' | translate" required>
-                  <input class="field-input" type="text" formControlName="street" placeholder="Amir Temur" />
-                </ui-field>
-                <ui-field [label]="'checkout.house' | translate" required>
-                  <input class="field-input" type="text" formControlName="houseNumber" placeholder="14A" />
-                </ui-field>
-                <ui-field [label]="'checkout.landmark' | translate" [hint]="'checkout.optional' | translate">
-                  <input class="field-input" type="text" formControlName="referencePoint" placeholder="Metro yonida" />
-                </ui-field>
-              </div>
+            @if (showPicker()) {
+              <app-address-picker [saving]="savingAddress()"
+                (save)="onAddressSaved($event)" (cancel)="closePicker()" />
+            } @else {
+              <button type="button" (click)="openPicker()"
+                class="text-small font-medium text-primary-600 transition-colors duration-fast hover:text-primary-700">
+                + {{ 'checkout.newAddress' | translate }}
+              </button>
             }
           </section>
 
@@ -120,10 +97,12 @@
             </div>
 
             <div class="mt-4">
-              <ui-field [label]="'checkout.note' | translate" [hint]="'checkout.optional' | translate">
-                <textarea class="field-input" rows="2" formControlName="customerNote"
-                  [placeholder]="'checkout.notePlaceholder' | translate"></textarea>
-              </ui-field>
+              <form [formGroup]="form">
+                <ui-field [label]="'checkout.note' | translate" [hint]="'checkout.optional' | translate">
+                  <textarea class="field-input" rows="2" formControlName="customerNote"
+                    [placeholder]="'checkout.notePlaceholder' | translate"></textarea>
+                </ui-field>
+              </form>
             </div>
           </section>
         </div>
@@ -148,13 +127,13 @@
             <p class="mb-3 rounded-md bg-terracotta/10 px-3 py-2 text-[13px] text-terracotta">{{ error() }}</p>
           }
 
-          <button type="submit" [disabled]="submitting()"
+          <button type="button" (click)="placeOrder()" [disabled]="submitting()"
             class="h-[50px] w-full rounded-md bg-primary-700 text-base font-semibold text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-60">
             {{ (submitting() ? 'checkout.placing' : 'checkout.placeOrder') | translate }}
           </button>
           <p class="mt-3 text-center text-[12px] leading-relaxed text-neutral-500">{{ 'cart.guarantee' | translate }}</p>
         </aside>
-      </form>
+      </div>
     }
   </div>
 </div>

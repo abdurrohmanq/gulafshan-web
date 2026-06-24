@@ -25,3 +25,15 @@ export interface City {
   nameEn: string;
   code: string;
 }
+
+/** `GET /geo/geocode` va `/geo/reverse` natijasi (GeocodeModel). */
+export interface GeocodeResult {
+  latitude: number;
+  longitude: number;
+  region: string;
+  city: string;
+  district: string;
+  street: string;
+  house: string;
+  fullText: string;
+}

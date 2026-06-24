@@ -1,0 +1,144 @@
+<div class="flex flex-col gap-4">
+  <!-- Xarita (kalit sozlangan bo'lsa) -->
+  @if (mapEnabled) {
+    <div>
+      <p class="mb-2 flex items-center gap-1.5 text-small font-medium text-neutral-700">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5C5.5 1.5 3.5 3.4 3.5 5.9c0 3 4.5 8.6 4.5 8.6s4.5-5.6 4.5-8.6C12.5 3.4 10.5 1.5 8 1.5Z"/><circle cx="8" cy="6" r="1.6"/></svg>
+        {{ 'address.mapHint' | translate }}
+      </p>
+      <!-- Qidiruv -->
+      <div class="mb-2 flex items-center gap-2">
+        <input type="text" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)"
+          (keydown.enter)="$event.preventDefault(); onSearch()"
+          [placeholder]="'address.searchPlaceholder' | translate"
+          class="field-input flex-1" />
+        <button type="button" (click)="onSearch()" [disabled]="searching() || !searchQuery().trim()"
+          class="inline-flex h-[44px] items-center gap-1.5 rounded-md border border-neutral-200 px-3.5 text-[13px] font-medium text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700 disabled:opacity-50">
+          @if (searching()) {
+            <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary-500 border-t-transparent"></span>
+          } @else {
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+          }
+          {{ 'address.search' | translate }}
+        </button>
+      </div>
+
+      <div id="address-map" class="h-[300px] w-full overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100"></div>
+
+      <div class="mt-2.5 flex flex-wrap items-center gap-2.5">
+        <button type="button" (click)="confirmLocation()" [disabled]="geocoding()"
+          class="inline-flex items-center gap-1.5 rounded-md bg-primary-700 px-4 py-2 text-[13px] font-semibold text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-60">
+          @if (geocoding()) {
+            <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-neutral-0 border-t-transparent"></span>
+          } @else {
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>
+          }
+          {{ 'address.confirmLocation' | translate }}
+        </button>
+        <button type="button" (click)="useMyLocation()" [disabled]="locating()"
+          class="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 px-3 py-2 text-[13px] font-medium text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700 disabled:opacity-50">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2" stroke-linecap="round"/></svg>
+          {{ (locating() ? 'address.locating' : 'address.myLocation') | translate }}
+        </button>
+      </div>
+
+      @if (hasLocation()) {
+        <p class="mt-2 flex items-center gap-1.5 text-[12px] font-medium text-primary-700">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>
+          {{ 'address.locationConfirmed' | translate }} ({{ lat() | number: '1.4-4' }}, {{ lng() | number: '1.4-4' }})
+        </p>
+      } @else {
+        <p class="mt-2 text-[12px] text-neutral-400">{{ 'address.pinHint' | translate }}</p>
+      }
+
+      <div class="my-3 flex items-center gap-3 text-[12px] text-neutral-400">
+        <span class="h-px flex-1 bg-neutral-200"></span>
+        {{ 'address.orManual' | translate }}
+        <span class="h-px flex-1 bg-neutral-200"></span>
+      </div>
+    </div>
+  }
+
+  <!-- Forma -->
+  <form [formGroup]="form" (ngSubmit)="onSave()" class="flex flex-col gap-3">
+    <ui-field [label]="'address.label' | translate" required>
+      <select class="field-input" formControlName="label">
+        <option value="Uy">{{ 'address.label.home' | translate }}</option>
+        <option value="Ish joyi">{{ 'address.label.work' | translate }}</option>
+        <option value="Boshqa">{{ 'address.label.other' | translate }}</option>
+      </select>
+    </ui-field>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <ui-field [label]="'checkout.region' | translate" required>
+        <select class="field-input" (change)="onRegionChange($any($event.target).value)">
+          <option value="">{{ 'checkout.selectRegion' | translate }}</option>
+          @for (region of regions(); track region.id) {
+            <option [value]="region.id" [selected]="region.id === regionId()">{{ region.name }}</option>
+          }
+        </select>
+      </ui-field>
+      <ui-field [label]="'checkout.city' | translate" required
+        [error]="form.controls.cityId.touched && form.controls.cityId.invalid ? ('checkout.required' | translate) : null">
+        <select class="field-input" formControlName="cityId" [disabled]="cities().length === 0">
+          <option value="">{{ 'checkout.selectCity' | translate }}</option>
+          @for (city of cities(); track city.id) {
+            <option [value]="city.id">{{ city.name }}</option>
+          }
+        </select>
+      </ui-field>
+    </div>
+
+    <ui-field [label]="'checkout.district' | translate" required
+      [error]="form.controls.district.touched && form.controls.district.invalid ? ('checkout.required' | translate) : null">
+      <input class="field-input" type="text" formControlName="district" placeholder="Chilonzor" />
+    </ui-field>
+
+    <ui-field [label]="'checkout.street' | translate" required
+      [error]="form.controls.street.touched && form.controls.street.invalid ? ('checkout.required' | translate) : null">
+      <input class="field-input" type="text" formControlName="street" placeholder="Bunyodkor" />
+    </ui-field>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <ui-field [label]="'checkout.house' | translate" required
+        [error]="form.controls.houseNumber.touched && form.controls.houseNumber.invalid ? ('checkout.required' | translate) : null">
+        <input class="field-input" type="text" formControlName="houseNumber" placeholder="14A" />
+      </ui-field>
+      <ui-field [label]="'address.flat' | translate">
+        <input class="field-input" type="text" formControlName="flat" placeholder="42" />
+      </ui-field>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-3">
+      <ui-field [label]="'address.entrance' | translate">
+        <input class="field-input" type="text" formControlName="entrance" placeholder="2" />
+      </ui-field>
+      <ui-field [label]="'address.floor' | translate">
+        <input class="field-input" type="text" formControlName="floor" placeholder="5" />
+      </ui-field>
+      <ui-field [label]="'address.doorphone' | translate">
+        <input class="field-input" type="text" formControlName="doorphone" placeholder="42K" />
+      </ui-field>
+    </div>
+
+    <ui-field [label]="'checkout.landmark' | translate" [hint]="'checkout.optional' | translate">
+      <input class="field-input" type="text" formControlName="referencePoint" placeholder="Metro yonida" />
+    </ui-field>
+
+    <label class="flex cursor-pointer items-center gap-2.5 py-1">
+      <input type="checkbox" formControlName="isDefault" class="h-4 w-4 accent-primary-700" />
+      <span class="text-small text-neutral-700">{{ 'address.setDefault' | translate }}</span>
+    </label>
+
+    <div class="flex items-center justify-end gap-2.5 pt-1">
+      <button type="button" (click)="onCancel()"
+        class="rounded-md border border-neutral-200 px-5 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100">
+        {{ 'address.cancel' | translate }}
+      </button>
+      <button type="submit" [disabled]="saving()"
+        class="rounded-md bg-primary-700 px-5 py-2.5 text-small font-semibold text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-60">
+        {{ (saving() ? 'address.saving' : 'address.save') | translate }}
+      </button>
+    </div>
+  </form>
+</div>
