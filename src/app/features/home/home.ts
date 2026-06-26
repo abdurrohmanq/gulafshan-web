@@ -48,7 +48,8 @@ export class Home {
       if (--pending === 0) this.loading.set(false);
     };
     this.loadSection(ProductSort.Newest, this.newest, done);
-    this.loadSection(ProductSort.Popular, this.popular, done);
+    // "Ko'p sotilganlar" — faqat kamida bir marta sotilgan mahsulotlar.
+    this.loadSection(ProductSort.Popular, this.popular, done, true);
 
     // Hero rasmlarini avtomatik aylantirib turish.
     const timer = setInterval(() => {
@@ -68,8 +69,9 @@ export class Home {
     sort: ProductSort,
     target: WritableSignal<ProductSummary[]>,
     done: () => void,
+    soldOnly = false,
   ): void {
-    this.productsApi.search({ sort, pageSize: 10 }).subscribe({
+    this.productsApi.search({ sort, pageSize: 10, soldOnly }).subscribe({
       next: (result) => {
         target.set(result.items.data);
         done();

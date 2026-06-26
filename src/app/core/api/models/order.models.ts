@@ -62,6 +62,19 @@ export interface StoreOrderItem {
   district: string;
 }
 
+/** `POST /orders/admin/list` element (AdminOrderModel) — admin paneli. */
+export interface AdminOrder {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  paymentMethod: string | null;
+  total: number;
+  itemCount: number;
+  placedAtUtc: string;
+}
+
 /** `POST /orders/list` element (OrderSummaryModel). */
 export interface OrderSummary {
   id: string;

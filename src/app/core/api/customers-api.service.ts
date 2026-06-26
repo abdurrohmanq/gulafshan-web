@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
-import { Customer, UpdateCustomerRequest } from './models/customer.models';
+import { PagedList } from './models/paging.models';
+import { AdminCustomer, Customer, UpdateCustomerRequest } from './models/customer.models';
 
 /** Marketplace API — mijoz profili. */
 @Injectable({ providedIn: 'root' })
@@ -28,5 +29,14 @@ export class CustomersApiService {
   /** `PUT /customers/{id}` — profilni yangilash (ism/familiya/otasining ismi). */
   update(customerId: string, request: UpdateCustomerRequest): Observable<void> {
     return this.http.put<void>(`${this.baseUrl}/${customerId}`, request);
+  }
+
+  /** `POST /customers/admin/list` — admin: barcha xaridorlar (ism bo'yicha qidiruv). */
+  getAllCustomers(search: string, page: number, pageSize: number): Observable<PagedList<AdminCustomer>> {
+    const body: Record<string, unknown> = { page: Math.max(0, page - 1), pageSize };
+    if (search.trim()) {
+      body['filters'] = [{ field: 'FirstName', logic: 'contains', value: search.trim(), operator: 'and' }];
+    }
+    return this.http.post<PagedList<AdminCustomer>>(`${this.baseUrl}/admin/list`, body);
   }
 }

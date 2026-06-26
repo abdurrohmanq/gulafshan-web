@@ -1,0 +1,85 @@
+<div class="px-9 py-8">
+  <div class="mb-6">
+    <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">{{ 'admin.nav.orders' | translate }}</h1>
+    <p class="mt-[7px] text-[14px] text-neutral-500">{{ 'adminOrders.subtitle' | translate }}</p>
+  </div>
+
+  <!-- Status tab'lari -->
+  <div class="mb-4 flex flex-wrap gap-2">
+    @for (tab of statusTabs; track tab.labelKey) {
+      <button type="button" (click)="selectStatus(tab.value)"
+        class="rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-fast"
+        [class]="status() === tab.value ? 'bg-primary-700 text-neutral-0' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'">
+        {{ tab.labelKey | translate }}
+      </button>
+    }
+  </div>
+
+  <!-- Qidiruv -->
+  <div class="mb-4 flex max-w-sm items-center gap-2 rounded-md border border-neutral-200 bg-neutral-0 px-3.5 py-2.5 text-neutral-500">
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5" /><path d="M12.4 12.4 L16.5 16.5" /></svg>
+    <input type="text" [value]="search()" (input)="onSearch($event)" [placeholder]="'adminOrders.searchPlaceholder' | translate"
+      class="w-full bg-transparent text-[14px] text-neutral-900 outline-none placeholder:text-neutral-500" />
+  </div>
+
+  @if (loading()) {
+    <div class="flex flex-col gap-2">
+      @for (s of [1, 2, 3, 4, 5]; track s) {
+        <div class="h-14 animate-pulse rounded-lg bg-neutral-100"></div>
+      }
+    </div>
+  } @else if (items().length === 0) {
+    <div class="flex flex-col items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-16 text-center">
+      <p class="text-body font-medium text-neutral-700">{{ 'adminOrders.empty' | translate }}</p>
+    </div>
+  } @else {
+    <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
+      <div class="hidden grid-cols-[1.3fr_1.2fr_1fr_auto_1fr_auto_auto] gap-4 border-b border-neutral-200 bg-neutral-100 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-neutral-500 md:grid">
+        <span>{{ 'adminOrders.col.order' | translate }}</span>
+        <span>{{ 'adminOrders.col.customer' | translate }}</span>
+        <span>{{ 'adminOrders.col.date' | translate }}</span>
+        <span>{{ 'adminOrders.col.items' | translate }}</span>
+        <span>{{ 'adminOrders.col.total' | translate }}</span>
+        <span>{{ 'adminOrders.col.status' | translate }}</span>
+        <span class="text-right">{{ 'adminOrders.col.action' | translate }}</span>
+      </div>
+
+      @for (o of items(); track o.id; let last = $last) {
+        <div class="grid grid-cols-1 items-center gap-3 px-5 py-3 md:grid-cols-[1.3fr_1.2fr_1fr_auto_1fr_auto_auto] md:gap-4"
+          [class.border-b]="!last" [class.border-neutral-200]="!last">
+          <!-- Buyurtma raqami -->
+          <div class="min-w-0">
+            <p class="truncate text-[13.5px] font-semibold text-neutral-900">{{ o.orderNumber }}</p>
+            <span class="inline-flex w-fit rounded-full px-2 py-0.5 text-[11px] font-medium"
+              [class]="isPaid(o) ? 'bg-primary-100 text-primary-700' : 'bg-amber/20 text-neutral-900'">
+              {{ (isPaid(o) ? 'order.paid' : 'order.unpaid') | translate }}
+            </span>
+          </div>
+          <!-- Mijoz -->
+          <span class="truncate text-[13.5px] text-neutral-700">{{ o.customerName }}</span>
+          <!-- Sana -->
+          <span class="text-[13px] text-neutral-500">{{ formatDate(o.placedAtUtc) }}</span>
+          <!-- Mahsulotlar soni -->
+          <span class="text-[13.5px] tabular-nums text-neutral-700">{{ o.itemCount }}</span>
+          <!-- Summa -->
+          <span class="text-[13.5px] font-semibold tabular-nums text-neutral-900">
+            {{ o.total | price }} <span class="text-[12px] font-normal text-neutral-500">{{ 'common.currency' | translate }}</span>
+          </span>
+          <!-- Holat -->
+          <span class="inline-flex w-fit rounded-full px-2.5 py-1 text-[12px] font-medium" [class]="statusBadge(o).chipClass">
+            {{ statusBadge(o).labelKey | translate }}
+          </span>
+          <!-- Amal -->
+          <div class="flex items-center justify-start md:justify-end">
+            <a [href]="'/orders/' + o.id" target="_blank" rel="noopener"
+              class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700">{{ 'adminOrders.view' | translate }}</a>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="mt-4">
+      <ui-paginator [page]="page()" [pageSize]="pageSize" [total]="total()" (pageChange)="onPage($event)" />
+    </div>
+  }
+</div>

@@ -3,8 +3,15 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '@env/environment';
 import { PagedList } from './models/paging.models';
-import { OrderItemStatus, OrderSummary, PlaceOrderRequest, StoreOrderItem } from './models/order.models';
+import { AdminOrder, OrderItemStatus, OrderStatus, OrderSummary, PlaceOrderRequest, StoreOrderItem } from './models/order.models';
 import { OrderDetails } from './models/order-detail.models';
+
+interface ListFilter {
+  field: string;
+  logic: string;
+  value: string;
+  operator: string;
+}
 
 function statusFilterBody(status: OrderItemStatus, page: number, pageSize: number): Record<string, unknown> {
   return {
@@ -28,6 +35,27 @@ export class OrdersApiService {
   /** `GET /orders/{id}` — buyurtma tafsiloti. */
   getById(orderId: string): Observable<OrderDetails> {
     return this.http.get<OrderDetails>(`${this.baseUrl}/${orderId}`);
+  }
+
+  /** `POST /orders/admin/list` — admin: barcha buyurtmalar (status + raqam bo'yicha). */
+  getAllOrders(
+    status: OrderStatus | null,
+    search: string,
+    page: number,
+    pageSize: number,
+  ): Observable<PagedList<AdminOrder>> {
+    const filters: ListFilter[] = [];
+    if (status) {
+      filters.push({ field: 'Status', logic: 'equals', value: String(status), operator: 'and' });
+    }
+    if (search.trim()) {
+      filters.push({ field: 'OrderNumber', logic: 'contains', value: search.trim(), operator: 'and' });
+    }
+
+    const body: Record<string, unknown> = { page: Math.max(0, page - 1), pageSize };
+    if (filters.length > 0) body['filters'] = filters;
+
+    return this.http.post<PagedList<AdminOrder>>(`${this.baseUrl}/admin/list`, body);
   }
 
   /** `POST /orders/list` — joriy mijozning buyurtmalari. */

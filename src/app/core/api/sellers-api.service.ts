@@ -34,6 +34,27 @@ export class SellersApiService {
     return this.http.post<PagedList<SellerApplication>>(`${this.baseUrl}/list`, statusFilterBody(status, page, pageSize));
   }
 
+  /** `POST /sellers/list` — admin: barcha sotuvchilar (status ixtiyoriy + ism bo'yicha qidiruv). */
+  list(
+    status: SellerStatus | null,
+    search: string,
+    page: number,
+    pageSize: number,
+  ): Observable<PagedList<SellerApplication>> {
+    const filters: Record<string, string>[] = [];
+    if (status !== null) {
+      filters.push({ field: 'Status', logic: 'equals', value: String(status), operator: 'and' });
+    }
+    if (search.trim()) {
+      filters.push({ field: 'FirstName', logic: 'contains', value: search.trim(), operator: 'and' });
+    }
+
+    const body: Record<string, unknown> = { page: Math.max(0, page - 1), pageSize };
+    if (filters.length > 0) body['filters'] = filters;
+
+    return this.http.post<PagedList<SellerApplication>>(`${this.baseUrl}/list`, body);
+  }
+
   /** Status bo'yicha jami soni (tab badge'lari uchun). */
   countByStatus(status: SellerStatus): Observable<number> {
     return this.http

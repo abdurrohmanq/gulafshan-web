@@ -33,6 +33,27 @@ export class StoresApiService {
       .pipe(map((result) => result.data[0] ?? null));
   }
 
+  /** `POST /stores/list` — admin: do'konlar (faollik holati ixtiyoriy + nom bo'yicha qidiruv). */
+  list(
+    active: boolean | null,
+    search: string,
+    page: number,
+    pageSize: number,
+  ): Observable<PagedList<StoreModel>> {
+    const filters: Record<string, string>[] = [];
+    if (active !== null) {
+      filters.push({ field: 'IsActive', logic: 'equals', value: String(active), operator: 'and' });
+    }
+    if (search.trim()) {
+      filters.push({ field: 'Name', logic: 'contains', value: search.trim(), operator: 'and' });
+    }
+
+    const body: Record<string, unknown> = { page: Math.max(0, page - 1), pageSize };
+    if (filters.length > 0) body['filters'] = filters;
+
+    return this.http.post<PagedList<StoreModel>>(`${this.baseUrl}/list`, body);
+  }
+
   /** `POST /stores/logo` — do'kon logosini yuklash. `multipart/form-data`. */
   uploadLogo(file: File): Observable<string> {
     const form = new FormData();

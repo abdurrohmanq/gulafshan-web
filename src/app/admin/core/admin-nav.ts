@@ -24,7 +24,7 @@ export type AdminNavEntry = AdminNavSection | AdminNavItem;
 export const ADMIN_NAV: readonly AdminNavEntry[] = [
   { type: 'item', key: 'dashboard', icon: 'grid', labelKey: 'admin.nav.dashboard' },
   { type: 'section', labelKey: 'admin.section.sales' },
-  { type: 'item', key: 'orders', icon: 'receipt', labelKey: 'admin.nav.orders', badge: 12 },
+  { type: 'item', key: 'orders', icon: 'receipt', labelKey: 'admin.nav.orders' },
   { type: 'item', key: 'payments', icon: 'card', labelKey: 'admin.nav.payments' },
   { type: 'item', key: 'returns', icon: 'ret', labelKey: 'admin.nav.returns', badge: 3 },
   { type: 'section', labelKey: 'admin.section.sellers' },

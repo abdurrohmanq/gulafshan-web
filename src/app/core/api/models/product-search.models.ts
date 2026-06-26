@@ -26,6 +26,8 @@ export interface ProductSearchCriteria {
   watering?: string | null;
   minRating?: number | null;
   featuredOnly?: boolean;
+  /** Faqat kamida bir marta sotilgan mahsulotlar (best-seller bo'limi). */
+  soldOnly?: boolean;
   /** Dinamik atribut filtrlari: slug → tanlangan qiymatlar. */
   attributes?: Record<string, string[]>;
   sort?: ProductSort;

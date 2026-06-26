@@ -1,0 +1,142 @@
+<div class="px-9 py-8">
+  <a routerLink="/admin/products"
+    class="mb-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-neutral-500 transition-colors duration-fast hover:text-primary-700">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5" /></svg>
+    {{ 'adminProduct.back' | translate }}
+  </a>
+
+  @if (loading()) {
+    <div class="grid gap-6 md:grid-cols-[1fr_1.3fr]">
+      <div class="aspect-square animate-pulse rounded-lg bg-neutral-100"></div>
+      <div class="h-80 animate-pulse rounded-lg bg-neutral-100"></div>
+    </div>
+  } @else if (notFound()) {
+    <div class="rounded-lg border border-neutral-200 bg-neutral-0 p-10 text-center">
+      <p class="text-neutral-600">{{ 'product.notFound' | translate }}</p>
+    </div>
+  } @else if (product(); as p) {
+    <div class="grid gap-6 md:grid-cols-[1fr_1.3fr] md:items-start">
+      <!-- Rasmlar -->
+      <div class="flex flex-col gap-3">
+        <div class="aspect-square overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100">
+          @if (activeImage()) {
+            <img [src]="activeImage()" [alt]="p.name" class="h-full w-full object-cover" />
+          }
+        </div>
+        @if (images().length > 1) {
+          <div class="flex flex-wrap gap-2">
+            @for (m of images(); track m.id) {
+              <button type="button" (click)="selectImage(m.mediumUrl ?? m.originalUrl)"
+                class="h-16 w-16 overflow-hidden rounded-md border-2 transition-colors duration-fast"
+                [class]="activeImage() === (m.mediumUrl ?? m.originalUrl) ? 'border-primary-600' : 'border-neutral-200 hover:border-neutral-300'">
+                <img [src]="m.thumbnailUrl ?? m.originalUrl" [alt]="p.name" class="h-full w-full object-cover" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Ma'lumot -->
+      <div class="flex flex-col gap-4">
+        <div class="rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
+          <div class="mb-2 flex flex-wrap items-center gap-2">
+            <span class="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[12px] font-medium text-neutral-600">{{ p.categoryName }}</span>
+            @if (p.isFeatured) {
+              <span class="inline-flex items-center gap-1 rounded-full bg-amber/20 px-2.5 py-0.5 text-[12px] font-medium text-neutral-900">
+                <svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor" class="text-amber"><path d="M10 2.5l2.35 4.76 5.25.76-3.8 3.7.9 5.23L10 14.95l-4.7 2.47.9-5.23-3.8-3.7 5.25-.76z" /></svg>
+                {{ 'adminProduct.featured' | translate }}
+              </span>
+            }
+          </div>
+          <h1 class="font-serif text-2xl text-neutral-900">{{ p.name }}</h1>
+          <p class="mt-1 text-small text-neutral-500">{{ p.shortDescription }}</p>
+
+          <div class="mt-4 grid grid-cols-2 gap-3 border-t border-neutral-200 pt-4 text-small sm:grid-cols-4">
+            <div>
+              <span class="block text-[12px] text-neutral-400">{{ 'adminProduct.store' | translate }}</span>
+              <span class="font-medium text-neutral-900">{{ p.storeName }}</span>
+            </div>
+            <div>
+              <span class="block text-[12px] text-neutral-400">{{ 'adminProduct.rating' | translate }}</span>
+              <span class="font-medium text-neutral-900">{{ p.averageRating | number: '1.1-1' }} ({{ p.reviewCount }})</span>
+            </div>
+            <div>
+              <span class="block text-[12px] text-neutral-400">{{ 'adminProduct.views' | translate }}</span>
+              <span class="font-medium text-neutral-900">{{ p.viewCount }}</span>
+            </div>
+            <div>
+              <span class="block text-[12px] text-neutral-400">{{ 'adminProduct.created' | translate }}</span>
+              <span class="font-medium text-neutral-900">{{ formatDate(p.createdAt) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Variantlar -->
+        <div class="rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
+          <h2 class="mb-3 text-[15px] font-semibold text-neutral-900">{{ 'adminProduct.variants' | translate }}</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-[13px]">
+              <thead>
+                <tr class="border-b border-neutral-200 text-[11px] uppercase tracking-wide text-neutral-400">
+                  <th class="py-2 pr-3 font-semibold">SKU</th>
+                  <th class="py-2 pr-3 font-semibold">{{ 'adminProduct.col.price' | translate }}</th>
+                  <th class="py-2 pr-3 font-semibold">{{ 'adminProduct.col.spec' | translate }}</th>
+                  <th class="py-2 pr-3 text-right font-semibold">{{ 'adminProduct.col.stock' | translate }}</th>
+                  <th class="py-2 text-right font-semibold">{{ 'adminProduct.col.available' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (v of p.variants; track v.id) {
+                  <tr class="border-b border-neutral-100 last:border-0" [class.opacity-50]="!v.isActive">
+                    <td class="py-2.5 pr-3">
+                      <span class="flex items-center gap-1.5 font-medium text-neutral-800">
+                        {{ v.sku }}
+                        @if (v.isDefault) {
+                          <span class="rounded-full bg-primary-100 px-1.5 py-0.5 text-[9px] font-semibold text-primary-700">{{ 'adminProduct.default' | translate }}</span>
+                        }
+                      </span>
+                    </td>
+                    <td class="py-2.5 pr-3 font-semibold tabular-nums text-neutral-900">
+                      {{ v.price | price }}
+                      @if (v.compareAtPrice) {
+                        <span class="ml-1 text-[11px] font-normal text-neutral-400 line-through">{{ v.compareAtPrice | price }}</span>
+                      }
+                    </td>
+                    <td class="py-2.5 pr-3 text-neutral-600">{{ variantSpec(v) }}</td>
+                    <td class="py-2.5 pr-3 text-right tabular-nums text-neutral-600">{{ v.stockQuantity }} / {{ v.reservedQuantity }}</td>
+                    <td class="py-2.5 text-right font-semibold tabular-nums"
+                      [class]="v.availableQuantity > 0 ? 'text-primary-700' : 'text-terracotta'">{{ v.availableQuantity }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-2 text-[11px] text-neutral-400">{{ 'adminProduct.stockHint' | translate }}</p>
+        </div>
+
+        <!-- Tavsif -->
+        @if (p.description) {
+          <div class="rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
+            <h2 class="mb-2 text-[15px] font-semibold text-neutral-900">{{ 'adminProduct.description' | translate }}</h2>
+            <p class="whitespace-pre-line text-small leading-relaxed text-neutral-700">{{ p.description }}</p>
+          </div>
+        }
+
+        <!-- Parvarish -->
+        @if (careRows().length > 0) {
+          <div class="rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
+            <h2 class="mb-3 text-[15px] font-semibold text-neutral-900">{{ 'adminProduct.care' | translate }}</h2>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              @for (row of careRows(); track row.labelKey) {
+                <div>
+                  <span class="block text-[12px] text-neutral-400">{{ row.labelKey | translate }}</span>
+                  <span class="text-small font-medium text-neutral-900">{{ row.valueKey | translate }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

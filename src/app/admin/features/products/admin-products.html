@@ -70,7 +70,7 @@
                 <path d="M10 2.5l2.35 4.76 5.25.76-3.8 3.7.9 5.23L10 14.95l-4.7 2.47.9-5.23-3.8-3.7 5.25-.76z" />
               </svg>
             </button>
-            <a [href]="'/product/' + p.slug" target="_blank" rel="noopener"
+            <a [routerLink]="['/admin/products', p.id]"
               class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700">{{ 'adminProducts.view' | translate }}</a>
             <button type="button" (click)="delete(p)" [disabled]="deletingId() === p.id"
               class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-terracotta transition-colors duration-fast hover:bg-terracotta/5 disabled:opacity-50">{{ 'common.delete' | translate }}</button>

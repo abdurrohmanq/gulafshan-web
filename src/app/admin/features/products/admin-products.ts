@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ProductsApiService } from '@core/api/products-api.service';
 import { ProductListItem } from '@core/api/models/product.models';
 import { UiPaginator } from '@shared/ui/paginator/paginator';
@@ -11,7 +12,7 @@ const PAGE_SIZE = 12;
 /** Admin — barcha mahsulotlar: qidiruv (nom contains, server) + pagination + o'chirish. */
 @Component({
   selector: 'app-admin-products',
-  imports: [UiPaginator, PricePipe, TranslatePipe],
+  imports: [RouterLink, UiPaginator, PricePipe, TranslatePipe],
   templateUrl: './admin-products.html',
 })
 export class AdminProducts {

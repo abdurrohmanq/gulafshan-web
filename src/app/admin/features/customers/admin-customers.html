@@ -1,0 +1,56 @@
+<div class="px-9 py-8">
+  <div class="mb-6">
+    <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">{{ 'admin.nav.customers' | translate }}</h1>
+    <p class="mt-[7px] text-[14px] text-neutral-500">{{ 'adminCustomers.subtitle' | translate }}</p>
+  </div>
+
+  <!-- Qidiruv -->
+  <div class="mb-4 flex max-w-sm items-center gap-2 rounded-md border border-neutral-200 bg-neutral-0 px-3.5 py-2.5 text-neutral-500">
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5" /><path d="M12.4 12.4 L16.5 16.5" /></svg>
+    <input type="text" [value]="search()" (input)="onSearch($event)" [placeholder]="'adminCustomers.searchPlaceholder' | translate"
+      class="w-full bg-transparent text-[14px] text-neutral-900 outline-none placeholder:text-neutral-500" />
+  </div>
+
+  @if (loading()) {
+    <div class="flex flex-col gap-2">
+      @for (s of [1, 2, 3, 4, 5]; track s) {
+        <div class="h-14 animate-pulse rounded-lg bg-neutral-100"></div>
+      }
+    </div>
+  } @else if (items().length === 0) {
+    <div class="flex flex-col items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-16 text-center">
+      <p class="text-body font-medium text-neutral-700">{{ 'adminCustomers.empty' | translate }}</p>
+    </div>
+  } @else {
+    <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
+      <div class="hidden grid-cols-[2fr_auto_auto] gap-4 border-b border-neutral-200 bg-neutral-100 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-neutral-500 md:grid">
+        <span>{{ 'adminCustomers.col.customer' | translate }}</span>
+        <span>{{ 'adminCustomers.col.orders' | translate }}</span>
+        <span class="text-right">{{ 'adminCustomers.col.joined' | translate }}</span>
+      </div>
+
+      @for (c of items(); track c.id; let last = $last) {
+        <div class="grid grid-cols-1 items-center gap-3 px-5 py-3 md:grid-cols-[2fr_auto_auto] md:gap-4"
+          [class.border-b]="!last" [class.border-neutral-200]="!last">
+          <!-- Xaridor -->
+          <div class="flex min-w-0 items-center gap-3">
+            <span class="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-primary-100 text-[13px] font-semibold text-primary-700">
+              {{ fullName(c)[0] }}
+            </span>
+            <p class="truncate text-[14px] font-medium text-neutral-900">{{ fullName(c) }}</p>
+          </div>
+          <!-- Buyurtmalar soni -->
+          <span class="text-[13.5px] tabular-nums text-neutral-700">
+            {{ 'adminCustomers.orderCount' | translate: { n: c.orderCount } }}
+          </span>
+          <!-- Qo'shilgan sana -->
+          <span class="text-[13px] text-neutral-500 md:text-right">{{ formatDate(c.createdAt) }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="mt-4">
+      <ui-paginator [page]="page()" [pageSize]="pageSize" [total]="total()" (pageChange)="onPage($event)" />
+    </div>
+  }
+</div>

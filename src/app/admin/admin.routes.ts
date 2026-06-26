@@ -6,9 +6,8 @@ const placeholder = () =>
 
 /** Oddiy (Admin + SuperAdmin) placeholder sahifalar. */
 const SHARED_KEYS = [
-  'orders', 'payments', 'returns',
-  'sellers', 'shops', 'payout',
-  'customers',
+  'returns',
+  'payout',
   'reviews', 'complaints',
 ];
 
@@ -44,9 +43,39 @@ export const ADMIN_ROUTES: Routes = [
         title: 'Sotuvchi arizalari — Admin',
       },
       {
+        path: 'orders',
+        loadComponent: () => import('./features/orders/admin-orders').then((m) => m.AdminOrders),
+        title: 'Buyurtmalar — Admin',
+      },
+      {
+        path: 'payments',
+        loadComponent: () => import('./features/payments/admin-payments').then((m) => m.AdminPayments),
+        title: "To'lovlar — Admin",
+      },
+      {
+        path: 'sellers',
+        loadComponent: () => import('./features/sellers/admin-sellers').then((m) => m.AdminSellers),
+        title: 'Sotuvchilar — Admin',
+      },
+      {
+        path: 'shops',
+        loadComponent: () => import('./features/shops/admin-shops').then((m) => m.AdminShops),
+        title: "Do'konlar — Admin",
+      },
+      {
+        path: 'customers',
+        loadComponent: () => import('./features/customers/admin-customers').then((m) => m.AdminCustomers),
+        title: 'Xaridorlar — Admin',
+      },
+      {
         path: 'products',
         loadComponent: () => import('./features/products/admin-products').then((m) => m.AdminProducts),
         title: 'Mahsulotlar — Admin',
+      },
+      {
+        path: 'products/:id',
+        loadComponent: () => import('./features/products/admin-product-detail').then((m) => m.AdminProductDetail),
+        title: 'Mahsulot — Admin',
       },
       {
         path: 'categories',
