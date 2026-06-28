@@ -802,6 +802,41 @@ const ru: TranslationDict = {
   'order.discount': 'Скидка',
   'order.notFound': 'Заказ не найден.',
   'order.myOrders': 'Мои заказы',
+
+  // ===== Админ — администраторы =====
+  'adminAdmins.subtitle': 'Управление администраторами и супер-администраторами.',
+  'adminAdmins.add': 'Добавить админа',
+  'adminAdmins.empty': 'Пока нет администраторов',
+  'adminAdmins.col.name': 'Имя',
+  'adminAdmins.col.email': 'Email',
+  'adminAdmins.col.role': 'Роль',
+  'adminAdmins.col.created': 'Добавлен',
+  'adminAdmins.col.action': 'Действие',
+  'adminAdmins.role.admin': 'Админ',
+  'adminAdmins.role.superAdmin': 'Супер-админ',
+  'adminAdmins.you': 'Вы',
+  'adminAdmins.neverLoggedIn': 'Ещё не входил',
+  'adminAdmins.createTitle': 'Новый админ',
+  'adminAdmins.fullName': 'Полное имя',
+  'adminAdmins.fullNameError': 'Введите имя.',
+  'adminAdmins.email': 'Email',
+  'adminAdmins.emailError': 'Введите корректный email.',
+  'adminAdmins.password': 'Пароль',
+  'adminAdmins.passwordError': 'Минимум 8 символов.',
+  'adminAdmins.roleLabel': 'Роль',
+  'adminAdmins.removeConfirm': 'Лишить «{name}» прав администратора?',
+  'adminAdmins.createError': 'Ошибка при создании админа.',
+  'adminAdmins.removeError': 'Ошибка при удалении.',
+
+  // ===== Уведомления (bell) =====
+  'notif.markAll': 'Прочитать все',
+  'notif.empty': 'Нет уведомлений',
+  'notif.time.now': 'только что',
+  'notif.time.minutes': '{n} мин назад',
+  'notif.time.hours': '{n} ч назад',
+  'notif.time.days': '{n} дн назад',
+  'notif.t.SellerApplicationSubmitted.title': 'Новая заявка продавца',
+  'notif.t.SellerApplicationSubmitted.body': 'Магазин «{storeName}» подал заявку',
 };
 
 export default ru;

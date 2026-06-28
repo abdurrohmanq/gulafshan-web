@@ -1,0 +1,121 @@
+<div class="px-9 py-8">
+  <div class="mb-6 flex items-end justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">{{ 'admin.nav.admins' | translate }}</h1>
+      <p class="mt-[7px] text-[14px] text-neutral-500">{{ 'adminAdmins.subtitle' | translate }}</p>
+    </div>
+    <button type="button" (click)="openCreate()"
+      class="rounded-md bg-primary-700 px-4 py-2.5 text-[13px] font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+      + {{ 'adminAdmins.add' | translate }}
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="flex flex-col gap-2">
+      @for (s of [1, 2, 3]; track s) {
+        <div class="h-16 animate-pulse rounded-lg bg-neutral-100"></div>
+      }
+    </div>
+  } @else if (admins().length === 0) {
+    <div class="flex flex-col items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-16 text-center">
+      <p class="text-body font-medium text-neutral-700">{{ 'adminAdmins.empty' | translate }}</p>
+    </div>
+  } @else {
+    <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
+      <div class="hidden grid-cols-[1.5fr_1.5fr_1fr_1fr_auto] gap-4 border-b border-neutral-200 bg-neutral-100 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-neutral-500 md:grid">
+        <span>{{ 'adminAdmins.col.name' | translate }}</span>
+        <span>{{ 'adminAdmins.col.email' | translate }}</span>
+        <span>{{ 'adminAdmins.col.role' | translate }}</span>
+        <span>{{ 'adminAdmins.col.created' | translate }}</span>
+        <span class="text-right">{{ 'adminAdmins.col.action' | translate }}</span>
+      </div>
+
+      @for (a of admins(); track a.id; let last = $last) {
+        <div class="grid grid-cols-1 gap-3 px-5 py-3.5 md:grid-cols-[1.5fr_1.5fr_1fr_1fr_auto] md:items-center md:gap-4"
+          [class.border-b]="!last" [class.border-neutral-200]="!last">
+          <!-- Ism -->
+          <div class="flex min-w-0 items-center gap-3">
+            <span class="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-primary-100 font-serif text-[13px] font-semibold text-primary-700">
+              {{ (a.fullName || a.email)[0].toUpperCase() }}
+            </span>
+            <span class="min-w-0">
+              <span class="flex items-center gap-2">
+                <span class="truncate text-[14px] font-semibold text-neutral-900">{{ a.fullName || '—' }}</span>
+                @if (a.id === currentUserId()) {
+                  <span class="flex-shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-500">{{ 'adminAdmins.you' | translate }}</span>
+                }
+              </span>
+            </span>
+          </div>
+          <!-- Email -->
+          <span class="truncate text-[13.5px] text-neutral-700">{{ a.email }}</span>
+          <!-- Rol -->
+          <span class="inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium"
+            [class]="isSuperAdmin(a) ? 'bg-primary-100 text-primary-700' : 'bg-neutral-100 text-neutral-700'">
+            <span class="h-1.5 w-1.5 rounded-full" [class]="isSuperAdmin(a) ? 'bg-primary-500' : 'bg-neutral-500'"></span>
+            {{ roleLabel(a) }}
+          </span>
+          <!-- Sana -->
+          <span class="text-[12.5px] text-neutral-500">{{ formatDate(a.createdAtUtc) }}</span>
+          <!-- Amal -->
+          <div class="flex items-center justify-start md:justify-end">
+            @if (a.id !== currentUserId()) {
+              <button type="button" (click)="remove(a)" [disabled]="removingId() === a.id"
+                class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-terracotta transition-colors duration-fast hover:bg-terracotta/5 disabled:opacity-50">
+                {{ 'common.delete' | translate }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- ===== Create modal ===== -->
+@if (modalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 p-4 backdrop-blur-sm" (click)="closeModal()">
+    <div class="w-full max-w-[460px] rounded-lg bg-neutral-0 p-6 shadow-dropdown" (click)="$event.stopPropagation()">
+      <h2 class="font-serif text-h3 text-neutral-900">{{ 'adminAdmins.createTitle' | translate }}</h2>
+
+      @if (errorMessage(); as message) {
+        <div class="mt-4 rounded-md border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-small text-terracotta">{{ message }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="save()" class="mt-5 flex flex-col gap-4">
+        <ui-field [label]="'adminAdmins.fullName' | translate" required
+          [error]="form.controls.fullName.touched && form.controls.fullName.invalid ? ('adminAdmins.fullNameError' | translate) : null">
+          <input type="text" formControlName="fullName" class="field-input" placeholder="Sardor Aliyev" />
+        </ui-field>
+
+        <ui-field [label]="'adminAdmins.email' | translate" required
+          [error]="form.controls.email.touched && form.controls.email.invalid ? ('adminAdmins.emailError' | translate) : null">
+          <input type="email" formControlName="email" autocomplete="off" class="field-input" placeholder="admin@gulafshan.uz" />
+        </ui-field>
+
+        <ui-field [label]="'adminAdmins.password' | translate" required
+          [error]="form.controls.password.touched && form.controls.password.invalid ? ('adminAdmins.passwordError' | translate) : null">
+          <input type="password" formControlName="password" autocomplete="new-password" class="field-input" placeholder="••••••••" />
+        </ui-field>
+
+        <ui-field [label]="'adminAdmins.roleLabel' | translate">
+          <select formControlName="role" class="field-input">
+            <option value="Admin">{{ 'adminAdmins.role.admin' | translate }}</option>
+            <option value="SuperAdmin">{{ 'adminAdmins.role.superAdmin' | translate }}</option>
+          </select>
+        </ui-field>
+
+        <div class="mt-2 flex justify-end gap-2.5">
+          <button type="button" (click)="closeModal()" [disabled]="saving()"
+            class="rounded-md border border-neutral-200 px-4 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100 disabled:opacity-50">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" [disabled]="saving()"
+            class="rounded-md bg-primary-700 px-4 py-2.5 text-small font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-60">
+            {{ (saving() ? 'common.saving' : 'common.save') | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

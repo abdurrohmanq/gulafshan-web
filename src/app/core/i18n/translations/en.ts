@@ -802,6 +802,41 @@ const en: TranslationDict = {
   'order.discount': 'Discount',
   'order.notFound': 'Order not found.',
   'order.myOrders': 'My orders',
+
+  // ===== Admin — admins =====
+  'adminAdmins.subtitle': 'Manage admin and super-admin users.',
+  'adminAdmins.add': 'Add admin',
+  'adminAdmins.empty': 'No admins yet',
+  'adminAdmins.col.name': 'Name',
+  'adminAdmins.col.email': 'Email',
+  'adminAdmins.col.role': 'Role',
+  'adminAdmins.col.created': 'Added',
+  'adminAdmins.col.action': 'Action',
+  'adminAdmins.role.admin': 'Admin',
+  'adminAdmins.role.superAdmin': 'Super admin',
+  'adminAdmins.you': 'You',
+  'adminAdmins.neverLoggedIn': 'Never logged in',
+  'adminAdmins.createTitle': 'New admin',
+  'adminAdmins.fullName': 'Full name',
+  'adminAdmins.fullNameError': 'Enter a name.',
+  'adminAdmins.email': 'Email',
+  'adminAdmins.emailError': 'Enter a valid email.',
+  'adminAdmins.password': 'Password',
+  'adminAdmins.passwordError': 'At least 8 characters.',
+  'adminAdmins.roleLabel': 'Role',
+  'adminAdmins.removeConfirm': 'Revoke admin rights from "{name}"?',
+  'adminAdmins.createError': 'Failed to create admin.',
+  'adminAdmins.removeError': 'Failed to remove.',
+
+  // ===== Notifications (bell) =====
+  'notif.markAll': 'Mark all read',
+  'notif.empty': 'No notifications',
+  'notif.time.now': 'just now',
+  'notif.time.minutes': '{n} min ago',
+  'notif.time.hours': '{n} h ago',
+  'notif.time.days': '{n} d ago',
+  'notif.t.SellerApplicationSubmitted.title': 'New seller application',
+  'notif.t.SellerApplicationSubmitted.body': '"{storeName}" submitted an application',
 };
 
 export default en;

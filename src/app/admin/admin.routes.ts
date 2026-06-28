@@ -12,7 +12,7 @@ const SHARED_KEYS = [
 ];
 
 /** Faqat SuperAdmin placeholder sahifalar. */
-const SUPER_ADMIN_KEYS = ['admins', 'settings', 'commission', 'audit'];
+const SUPER_ADMIN_KEYS = ['settings', 'commission', 'audit'];
 
 const sharedRoutes: Route[] = SHARED_KEYS.map((path) => ({ path, loadComponent: placeholder }));
 const superAdminRoutes: Route[] = SUPER_ADMIN_KEYS.map((path) => ({
@@ -86,6 +86,12 @@ export const ADMIN_ROUTES: Routes = [
         path: 'attributes',
         loadComponent: () => import('./features/attributes/admin-attributes').then((m) => m.AdminAttributes),
         title: 'Atributlar — Admin',
+      },
+      {
+        path: 'admins',
+        canActivate: [superAdminGuard],
+        loadComponent: () => import('./features/admins/admin-admins').then((m) => m.AdminAdmins),
+        title: 'Adminlar — Admin',
       },
       ...sharedRoutes,
       ...superAdminRoutes,

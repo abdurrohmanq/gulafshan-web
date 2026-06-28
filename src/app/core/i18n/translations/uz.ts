@@ -802,6 +802,42 @@ const uz: TranslationDict = {
   'order.discount': 'Chegirma',
   'order.notFound': 'Buyurtma topilmadi.',
   'order.myOrders': 'Buyurtmalarim',
+
+  // ===== Admin — adminlar =====
+  'adminAdmins.subtitle': 'Admin va super-admin foydalanuvchilarni boshqarish.',
+  'adminAdmins.add': "Admin qo'shish",
+  'adminAdmins.empty': "Hali admin yo'q",
+  'adminAdmins.col.name': 'Ism',
+  'adminAdmins.col.email': 'Email',
+  'adminAdmins.col.role': 'Rol',
+  'adminAdmins.col.created': "Qo'shilgan",
+  'adminAdmins.col.action': 'Amal',
+  'adminAdmins.role.admin': 'Admin',
+  'adminAdmins.role.superAdmin': 'Super admin',
+  'adminAdmins.you': 'Siz',
+  'adminAdmins.neverLoggedIn': 'Hali kirmagan',
+  'adminAdmins.createTitle': 'Yangi admin',
+  'adminAdmins.fullName': "To'liq ism",
+  'adminAdmins.fullNameError': 'Ism kiriting.',
+  'adminAdmins.email': 'Email',
+  'adminAdmins.emailError': "To'g'ri email kiriting.",
+  'adminAdmins.password': 'Parol',
+  'adminAdmins.passwordError': 'Kamida 8 ta belgi.',
+  'adminAdmins.roleLabel': 'Rol',
+  'adminAdmins.removeConfirm': "\"{name}\" admin huquqlaridan mahrum etilsinmi?",
+  'adminAdmins.createError': 'Admin yaratishda xatolik.',
+  'adminAdmins.removeError': "O'chirishda xatolik.",
+
+  // ===== Bildirishnomalar (bell) =====
+  'notif.markAll': "Hammasi o'qildi",
+  'notif.empty': "Bildirishnoma yo'q",
+  'notif.time.now': 'hozir',
+  'notif.time.minutes': '{n} daqiqa oldin',
+  'notif.time.hours': '{n} soat oldin',
+  'notif.time.days': '{n} kun oldin',
+  // Tur bo'yicha matn (Type + Data) — yangi tur qo'shilsa shu yerga title/body qo'shing.
+  'notif.t.SellerApplicationSubmitted.title': 'Yangi sotuvchi arizasi',
+  'notif.t.SellerApplicationSubmitted.body': "{storeName} do'koni ariza yubordi",
 };
 
 export default uz;
