@@ -33,37 +33,42 @@
       <p class="text-body font-medium text-neutral-700">{{ 'adminSellers.empty' | translate }}</p>
     </div>
   } @else {
-    <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
-      <div class="hidden grid-cols-[1.4fr_1fr_1.2fr_auto_auto] gap-4 border-b border-neutral-200 bg-neutral-100 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-neutral-500 md:grid">
-        <span>{{ 'adminSellers.col.seller' | translate }}</span>
-        <span>{{ 'adminSellers.col.phone' | translate }}</span>
-        <span>{{ 'adminSellers.col.store' | translate }}</span>
-        <span>{{ 'adminSellers.col.status' | translate }}</span>
-        <span class="text-right">{{ 'adminSellers.col.joined' | translate }}</span>
-      </div>
-
-      @for (s of items(); track s.id; let last = $last) {
-        <div class="grid grid-cols-1 items-center gap-3 px-5 py-3 md:grid-cols-[1.4fr_1fr_1.2fr_auto_auto] md:gap-4"
-          [class.border-b]="!last" [class.border-neutral-200]="!last">
-          <!-- Sotuvchi -->
-          <div class="flex min-w-0 items-center gap-3">
-            <span class="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-primary-100 text-[13px] font-semibold text-primary-700">
-              {{ fullName(s)[0] }}
-            </span>
-            <p class="truncate text-[14px] font-medium text-neutral-900">{{ fullName(s) }}</p>
-          </div>
-          <!-- Telefon -->
-          <span class="text-[13.5px] tabular-nums text-neutral-700">{{ s.phone }}</span>
-          <!-- Do'kon -->
-          <span class="truncate text-[13.5px] text-neutral-700">{{ s.storeName }}</span>
-          <!-- Holat -->
-          <span class="inline-flex w-fit rounded-full px-2.5 py-1 text-[12px] font-medium" [class]="statusBadge(s.status).chipClass">
-            {{ statusBadge(s.status).labelKey | translate }}
-          </span>
-          <!-- Qo'shilgan sana -->
-          <span class="text-[13px] text-neutral-500 md:text-right">{{ formatDate(s.createdAt) }}</span>
-        </div>
-      }
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <colgroup>
+          <col style="width: 28%" /><col style="width: 18%" /><col style="width: 24%" />
+          <col style="width: 15%" /><col style="width: 15%" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>{{ 'adminSellers.col.seller' | translate }}</th>
+            <th>{{ 'adminSellers.col.phone' | translate }}</th>
+            <th>{{ 'adminSellers.col.store' | translate }}</th>
+            <th>{{ 'adminSellers.col.status' | translate }}</th>
+            <th class="num">{{ 'adminSellers.col.joined' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of items(); track s.id) {
+            <tr>
+              <td>
+                <div class="flex items-center gap-3">
+                  <span class="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-primary-100 text-[13px] font-semibold text-primary-700">{{ fullName(s)[0] }}</span>
+                  <span class="clip min-w-0 font-medium text-neutral-900">{{ fullName(s) }}</span>
+                </div>
+              </td>
+              <td class="whitespace-nowrap tabular-nums text-neutral-700">{{ s.phone }}</td>
+              <td><div class="clip">{{ s.storeName }}</div></td>
+              <td>
+                <span class="inline-flex rounded-full px-2.5 py-1 text-[12px] font-medium" [class]="statusBadge(s.status).chipClass">
+                  {{ statusBadge(s.status).labelKey | translate }}
+                </span>
+              </td>
+              <td class="num text-[13px] text-neutral-500">{{ formatDate(s.createdAt) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
 
     <div class="mt-4">

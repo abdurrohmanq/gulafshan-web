@@ -36,59 +36,63 @@
       <p class="text-body font-medium text-neutral-700">{{ 'adminApps.empty' | translate }}</p>
     </div>
   } @else {
-    <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
-      <!-- Header -->
-      <div class="hidden grid-cols-[1.5fr_1.2fr_1fr_auto] gap-4 border-b border-neutral-200 bg-neutral-100 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-neutral-500 md:grid">
-        <span>{{ 'adminApps.col.seller' | translate }}</span>
-        <span>{{ 'adminApps.col.store' | translate }}</span>
-        <span>{{ 'adminApps.col.date' | translate }}</span>
-        <span class="text-right">{{ 'adminApps.col.action' | translate }}</span>
-      </div>
-
-      @for (s of items(); track s.id; let last = $last) {
-        <div class="grid grid-cols-1 gap-3 px-5 py-3.5 md:grid-cols-[1.5fr_1.2fr_1fr_auto] md:items-center md:gap-4"
-          [class.border-b]="!last" [class.border-neutral-200]="!last">
-          <!-- Sotuvchi -->
-          <div class="min-w-0">
-            <p class="truncate text-[14px] font-semibold text-neutral-900">{{ fullName(s) }}</p>
-            <p class="truncate text-[12.5px] tabular-nums text-neutral-500">{{ s.phone }}</p>
-          </div>
-          <!-- Do'kon -->
-          <div class="min-w-0">
-            <p class="truncate text-[13.5px] text-neutral-700">{{ s.storeName }}</p>
-            @if (s.status === status.Rejected && s.rejectionReason) {
-              <p class="truncate text-[12px] text-terracotta">{{ 'account.reason' | translate: { reason: s.rejectionReason } }}</p>
-            }
-          </div>
-          <!-- Sana -->
-          <span class="text-[12.5px] text-neutral-500">{{ formatDate(s.createdAt) }}</span>
-          <!-- Amal -->
-          <div class="flex items-center justify-start gap-2 md:justify-end">
-            @switch (s.status) {
-              @case (status.Pending) {
-                <button type="button" (click)="openReject(s)"
-                  class="rounded-md border border-neutral-200 px-3.5 py-2 text-[13px] font-medium text-terracotta transition-colors duration-fast hover:bg-terracotta/5">
-                  {{ 'adminApps.reject' | translate }}
-                </button>
-                <button type="button" (click)="openApprove(s)"
-                  class="rounded-md bg-primary-700 px-3.5 py-2 text-[13px] font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
-                  {{ 'adminApps.approve' | translate }}
-                </button>
-              }
-              @case (status.Active) {
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-primary-100 px-2.5 py-1 text-[12px] font-medium text-primary-700">
-                  <span class="h-1.5 w-1.5 rounded-full bg-primary-500"></span>{{ 'seller.statusActive' | translate }}
-                </span>
-              }
-              @case (status.Rejected) {
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-terracotta/10 px-2.5 py-1 text-[12px] font-medium text-terracotta">
-                  <span class="h-1.5 w-1.5 rounded-full bg-terracotta"></span>{{ 'adminApps.statusRejected' | translate }}
-                </span>
-              }
-            }
-          </div>
-        </div>
-      }
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <colgroup>
+          <col style="width: 30%" /><col style="width: 28%" /><col style="width: 16%" /><col style="width: 26%" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>{{ 'adminApps.col.seller' | translate }}</th>
+            <th>{{ 'adminApps.col.store' | translate }}</th>
+            <th>{{ 'adminApps.col.date' | translate }}</th>
+            <th class="num">{{ 'adminApps.col.action' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of items(); track s.id) {
+            <tr>
+              <td>
+                <div class="clip font-semibold text-neutral-900">{{ fullName(s) }}</div>
+                <div class="clip text-[12.5px] tabular-nums text-neutral-500">{{ s.phone }}</div>
+              </td>
+              <td>
+                <div class="clip text-neutral-700">{{ s.storeName }}</div>
+                @if (s.status === status.Rejected && s.rejectionReason) {
+                  <div class="clip text-[12px] text-terracotta">{{ 'account.reason' | translate: { reason: s.rejectionReason } }}</div>
+                }
+              </td>
+              <td class="whitespace-nowrap text-[12.5px] text-neutral-500">{{ formatDate(s.createdAt) }}</td>
+              <td>
+                <div class="flex items-center justify-end gap-2">
+                  @switch (s.status) {
+                    @case (status.Pending) {
+                      <button type="button" (click)="openReject(s)"
+                        class="rounded-md border border-neutral-200 px-3.5 py-2 text-[13px] font-medium text-terracotta transition-colors duration-fast hover:bg-terracotta/5">
+                        {{ 'adminApps.reject' | translate }}
+                      </button>
+                      <button type="button" (click)="openApprove(s)"
+                        class="rounded-md bg-primary-700 px-3.5 py-2 text-[13px] font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+                        {{ 'adminApps.approve' | translate }}
+                      </button>
+                    }
+                    @case (status.Active) {
+                      <span class="inline-flex items-center gap-1.5 rounded-full bg-primary-100 px-2.5 py-1 text-[12px] font-medium text-primary-700">
+                        <span class="h-1.5 w-1.5 rounded-full bg-primary-500"></span>{{ 'seller.statusActive' | translate }}
+                      </span>
+                    }
+                    @case (status.Rejected) {
+                      <span class="inline-flex items-center gap-1.5 rounded-full bg-terracotta/10 px-2.5 py-1 text-[12px] font-medium text-terracotta">
+                        <span class="h-1.5 w-1.5 rounded-full bg-terracotta"></span>{{ 'adminApps.statusRejected' | translate }}
+                      </span>
+                    }
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
 
     <div class="mt-4">

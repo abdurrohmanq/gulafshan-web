@@ -33,48 +33,55 @@
       <p class="text-body font-medium text-neutral-700">{{ 'adminShops.empty' | translate }}</p>
     </div>
   } @else {
-    <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
-      <div class="hidden grid-cols-[1.6fr_1fr_1.2fr_auto_auto] gap-4 border-b border-neutral-200 bg-neutral-100 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-neutral-500 md:grid">
-        <span>{{ 'adminShops.col.store' | translate }}</span>
-        <span>{{ 'adminShops.col.phone' | translate }}</span>
-        <span>{{ 'adminShops.col.city' | translate }}</span>
-        <span>{{ 'adminShops.col.status' | translate }}</span>
-        <span class="text-right">{{ 'adminShops.col.action' | translate }}</span>
-      </div>
-
-      @for (s of items(); track s.id; let last = $last) {
-        <div class="grid grid-cols-1 items-center gap-3 px-5 py-3 md:grid-cols-[1.6fr_1fr_1.2fr_auto_auto] md:gap-4"
-          [class.border-b]="!last" [class.border-neutral-200]="!last">
-          <!-- Do'kon -->
-          <div class="flex min-w-0 items-center gap-3">
-            <span class="grid h-10 w-10 flex-shrink-0 place-items-center overflow-hidden rounded-md bg-primary-100 text-[13px] font-semibold text-primary-700">
-              @if (s.logoThumbnailUrl) {
-                <img [src]="s.logoThumbnailUrl" [alt]="s.name" class="h-full w-full object-cover" />
-              } @else {
-                {{ s.name[0] }}
-              }
-            </span>
-            <div class="min-w-0">
-              <p class="truncate text-[14px] font-medium text-neutral-900">{{ s.name }}</p>
-              <p class="truncate text-[12px] text-neutral-500">{{ s.slug }}</p>
-            </div>
-          </div>
-          <!-- Telefon -->
-          <span class="text-[13.5px] tabular-nums text-neutral-700">{{ s.phoneNumber }}</span>
-          <!-- Shahar -->
-          <span class="truncate text-[13.5px] text-neutral-700">{{ cityLine(s) }}</span>
-          <!-- Holat -->
-          <span class="inline-flex w-fit rounded-full px-2.5 py-1 text-[12px] font-medium"
-            [class]="s.isActive ? 'bg-primary-100 text-primary-700' : 'bg-neutral-200 text-neutral-700'">
-            {{ (s.isActive ? 'adminShops.active' : 'adminShops.inactive') | translate }}
-          </span>
-          <!-- Amal -->
-          <div class="flex items-center justify-start md:justify-end">
-            <a [href]="'/store/' + s.slug" target="_blank" rel="noopener"
-              class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700">{{ 'adminShops.view' | translate }}</a>
-          </div>
-        </div>
-      }
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <colgroup>
+          <col style="width: 30%" /><col style="width: 18%" /><col style="width: 24%" />
+          <col style="width: 14%" /><col style="width: 14%" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>{{ 'adminShops.col.store' | translate }}</th>
+            <th>{{ 'adminShops.col.phone' | translate }}</th>
+            <th>{{ 'adminShops.col.city' | translate }}</th>
+            <th>{{ 'adminShops.col.status' | translate }}</th>
+            <th class="num">{{ 'adminShops.col.action' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of items(); track s.id) {
+            <tr>
+              <td>
+                <div class="flex items-center gap-3">
+                  <span class="grid h-10 w-10 flex-shrink-0 place-items-center overflow-hidden rounded-md bg-primary-100 text-[13px] font-semibold text-primary-700">
+                    @if (s.logoThumbnailUrl) {
+                      <img [src]="s.logoThumbnailUrl" [alt]="s.name" class="h-full w-full object-cover" />
+                    } @else {
+                      {{ s.name[0] }}
+                    }
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block truncate font-medium text-neutral-900">{{ s.name }}</span>
+                    <span class="block truncate text-[12px] text-neutral-500">{{ s.slug }}</span>
+                  </span>
+                </div>
+              </td>
+              <td class="whitespace-nowrap tabular-nums text-neutral-700">{{ s.phoneNumber }}</td>
+              <td><div class="clip">{{ cityLine(s) }}</div></td>
+              <td>
+                <span class="inline-flex rounded-full px-2.5 py-1 text-[12px] font-medium"
+                  [class]="s.isActive ? 'bg-primary-100 text-primary-700' : 'bg-neutral-200 text-neutral-700'">
+                  {{ (s.isActive ? 'adminShops.active' : 'adminShops.inactive') | translate }}
+                </span>
+              </td>
+              <td class="text-right">
+                <a [href]="'/store/' + s.slug" target="_blank" rel="noopener"
+                  class="inline-flex rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700">{{ 'adminShops.view' | translate }}</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
 
     <div class="mt-4">

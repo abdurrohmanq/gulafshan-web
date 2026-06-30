@@ -22,61 +22,70 @@
       <p class="text-body font-medium text-neutral-700">{{ 'adminProducts.empty' | translate }}</p>
     </div>
   } @else {
-    <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
-      <div class="hidden grid-cols-[2fr_1.2fr_1fr_auto_auto] gap-4 border-b border-neutral-200 bg-neutral-100 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-neutral-500 md:grid">
-        <span>{{ 'adminProducts.col.product' | translate }}</span>
-        <span>{{ 'adminProducts.col.store' | translate }}</span>
-        <span>{{ 'adminProducts.col.price' | translate }}</span>
-        <span>{{ 'adminProducts.col.status' | translate }}</span>
-        <span class="text-right">{{ 'adminProducts.col.action' | translate }}</span>
-      </div>
-
-      @for (p of items(); track p.id; let last = $last) {
-        <div class="grid grid-cols-1 items-center gap-3 px-5 py-3 md:grid-cols-[2fr_1.2fr_1fr_auto_auto] md:gap-4"
-          [class.border-b]="!last" [class.border-neutral-200]="!last">
-          <!-- Mahsulot -->
-          <div class="flex min-w-0 items-center gap-3">
-            <span class="grid h-11 w-11 flex-shrink-0 place-items-center overflow-hidden rounded-md bg-neutral-100 text-neutral-500">
-              @if (p.thumbnailUrl) {
-                <img [src]="p.thumbnailUrl" [alt]="p.name" class="h-full w-full object-cover" />
-              } @else {
-                <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2 C8 2 12.5 7.2 12.5 10.2 A4.5 4.5 0 0 1 3.5 10.2 C3.5 7.2 8 2 8 2 Z" /></svg>
-              }
-            </span>
-            <div class="min-w-0">
-              <p class="truncate text-[14px] font-medium text-neutral-900">{{ p.name }}</p>
-              <p class="truncate text-[12px] text-neutral-500">{{ p.categoryName }}</p>
-            </div>
-          </div>
-          <!-- Do'kon -->
-          <span class="truncate text-[13.5px] text-neutral-700">{{ p.storeName }}</span>
-          <!-- Narx -->
-          <span class="text-[13.5px] font-semibold tabular-nums text-neutral-900">
-            @if (p.price != null) { {{ p.price | price }} <span class="text-[12px] font-normal text-neutral-500">{{ 'common.currency' | translate }}</span> } @else { — }
-          </span>
-          <!-- Holat -->
-          <span class="inline-flex w-fit rounded-full px-2.5 py-1 text-[12px] font-medium"
-            [class]="p.isInStock ? 'bg-primary-100 text-primary-700' : 'bg-terracotta/10 text-terracotta'">
-            {{ (p.isInStock ? 'sellerProducts.inStock' : 'sellerProducts.outOfStock') | translate }}
-          </span>
-          <!-- Amal -->
-          <div class="flex items-center justify-start gap-1.5 md:justify-end">
-            <button type="button" (click)="toggleFeatured(p)" [disabled]="featuringId() === p.id"
-              [attr.aria-pressed]="p.isFeatured"
-              [title]="(p.isFeatured ? 'adminProducts.unfeature' : 'adminProducts.feature') | translate"
-              class="grid h-8 w-8 place-items-center rounded-md border transition-colors duration-fast disabled:opacity-50"
-              [class]="p.isFeatured ? 'border-amber bg-amber/15 text-amber' : 'border-neutral-200 text-neutral-400 hover:border-amber hover:text-amber'">
-              <svg width="16" height="16" viewBox="0 0 20 20" [attr.fill]="p.isFeatured ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10 2.5l2.35 4.76 5.25.76-3.8 3.7.9 5.23L10 14.95l-4.7 2.47.9-5.23-3.8-3.7 5.25-.76z" />
-              </svg>
-            </button>
-            <a [routerLink]="['/admin/products', p.id]"
-              class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700">{{ 'adminProducts.view' | translate }}</a>
-            <button type="button" (click)="delete(p)" [disabled]="deletingId() === p.id"
-              class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-terracotta transition-colors duration-fast hover:bg-terracotta/5 disabled:opacity-50">{{ 'common.delete' | translate }}</button>
-          </div>
-        </div>
-      }
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <colgroup>
+          <col style="width: 34%" /><col style="width: 18%" /><col style="width: 14%" />
+          <col style="width: 12%" /><col style="width: 22%" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>{{ 'adminProducts.col.product' | translate }}</th>
+            <th>{{ 'adminProducts.col.store' | translate }}</th>
+            <th class="num">{{ 'adminProducts.col.price' | translate }}</th>
+            <th>{{ 'adminProducts.col.status' | translate }}</th>
+            <th class="num">{{ 'adminProducts.col.action' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of items(); track p.id) {
+            <tr>
+              <td>
+                <div class="flex items-center gap-3">
+                  <span class="grid h-11 w-11 flex-shrink-0 place-items-center overflow-hidden rounded-md bg-neutral-100 text-neutral-500">
+                    @if (p.thumbnailUrl) {
+                      <img [src]="p.thumbnailUrl" [alt]="p.name" class="h-full w-full object-cover" />
+                    } @else {
+                      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2 C8 2 12.5 7.2 12.5 10.2 A4.5 4.5 0 0 1 3.5 10.2 C3.5 7.2 8 2 8 2 Z" /></svg>
+                    }
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block truncate font-medium text-neutral-900">{{ p.name }}</span>
+                    <span class="block truncate text-[12px] text-neutral-500">{{ p.categoryName }}</span>
+                  </span>
+                </div>
+              </td>
+              <td><div class="clip">{{ p.storeName }}</div></td>
+              <td class="num font-semibold text-neutral-900">
+                @if (p.price != null) { {{ p.price | price }} <span class="text-[12px] font-normal text-neutral-500">{{ 'common.currency' | translate }}</span> } @else { — }
+              </td>
+              <td>
+                <span class="inline-flex rounded-full px-2.5 py-1 text-[12px] font-medium"
+                  [class]="p.isInStock ? 'bg-primary-100 text-primary-700' : 'bg-terracotta/10 text-terracotta'">
+                  {{ (p.isInStock ? 'sellerProducts.inStock' : 'sellerProducts.outOfStock') | translate }}
+                </span>
+              </td>
+              <td>
+                <div class="flex items-center justify-end gap-1.5">
+                  <button type="button" (click)="toggleFeatured(p)" [disabled]="featuringId() === p.id"
+                    [attr.aria-pressed]="p.isFeatured"
+                    [title]="(p.isFeatured ? 'adminProducts.unfeature' : 'adminProducts.feature') | translate"
+                    class="grid h-8 w-8 flex-shrink-0 place-items-center rounded-md border transition-colors duration-fast disabled:opacity-50"
+                    [class]="p.isFeatured ? 'border-amber bg-amber/15 text-amber' : 'border-neutral-200 text-neutral-400 hover:border-amber hover:text-amber'">
+                    <svg width="16" height="16" viewBox="0 0 20 20" [attr.fill]="p.isFeatured ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M10 2.5l2.35 4.76 5.25.76-3.8 3.7.9 5.23L10 14.95l-4.7 2.47.9-5.23-3.8-3.7 5.25-.76z" />
+                    </svg>
+                  </button>
+                  <a [routerLink]="['/admin/products', p.id]"
+                    class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700">{{ 'adminProducts.view' | translate }}</a>
+                  <button type="button" (click)="delete(p)" [disabled]="deletingId() === p.id"
+                    class="rounded-md border border-neutral-200 px-3 py-1.5 text-[12.5px] font-medium text-terracotta transition-colors duration-fast hover:bg-terracotta/5 disabled:opacity-50">{{ 'common.delete' | translate }}</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
 
     <div class="mt-4">

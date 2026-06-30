@@ -56,4 +56,35 @@
   textarea.field-input {
     @apply py-3 leading-relaxed;
   }
+
+  /* Admin jadval — yagona standart. Native table layout: header va data ustunlari
+     har doim tekis tushadi. O'rovi: .admin-table-wrap (border + overflow-x). */
+  .admin-table-wrap {
+    @apply overflow-x-auto rounded-lg border border-neutral-200 bg-neutral-0;
+  }
+  .admin-table {
+    @apply w-full table-fixed text-left text-[13.5px];
+    border-collapse: collapse;
+  }
+  .admin-table thead th {
+    @apply whitespace-nowrap border-b border-neutral-200 bg-neutral-100 px-4 py-2.5
+           text-[12px] font-semibold uppercase tracking-wide text-neutral-500;
+  }
+  .admin-table tbody td {
+    @apply border-b border-neutral-100 px-4 py-3 align-middle text-neutral-700;
+  }
+  .admin-table tbody tr:last-child td {
+    @apply border-0;
+  }
+  .admin-table tbody tr {
+    @apply transition-colors duration-fast hover:bg-neutral-50;
+  }
+  /* Raqam/amal ustunlari uchun o'ngga tekislash */
+  .admin-table .num {
+    @apply whitespace-nowrap text-right tabular-nums;
+  }
+  /* Uzun matnli ustun — table-fixed bo'lgani uchun truncate ishlaydi */
+  .admin-table .clip {
+    @apply truncate;
+  }
 }

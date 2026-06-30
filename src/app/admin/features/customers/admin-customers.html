@@ -22,31 +22,33 @@
       <p class="text-body font-medium text-neutral-700">{{ 'adminCustomers.empty' | translate }}</p>
     </div>
   } @else {
-    <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
-      <div class="hidden grid-cols-[2fr_auto_auto] gap-4 border-b border-neutral-200 bg-neutral-100 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-neutral-500 md:grid">
-        <span>{{ 'adminCustomers.col.customer' | translate }}</span>
-        <span>{{ 'adminCustomers.col.orders' | translate }}</span>
-        <span class="text-right">{{ 'adminCustomers.col.joined' | translate }}</span>
-      </div>
-
-      @for (c of items(); track c.id; let last = $last) {
-        <div class="grid grid-cols-1 items-center gap-3 px-5 py-3 md:grid-cols-[2fr_auto_auto] md:gap-4"
-          [class.border-b]="!last" [class.border-neutral-200]="!last">
-          <!-- Xaridor -->
-          <div class="flex min-w-0 items-center gap-3">
-            <span class="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-primary-100 text-[13px] font-semibold text-primary-700">
-              {{ fullName(c)[0] }}
-            </span>
-            <p class="truncate text-[14px] font-medium text-neutral-900">{{ fullName(c) }}</p>
-          </div>
-          <!-- Buyurtmalar soni -->
-          <span class="text-[13.5px] tabular-nums text-neutral-700">
-            {{ 'adminCustomers.orderCount' | translate: { n: c.orderCount } }}
-          </span>
-          <!-- Qo'shilgan sana -->
-          <span class="text-[13px] text-neutral-500 md:text-right">{{ formatDate(c.createdAt) }}</span>
-        </div>
-      }
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <colgroup>
+          <col style="width: 60%" /><col style="width: 20%" /><col style="width: 20%" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>{{ 'adminCustomers.col.customer' | translate }}</th>
+            <th class="num">{{ 'adminCustomers.col.orders' | translate }}</th>
+            <th class="num">{{ 'adminCustomers.col.joined' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of items(); track c.id) {
+            <tr>
+              <td>
+                <div class="flex items-center gap-3">
+                  <span class="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-primary-100 text-[13px] font-semibold text-primary-700">{{ fullName(c)[0] }}</span>
+                  <span class="clip min-w-0 font-medium text-neutral-900">{{ fullName(c) }}</span>
+                </div>
+              </td>
+              <td class="num text-neutral-700">{{ 'adminCustomers.orderCount' | translate: { n: c.orderCount } }}</td>
+              <td class="num text-[13px] text-neutral-500">{{ formatDate(c.createdAt) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
 
     <div class="mt-4">

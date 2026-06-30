@@ -33,47 +33,53 @@
       <p class="text-body font-medium text-neutral-700">{{ 'adminPayments.empty' | translate }}</p>
     </div>
   } @else {
-    <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
-      <div class="hidden grid-cols-[1.3fr_1.2fr_1fr_1fr_auto_auto] gap-4 border-b border-neutral-200 bg-neutral-100 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-neutral-500 md:grid">
-        <span>{{ 'adminPayments.col.order' | translate }}</span>
-        <span>{{ 'adminPayments.col.customer' | translate }}</span>
-        <span>{{ 'adminPayments.col.method' | translate }}</span>
-        <span>{{ 'adminPayments.col.amount' | translate }}</span>
-        <span>{{ 'adminPayments.col.status' | translate }}</span>
-        <span class="text-right">{{ 'adminPayments.col.date' | translate }}</span>
-      </div>
-
-      @for (p of items(); track p.id; let last = $last) {
-        <div class="grid grid-cols-1 items-center gap-3 px-5 py-3 md:grid-cols-[1.3fr_1.2fr_1fr_1fr_auto_auto] md:gap-4"
-          [class.border-b]="!last" [class.border-neutral-200]="!last">
-          <!-- Buyurtma + tranzaksiya -->
-          <div class="min-w-0">
-            <p class="truncate text-[13.5px] font-semibold text-neutral-900">{{ p.orderNumber }}</p>
-            @if (p.externalTransactionId) {
-              <p class="truncate text-[12px] text-neutral-400">{{ p.externalTransactionId }}</p>
-            }
-          </div>
-          <!-- Mijoz -->
-          <span class="truncate text-[13.5px] text-neutral-700">{{ p.customerName }}</span>
-          <!-- Usul + tur -->
-          <span class="flex items-center gap-1.5 text-[13.5px] text-neutral-700">
-            {{ methodLabel(p.method) | translate }}
-            @if (isRefund(p)) {
-              <span class="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold text-neutral-600">{{ 'payment.type.refund' | translate }}</span>
-            }
-          </span>
-          <!-- Summa -->
-          <span class="text-[13.5px] font-semibold tabular-nums" [class]="isRefund(p) ? 'text-terracotta' : 'text-neutral-900'">
-            {{ isRefund(p) ? '−' : '' }}{{ p.amount | price }} <span class="text-[12px] font-normal text-neutral-500">{{ 'common.currency' | translate }}</span>
-          </span>
-          <!-- Holat -->
-          <span class="inline-flex w-fit rounded-full px-2.5 py-1 text-[12px] font-medium" [class]="statusBadge(p.status).chipClass">
-            {{ statusBadge(p.status).labelKey | translate }}
-          </span>
-          <!-- Sana -->
-          <span class="text-[13px] text-neutral-500 md:text-right">{{ formatDate(p.createdAtUtc) }}</span>
-        </div>
-      }
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <colgroup>
+          <col style="width: 22%" /><col style="width: 20%" /><col style="width: 14%" />
+          <col style="width: 16%" /><col style="width: 14%" /><col style="width: 14%" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>{{ 'adminPayments.col.order' | translate }}</th>
+            <th>{{ 'adminPayments.col.customer' | translate }}</th>
+            <th>{{ 'adminPayments.col.method' | translate }}</th>
+            <th class="num">{{ 'adminPayments.col.amount' | translate }}</th>
+            <th>{{ 'adminPayments.col.status' | translate }}</th>
+            <th class="num">{{ 'adminPayments.col.date' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of items(); track p.id) {
+            <tr>
+              <td>
+                <div class="clip font-semibold text-neutral-900">{{ p.orderNumber }}</div>
+                @if (p.externalTransactionId) {
+                  <div class="clip text-[12px] text-neutral-400">{{ p.externalTransactionId }}</div>
+                }
+              </td>
+              <td><div class="clip">{{ p.customerName }}</div></td>
+              <td>
+                <span class="flex items-center gap-1.5">
+                  {{ methodLabel(p.method) | translate }}
+                  @if (isRefund(p)) {
+                    <span class="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold text-neutral-600">{{ 'payment.type.refund' | translate }}</span>
+                  }
+                </span>
+              </td>
+              <td class="num font-semibold" [class]="isRefund(p) ? 'text-terracotta' : 'text-neutral-900'">
+                {{ isRefund(p) ? '−' : '' }}{{ p.amount | price }} <span class="text-[12px] font-normal text-neutral-500">{{ 'common.currency' | translate }}</span>
+              </td>
+              <td>
+                <span class="inline-flex rounded-full px-2.5 py-1 text-[12px] font-medium" [class]="statusBadge(p.status).chipClass">
+                  {{ statusBadge(p.status).labelKey | translate }}
+                </span>
+              </td>
+              <td class="num text-[13px] text-neutral-500">{{ formatDate(p.createdAtUtc) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
 
     <div class="mt-4">
