@@ -1,0 +1,131 @@
+<div class="px-9 py-8">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">{{ 'adminBanners.title' | translate }}</h1>
+      <p class="mt-[7px] text-[14px] text-neutral-500">{{ 'adminBanners.subtitle' | translate }}</p>
+    </div>
+    @if (!showCreate()) {
+      <button type="button" (click)="openCreate()"
+        class="rounded-md bg-primary-700 px-4 py-2.5 text-[13px] font-semibold text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+        + {{ 'adminBanners.add' | translate }}
+      </button>
+    }
+  </div>
+
+  <!-- Yaratish formasi -->
+  @if (showCreate()) {
+    <div class="mb-6 rounded-lg border border-neutral-200 bg-neutral-0 p-5">
+      <h2 class="mb-4 text-[15px] font-semibold text-neutral-900">{{ 'adminBanners.create.title' | translate }}</h2>
+      <div class="grid gap-4 md:grid-cols-[1fr_1fr]">
+        <div class="flex flex-col gap-3">
+          <label class="flex flex-col gap-1.5">
+            <span class="text-small font-medium text-neutral-700">{{ 'adminBanners.field.category' | translate }}<span class="text-terracotta"> *</span></span>
+            <select class="field-input" [value]="newCategoryId()" (change)="onCategory($event)">
+              <option value="">{{ 'common.select' | translate }}</option>
+              @for (c of categories(); track c.id) {
+                <option [value]="c.id">{{ c.label }}</option>
+              }
+            </select>
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-small font-medium text-neutral-700">{{ 'adminBanners.field.title' | translate }}</span>
+            <input type="text" class="field-input" [value]="newTitle()" (input)="onTitle($event)"
+              [placeholder]="'adminBanners.field.titlePlaceholder' | translate" />
+          </label>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="text-small font-medium text-neutral-700">{{ 'adminBanners.field.image' | translate }}<span class="text-terracotta"> *</span></span>
+          <label class="relative flex aspect-[16/7] cursor-pointer items-center justify-center overflow-hidden rounded-md border border-dashed border-neutral-300 bg-neutral-100 text-neutral-400 transition-colors duration-fast hover:border-primary-500">
+            @if (newPreview()) {
+              <img [src]="newPreview()" alt="" class="h-full w-full object-contain" />
+            } @else {
+              <span class="flex flex-col items-center gap-1 text-[12px]">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 15l5-4 4 3 3-2 6 5" /><circle cx="8.5" cy="9" r="1.5" /></svg>
+                {{ 'adminBanners.field.imageHint' | translate }}
+              </span>
+            }
+            <input type="file" accept="image/*" class="hidden" (change)="onFile($event)" />
+          </label>
+          @if (newPreview()) {
+            <span class="text-[12px] text-neutral-500">{{ 'adminBanners.field.recrop' | translate }}</span>
+          }
+        </div>
+      </div>
+
+      @if (createError()) {
+        <p class="mt-3 rounded-md bg-terracotta/10 px-3 py-2 text-[13px] text-terracotta">{{ createError()! | translate }}</p>
+      }
+
+      <div class="mt-4 flex gap-3">
+        <button type="button" (click)="closeCreate()" [disabled]="creating()"
+          class="rounded-md border border-neutral-200 px-4 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100 disabled:opacity-50">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="button" (click)="submitCreate()" [disabled]="creating()"
+          class="rounded-md bg-primary-700 px-4 py-2.5 text-small font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-50">
+          {{ (creating() ? 'adminBanners.create.saving' : 'adminBanners.create.submit') | translate }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Bannerlar ro'yxati -->
+  @if (loading()) {
+    <div class="flex flex-col gap-3">
+      @for (s of [1, 2, 3]; track s) {
+        <div class="h-24 animate-pulse rounded-lg bg-neutral-100"></div>
+      }
+    </div>
+  } @else if (banners().length === 0) {
+    <div class="rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-16 text-center">
+      <p class="text-body font-medium text-neutral-700">{{ 'adminBanners.empty' | translate }}</p>
+    </div>
+  } @else {
+    <div class="flex flex-col gap-3">
+      @for (b of banners(); track b.id; let i = $index; let first = $first; let last = $last) {
+        <div class="flex items-center gap-4 rounded-lg border border-neutral-200 bg-neutral-0 p-3"
+          [class.opacity-60]="busyId() === b.id">
+          <div class="h-16 w-28 flex-shrink-0 overflow-hidden rounded-md bg-neutral-100">
+            @if (b.imageUrl) {
+              <img [src]="b.imageUrl" [alt]="b.title || b.categoryName" class="h-full w-full object-contain" />
+            }
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-[14px] font-semibold text-neutral-900">{{ b.title || b.categoryName }}</p>
+            <p class="truncate text-[12.5px] text-neutral-500">{{ 'adminBanners.categoryLabel' | translate }}: {{ b.categoryName }}</p>
+          </div>
+
+          <!-- Tartib -->
+          <div class="flex flex-col">
+            <button type="button" (click)="move(i, -1)" [disabled]="first || busyId() !== null"
+              class="grid h-6 w-6 place-items-center rounded text-neutral-500 hover:bg-neutral-100 disabled:opacity-30">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5-5 5 5" /></svg>
+            </button>
+            <button type="button" (click)="move(i, 1)" [disabled]="last || busyId() !== null"
+              class="grid h-6 w-6 place-items-center rounded text-neutral-500 hover:bg-neutral-100 disabled:opacity-30">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5" /></svg>
+            </button>
+          </div>
+
+          <!-- Faollik -->
+          <button type="button" (click)="toggleActive(b)" [disabled]="busyId() !== null"
+            class="rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors duration-fast disabled:opacity-50"
+            [class]="b.isActive ? 'bg-primary-100 text-primary-700 hover:bg-primary-200' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'">
+            {{ (b.isActive ? 'adminBanners.active' : 'adminBanners.inactive') | translate }}
+          </button>
+
+          <!-- O'chirish -->
+          <button type="button" (click)="remove(b)" [disabled]="busyId() !== null"
+            class="grid h-9 w-9 place-items-center rounded-md text-neutral-400 transition-colors duration-fast hover:bg-terracotta/10 hover:text-terracotta disabled:opacity-50">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6" /></svg>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (cropSrc(); as src) {
+    <ui-image-cropper [src]="src" (cropped)="onCropped($event)" (cancelled)="onCropCancel()" />
+  }
+</div>

@@ -1,0 +1,36 @@
+<div class="px-9 py-8">
+  <div class="mb-6">
+    <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">{{ 'adminRefunds.title' | translate }}</h1>
+    <p class="mt-[7px] text-[14px] text-neutral-500">{{ 'adminRefunds.subtitle' | translate }}</p>
+  </div>
+
+  <!-- Status tab'lari -->
+  <div class="mb-5 flex flex-wrap gap-2">
+    @for (tab of statusTabs; track tab.labelKey) {
+      <button type="button" (click)="selectStatus(tab.value)"
+        class="rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-fast"
+        [class]="status() === tab.value ? 'bg-primary-700 text-neutral-0' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'">
+        {{ tab.labelKey | translate }}
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+      @for (s of [1, 2, 3, 4, 5, 6]; track s) {
+        <div class="h-40 animate-pulse rounded-lg border border-neutral-200 bg-neutral-0"></div>
+      }
+    </div>
+  } @else if (items().length === 0) {
+    <div class="rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-16 text-center">
+      <p class="text-body font-medium text-neutral-700">{{ 'adminRefunds.empty' | translate }}</p>
+    </div>
+  } @else {
+    <div class="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+      @for (r of items(); track r.id) {
+        <app-refund-card [refund]="r" reviewable [busy]="busyId() === r.id"
+          (approve)="onApprove($event)" (reject)="onReject($event)" />
+      }
+    </div>
+  }
+</div>

@@ -8,7 +8,7 @@ import { SellerStatusService } from '@core/seller/seller-status.service';
 import { OrdersApiService } from '@core/api/orders-api.service';
 import { ReviewsApiService } from '@core/api/reviews-api.service';
 import { CustomersApiService } from '@core/api/customers-api.service';
-import { OrderStatus, OrderSummary, PaymentStatus } from '@core/api/models/order.models';
+import { OrderItemStatus, OrderStatus, OrderSummary, PaymentStatus } from '@core/api/models/order.models';
 import { MyReview } from '@core/api/models/review.models';
 import { Customer } from '@core/api/models/customer.models';
 
@@ -140,22 +140,33 @@ export class Account {
     return order.status === OrderStatus.Pending || order.status === OrderStatus.Confirmed;
   }
 
-  protected orderBadge(order: OrderSummary): OrderBadge {
-    if (order.status === OrderStatus.Cancelled) {
-      return { labelKey: 'order.badge.cancelled', chipClass: 'bg-terracotta/10 text-terracotta', dotClass: 'bg-terracotta' };
-    }
-    if (order.paymentStatus === PaymentStatus.Pending && order.status === OrderStatus.Pending) {
-      return { labelKey: 'order.badge.unpaid', chipClass: 'bg-terracotta/10 text-terracotta', dotClass: 'bg-terracotta' };
-    }
-    switch (order.status) {
-      case OrderStatus.Confirmed:
-        return { labelKey: 'order.badge.preparing', chipClass: 'bg-neutral-100 text-neutral-700', dotClass: 'bg-neutral-500' };
-      case OrderStatus.Shipped:
-        return { labelKey: 'order.badge.shipped', chipClass: 'bg-amber/20 text-neutral-900', dotClass: 'bg-amber' };
-      case OrderStatus.Delivered:
-        return { labelKey: 'order.badge.delivered', chipClass: 'bg-primary-100 text-primary-700', dotClass: 'bg-primary-500' };
+  /** Yetkazib berish jarayoni — elementlar (OrderItemStatus) holatidan agregat, to'lovdan alohida. */
+  protected statusBadge(order: OrderSummary): OrderBadge {
+    switch (order.itemStatus) {
+      case OrderItemStatus.Cancelled:
+        return { labelKey: 'order.itemStatus.cancelled', chipClass: 'bg-terracotta/10 text-terracotta', dotClass: 'bg-terracotta' };
+      case OrderItemStatus.Processing:
+        return { labelKey: 'order.itemStatus.processing', chipClass: 'bg-amber/20 text-neutral-900', dotClass: 'bg-amber' };
+      case OrderItemStatus.Shipped:
+        return { labelKey: 'order.itemStatus.shipped', chipClass: 'bg-sage/30 text-neutral-900', dotClass: 'bg-sage' };
+      case OrderItemStatus.Delivered:
+        return { labelKey: 'order.itemStatus.delivered', chipClass: 'bg-primary-100 text-primary-700', dotClass: 'bg-primary-500' };
       default:
-        return { labelKey: 'order.badge.confirming', chipClass: 'bg-neutral-100 text-neutral-700', dotClass: 'bg-neutral-500' };
+        return { labelKey: 'order.itemStatus.pending', chipClass: 'bg-neutral-100 text-neutral-700', dotClass: 'bg-neutral-500' };
+    }
+  }
+
+  /** To'lov holati — buyurtma holatidan alohida (masalan naqd: yetkazilgunча to'lanmagan). */
+  protected paymentBadge(order: OrderSummary): OrderBadge {
+    switch (order.paymentStatus) {
+      case PaymentStatus.Paid:
+        return { labelKey: 'order.paid', chipClass: 'bg-primary-50 text-primary-700', dotClass: 'bg-primary-500' };
+      case PaymentStatus.Failed:
+        return { labelKey: 'payment.status.failed', chipClass: 'bg-terracotta/10 text-terracotta', dotClass: 'bg-terracotta' };
+      case PaymentStatus.Refunded:
+        return { labelKey: 'payment.status.refunded', chipClass: 'bg-neutral-100 text-neutral-600', dotClass: 'bg-neutral-400' };
+      default:
+        return { labelKey: 'order.unpaid', chipClass: 'bg-neutral-100 text-neutral-600', dotClass: 'bg-neutral-400' };
     }
   }
 
@@ -168,11 +179,11 @@ export class Account {
   private matchesFilter(order: OrderSummary, filter: OrderFilter): boolean {
     switch (filter) {
       case 'unpaid':
-        return order.paymentStatus === PaymentStatus.Pending && order.status !== OrderStatus.Cancelled;
+        return order.paymentStatus === PaymentStatus.Pending && order.itemStatus !== OrderItemStatus.Cancelled;
       case 'active':
-        return order.status === OrderStatus.Confirmed || order.status === OrderStatus.Shipped;
+        return order.itemStatus !== OrderItemStatus.Delivered && order.itemStatus !== OrderItemStatus.Cancelled;
       case 'delivered':
-        return order.status === OrderStatus.Delivered;
+        return order.itemStatus === OrderItemStatus.Delivered;
       default:
         return true;
     }

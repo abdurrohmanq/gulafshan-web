@@ -1,0 +1,74 @@
+<div class="rounded-lg border border-neutral-200 bg-neutral-0 p-4">
+  <div class="flex items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="truncate text-[14px] font-semibold text-neutral-900">{{ refund().productName }}</p>
+      <p class="mt-0.5 text-[12.5px] text-neutral-500">{{ reasonKey() | translate }}</p>
+    </div>
+    <span class="flex-shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium" [class]="badge().chipClass">
+      {{ badge().labelKey | translate }}
+    </span>
+  </div>
+
+  <p class="mt-2.5 text-[13px] leading-relaxed text-neutral-700">{{ refund().description }}</p>
+
+  @if (refund().mediaUrls.length > 0) {
+    <div class="mt-3 flex flex-wrap gap-2">
+      @for (url of refund().mediaUrls; track url) {
+        <a [href]="url" target="_blank" rel="noopener"
+          class="h-16 w-16 overflow-hidden rounded-md border border-neutral-200">
+          <img [src]="url" alt="" class="h-full w-full object-cover" />
+        </a>
+      }
+    </div>
+  }
+
+  <div class="mt-3 flex items-center justify-between border-t border-neutral-100 pt-3">
+    <span class="text-[12px] text-neutral-400">#{{ refund().id.slice(0, 8) }}</span>
+    <span class="text-[15px] font-bold text-neutral-900">
+      {{ refund().requestedAmount | price }} <span class="text-[12px] font-normal text-neutral-500">{{ 'common.currency' | translate }}</span>
+    </span>
+  </div>
+
+  @if (refund().reviewerNote) {
+    <p class="mt-2 rounded-md bg-neutral-100 px-3 py-2 text-[12.5px] text-neutral-600">
+      <span class="font-medium">{{ 'refund.reviewerNote' | translate }}:</span> {{ refund().reviewerNote }}
+    </p>
+  }
+
+  @if (reviewable() && isPending()) {
+    @if (panel() === null) {
+      <div class="mt-3 flex gap-2.5">
+        <button type="button" (click)="open('approve')" [disabled]="busy()"
+          class="flex-1 rounded-md bg-primary-700 px-3 py-2 text-[13px] font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-50">
+          {{ 'refund.review.approve' | translate }}
+        </button>
+        <button type="button" (click)="open('reject')" [disabled]="busy()"
+          class="flex-1 rounded-md border border-neutral-200 px-3 py-2 text-[13px] font-medium text-neutral-700 transition-colors duration-fast hover:border-terracotta hover:text-terracotta disabled:opacity-50">
+          {{ 'refund.review.reject' | translate }}
+        </button>
+      </div>
+    } @else {
+      <div class="mt-3 flex flex-col gap-2">
+        <textarea class="field-input" rows="2" [value]="note()" (input)="onNote($event)"
+          [placeholder]="(panel() === 'reject' ? 'refund.review.rejectNotePlaceholder' : 'refund.review.approveNotePlaceholder') | translate"></textarea>
+        <div class="flex gap-2.5">
+          <button type="button" (click)="cancel()"
+            class="flex-1 rounded-md border border-neutral-200 px-3 py-2 text-[13px] font-medium text-neutral-700 hover:bg-neutral-100">
+            {{ 'common.cancel' | translate }}
+          </button>
+          @if (panel() === 'approve') {
+            <button type="button" (click)="confirmApprove()" [disabled]="busy()"
+              class="flex-1 rounded-md bg-primary-700 px-3 py-2 text-[13px] font-medium text-neutral-0 hover:bg-primary-600 disabled:opacity-50">
+              {{ 'refund.review.confirmApprove' | translate }}
+            </button>
+          } @else {
+            <button type="button" (click)="confirmReject()" [disabled]="busy() || !note().trim()"
+              class="flex-1 rounded-md bg-terracotta px-3 py-2 text-[13px] font-medium text-neutral-0 hover:opacity-90 disabled:opacity-50">
+              {{ 'refund.review.confirmReject' | translate }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>

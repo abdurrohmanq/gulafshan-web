@@ -53,10 +53,21 @@
                     <p class="text-[12px] text-neutral-500">{{ item.variantInfo }}</p>
                   }
                   <p class="text-[12px] text-neutral-500">{{ item.storeName }}</p>
+                  <span class="mt-1.5 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold" [class]="itemStatusBadge(item.status).chipClass">
+                    {{ itemStatusBadge(item.status).labelKey | translate }}
+                  </span>
                 </div>
-                <div class="text-right">
+                <div class="flex flex-col items-end gap-1.5">
                   <p class="text-[14px] font-bold text-neutral-900">{{ item.totalPrice | price }}</p>
                   <p class="text-[12px] text-neutral-500">{{ item.quantity }} × {{ item.unitPrice | price }}</p>
+                  @if (canRefund(item)) {
+                    <button type="button" (click)="openRefund(item)"
+                      class="mt-0.5 rounded-md border border-neutral-200 px-2.5 py-1 text-[12px] font-medium text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700">
+                      {{ 'refund.action.request' | translate }}
+                    </button>
+                  } @else if (requestedItems().has(item.id)) {
+                    <span class="mt-0.5 rounded-full bg-primary-100 px-2.5 py-1 text-[11px] font-semibold text-primary-700">{{ 'refund.action.requested' | translate }}</span>
+                  }
                 </div>
               </div>
             }
@@ -110,11 +121,21 @@
           </div>
         </section>
 
-        <a routerLink="/account" [queryParams]="{ tab: 'orders' }"
-          class="text-center text-small font-medium text-primary-600 transition-colors duration-fast hover:text-primary-700">
-          {{ 'order.myOrders' | translate }} →
-        </a>
+        <div class="flex items-center justify-center gap-5">
+          <a routerLink="/account" [queryParams]="{ tab: 'orders' }"
+            class="text-center text-small font-medium text-primary-600 transition-colors duration-fast hover:text-primary-700">
+            {{ 'order.myOrders' | translate }} →
+          </a>
+          <a routerLink="/refunds"
+            class="text-center text-small font-medium text-neutral-500 transition-colors duration-fast hover:text-neutral-700">
+            {{ 'refund.mine.title' | translate }}
+          </a>
+        </div>
       </div>
     }
   </div>
+
+  @if (refundItem(); as ri) {
+    <app-refund-request-dialog [item]="ri" (close)="closeRefund()" (submitted)="onRefundSubmitted()" />
+  }
 </div>

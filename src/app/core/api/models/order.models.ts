@@ -80,6 +80,8 @@ export interface OrderSummary {
   id: string;
   orderNumber: string;
   status: OrderStatus;
+  /** Yetkazib berish jarayoni — elementlar (OrderItem) holatidan agregat. */
+  itemStatus: OrderItemStatus;
   paymentStatus: PaymentStatus;
   total: number;
   itemCount: number;

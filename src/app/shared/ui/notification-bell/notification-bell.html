@@ -1,0 +1,54 @@
+<div class="relative">
+  <button type="button" (click)="toggle()" [attr.aria-label]="'notif.title' | translate"
+    class="relative grid h-10 w-10 place-items-center rounded-full transition-colors duration-fast hover:bg-neutral-100 hover:text-primary-700">
+    <svg [class.nb-shake]="shake()" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 3.5a4.5 4.5 0 0 0-4.5 4.5c0 3-1.2 4.2-1.7 4.7-.2.2-.05.55.24.55h11.92c.29 0 .44-.35.24-.55-.5-.5-1.7-1.7-1.7-4.7A4.5 4.5 0 0 0 10 3.5Z" />
+      <path d="M8.3 16.2a1.8 1.8 0 0 0 3.4 0" />
+    </svg>
+    @if (service.unreadCount() > 0) {
+      <span class="absolute right-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-terracotta px-1 text-[10px] font-bold leading-none text-neutral-0">
+        {{ service.unreadCount() > 9 ? '9+' : service.unreadCount() }}
+      </span>
+    }
+  </button>
+
+  @if (open()) {
+    <button type="button" tabindex="-1" aria-hidden="true" class="fixed inset-0 z-40 cursor-default" (click)="close()"></button>
+
+    <div class="absolute top-12 z-50 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 shadow-dropdown"
+      [class.right-0]="align() === 'right'" [class.left-0]="align() === 'left'">
+      <div class="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
+        <span class="text-[14px] font-semibold text-neutral-900">{{ 'notif.title' | translate }}</span>
+        @if (service.unreadCount() > 0) {
+          <button type="button" (click)="service.markAllAsRead()" class="text-[12px] font-medium text-primary-600 hover:text-primary-700">
+            {{ 'notif.markAll' | translate }}
+          </button>
+        }
+      </div>
+
+      <div class="max-h-[400px] overflow-y-auto">
+        @for (n of service.notifications(); track n.id) {
+          <button type="button" (click)="onClick(n)"
+            class="flex w-full gap-3 border-b border-neutral-100 px-4 py-3 text-left transition-colors duration-fast last:border-b-0 hover:bg-neutral-100"
+            [class.bg-primary-50]="!n.isRead">
+            <span class="mt-0.5 grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-primary-50 text-primary-700">
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6.5 H16 M4 10 H16 M4 13.5 H12" />
+              </svg>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-[13.5px] font-semibold text-neutral-900">{{ text(n).title }}</span>
+              <span class="mt-0.5 block text-[12.5px] leading-snug text-neutral-500 line-clamp-2">{{ text(n).message }}</span>
+              <span class="mt-1 block text-[11px] text-neutral-400">{{ relativeTime(n.createdAtUtc) }}</span>
+            </span>
+            @if (!n.isRead) {
+              <span class="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-terracotta"></span>
+            }
+          </button>
+        } @empty {
+          <div class="px-4 py-10 text-center text-small text-neutral-400">{{ 'notif.empty' | translate }}</div>
+        }
+      </div>
+    </div>
+  }
+</div>

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export type AdminIconName =
   | 'grid' | 'receipt' | 'card' | 'ret' | 'usercheck' | 'store' | 'shop' | 'wallet'
   | 'box' | 'tree' | 'sliders' | 'users' | 'shield' | 'star' | 'flag' | 'gear'
-  | 'percent' | 'audit' | 'search' | 'bell' | 'chevron' | 'logout' | 'arrow';
+  | 'percent' | 'audit' | 'search' | 'bell' | 'chevron' | 'logout' | 'arrow' | 'image';
 
 /**
  * Admin line-ikonkalar (20×20 grid, stroke=currentColor). Rang ota element `text-*` bilan.
@@ -37,6 +37,7 @@ export type AdminIconName =
         @case ('search') { <circle cx="8.6" cy="8.6" r="5" /><path d="M12.4 12.4 L16.5 16.5" /> }
         @case ('bell') { <path d="M10 3 A4.6 4.6 0 0 0 5.4 7.6 C5.4 12 3.8 13 3.8 13 H16.2 S14.6 12 14.6 7.6 A4.6 4.6 0 0 0 10 3 Z" /><path d="M8.3 15.6 A1.8 1.8 0 0 0 11.7 15.6" /> }
         @case ('chevron') { <path d="M5.5 8 L10 12.5 L14.5 8" /> }
+        @case ('image') { <rect x="3" y="4" width="14" height="12" rx="2" /><path d="M3 13 L7.5 9.5 L11 12 L13.5 10 L17 13" /><circle cx="7" cy="8" r="1.3" fill="currentColor" stroke="none" /> }
         @case ('logout') { <path d="M8 4.5 H4.5 V15.5 H8" /><path d="M11.5 6.5 L15 10 L11.5 13.5 M15 10 H7.5" /> }
         @case ('arrow') { <path d="M5 10 H14 M10.5 6 L14.5 10 L10.5 14" /> }
       }

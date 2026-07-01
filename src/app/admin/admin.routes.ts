@@ -6,8 +6,6 @@ const placeholder = () =>
 
 /** Oddiy (Admin + SuperAdmin) placeholder sahifalar. */
 const SHARED_KEYS = [
-  'returns',
-  'payout',
   'reviews', 'complaints',
 ];
 
@@ -53,6 +51,16 @@ export const ADMIN_ROUTES: Routes = [
         title: "To'lovlar — Admin",
       },
       {
+        path: 'returns',
+        loadComponent: () => import('./features/refunds/admin-refunds').then((m) => m.AdminRefunds),
+        title: 'Qaytarishlar — Admin',
+      },
+      {
+        path: 'payout',
+        loadComponent: () => import('./features/payouts/admin-payouts').then((m) => m.AdminPayouts),
+        title: "Sotuvchilarga to'lov — Admin",
+      },
+      {
         path: 'sellers',
         loadComponent: () => import('./features/sellers/admin-sellers').then((m) => m.AdminSellers),
         title: 'Sotuvchilar — Admin',
@@ -66,6 +74,11 @@ export const ADMIN_ROUTES: Routes = [
         path: 'customers',
         loadComponent: () => import('./features/customers/admin-customers').then((m) => m.AdminCustomers),
         title: 'Xaridorlar — Admin',
+      },
+      {
+        path: 'banners',
+        loadComponent: () => import('./features/banners/admin-banners').then((m) => m.AdminBanners),
+        title: 'Bannerlar — Admin',
       },
       {
         path: 'products',

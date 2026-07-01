@@ -26,6 +26,16 @@ export const SELLER_ROUTES: Routes = [
         title: 'Buyurtmalar — Seller',
       },
       {
+        path: 'earnings',
+        loadComponent: () => import('./earnings/seller-earnings').then((m) => m.SellerEarnings),
+        title: 'Daromad — Seller',
+      },
+      {
+        path: 'refunds',
+        loadComponent: () => import('./refunds/seller-refunds').then((m) => m.SellerRefunds),
+        title: 'Qaytarishlar — Seller',
+      },
+      {
         path: 'products/new',
         loadComponent: () =>
           import('./product-wizard/product-wizard').then((m) => m.ProductWizard),

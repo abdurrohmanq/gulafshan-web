@@ -123,16 +123,22 @@
           } @else {
             <div class="flex flex-col gap-3">
               @for (order of filteredOrders(); track order.id) {
-                @let badge = orderBadge(order);
+                @let sBadge = statusBadge(order);
+                @let pBadge = paymentBadge(order);
                 <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0">
                   <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3">
                     <div class="flex flex-wrap items-center gap-2.5">
                       <span class="text-[13.5px] font-semibold tabular-nums text-neutral-900">{{ order.orderNumber }}</span>
                       <span class="text-[12.5px] text-neutral-500">{{ formatDate(order.placedAtUtc) }}</span>
                     </div>
-                    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold" [class]="badge.chipClass">
-                      <span class="h-1.5 w-1.5 rounded-full" [class]="badge.dotClass"></span>{{ badge.labelKey | translate }}
-                    </span>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold" [class]="sBadge.chipClass">
+                        <span class="h-1.5 w-1.5 rounded-full" [class]="sBadge.dotClass"></span>{{ sBadge.labelKey | translate }}
+                      </span>
+                      <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium" [class]="pBadge.chipClass">
+                        <span class="h-1.5 w-1.5 rounded-full" [class]="pBadge.dotClass"></span>{{ pBadge.labelKey | translate }}
+                      </span>
+                    </div>
                   </div>
 
                   <div class="flex items-center gap-3 px-4 py-3.5">

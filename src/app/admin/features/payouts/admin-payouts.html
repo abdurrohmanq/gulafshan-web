@@ -1,0 +1,98 @@
+<div class="px-9 py-8">
+  <div class="mb-6">
+    <h1 class="font-serif text-[26px] font-medium tracking-tight text-neutral-900">{{ 'adminPayouts.title' | translate }}</h1>
+    <p class="mt-[7px] text-[14px] text-neutral-500">{{ 'adminPayouts.subtitle' | translate }}</p>
+  </div>
+
+  @if (loading()) {
+    <div class="flex flex-col gap-2">
+      @for (s of [1, 2, 3, 4]; track s) {
+        <div class="h-14 animate-pulse rounded-lg bg-neutral-100"></div>
+      }
+    </div>
+  } @else if (items().length === 0) {
+    <div class="flex flex-col items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-16 text-center">
+      <p class="text-body font-medium text-neutral-700">{{ 'adminPayouts.empty' | translate }}</p>
+      <p class="text-small text-neutral-500">{{ 'adminPayouts.emptyHint' | translate }}</p>
+    </div>
+  } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <colgroup>
+          <col style="width: 30%" /><col style="width: 28%" /><col style="width: 14%" />
+          <col style="width: 16%" /><col style="width: 12%" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>{{ 'adminPayouts.col.seller' | translate }}</th>
+            <th>{{ 'adminPayouts.col.store' | translate }}</th>
+            <th class="num">{{ 'adminPayouts.col.earnings' | translate }}</th>
+            <th class="num">{{ 'adminPayouts.col.amount' | translate }}</th>
+            <th class="num"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of items(); track p.sellerId) {
+            <tr>
+              <td><div class="clip font-semibold text-neutral-900">{{ p.sellerName }}</div></td>
+              <td><div class="clip text-neutral-600">{{ p.storeName }}</div></td>
+              <td class="num text-neutral-600">{{ p.earningCount }}</td>
+              <td class="num font-semibold text-neutral-900">
+                {{ p.availableAmount | price }} <span class="text-[12px] font-normal text-neutral-500">{{ 'common.currency' | translate }}</span>
+              </td>
+              <td class="num">
+                <button type="button" (click)="openPay(p)"
+                  class="rounded-md bg-primary-700 px-3 py-1.5 text-[13px] font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+                  {{ 'adminPayouts.pay' | translate }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- To'lov modali -->
+  @if (active(); as a) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 p-4">
+      <button type="button" tabindex="-1" aria-hidden="true" class="absolute inset-0 cursor-default" (click)="closePay()"></button>
+      <div class="relative w-full max-w-md rounded-2xl bg-neutral-0 p-6">
+        <h2 class="text-[17px] font-semibold text-neutral-900">{{ 'adminPayouts.modal.title' | translate }}</h2>
+        <p class="mt-1 text-[13px] text-neutral-500">{{ a.sellerName }} · {{ a.storeName }}</p>
+
+        <div class="my-4 rounded-lg bg-neutral-100 px-4 py-3.5">
+          <p class="text-[12.5px] text-neutral-500">{{ 'adminPayouts.modal.payable' | translate }}</p>
+          <p class="mt-0.5 text-[24px] font-bold tabular-nums text-neutral-900">
+            {{ a.availableAmount | price }} <span class="text-[13px] font-normal text-neutral-500">{{ 'common.currency' | translate }}</span>
+          </p>
+          <p class="mt-0.5 text-[12px] text-neutral-500">{{ 'adminPayouts.modal.earningCount' | translate: { n: a.earningCount } }}</p>
+        </div>
+
+        <p class="mb-3 text-[12.5px] leading-relaxed text-neutral-500">{{ 'adminPayouts.modal.instruction' | translate }}</p>
+
+        <label class="mb-1.5 block text-small font-medium text-neutral-700">
+          {{ 'adminPayouts.modal.reference' | translate }}<span class="text-terracotta"> *</span>
+        </label>
+        <input type="text" [value]="reference()" (input)="onReference($event)"
+          [placeholder]="'adminPayouts.modal.referencePlaceholder' | translate"
+          class="field-input" />
+
+        @if (error()) {
+          <p class="mt-3 rounded-md bg-terracotta/10 px-3 py-2 text-[13px] text-terracotta">{{ error()! | translate }}</p>
+        }
+
+        <div class="mt-5 flex gap-3">
+          <button type="button" (click)="closePay()" [disabled]="processing()"
+            class="flex-1 rounded-md border border-neutral-200 px-4 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100 disabled:opacity-50">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="button" (click)="confirm()" [disabled]="processing() || !reference().trim()"
+            class="flex-1 rounded-md bg-primary-700 px-4 py-2.5 text-small font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-50">
+            {{ (processing() ? 'adminPayouts.modal.processing' : 'adminPayouts.modal.confirm') | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

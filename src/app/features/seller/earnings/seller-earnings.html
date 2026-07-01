@@ -1,0 +1,80 @@
+<div class="p-5 md:p-8">
+  <h1 class="mb-1 font-serif text-h2 text-neutral-900">{{ 'sellerEarnings.title' | translate }}</h1>
+  <p class="mb-6 text-small text-neutral-500">{{ 'sellerEarnings.subtitle' | translate }}</p>
+
+  <!-- Balans kartalari -->
+  @if (loading()) {
+    <div class="mb-8 grid gap-4 sm:grid-cols-3">
+      @for (s of [1, 2, 3]; track s) {
+        <div class="h-28 animate-pulse rounded-lg border border-neutral-200 bg-neutral-0"></div>
+      }
+    </div>
+  } @else if (balance(); as b) {
+    <div class="mb-8 grid gap-4 sm:grid-cols-3">
+      <div class="rounded-lg border border-amber/40 bg-amber/5 p-5">
+        <p class="text-[13px] font-medium text-neutral-600">{{ 'earning.status.held' | translate }}</p>
+        <p class="mt-2 text-[26px] font-bold tabular-nums text-neutral-900">{{ b.held | price }}</p>
+        <p class="mt-1 text-[12px] text-neutral-500">{{ 'sellerEarnings.heldHint' | translate }}</p>
+      </div>
+      <div class="rounded-lg border border-primary-200 bg-primary-50 p-5">
+        <p class="text-[13px] font-medium text-primary-700">{{ 'earning.status.available' | translate }}</p>
+        <p class="mt-2 text-[26px] font-bold tabular-nums text-primary-700">{{ b.available | price }}</p>
+        <p class="mt-1 text-[12px] text-neutral-500">{{ 'sellerEarnings.availableHint' | translate }}</p>
+      </div>
+      <div class="rounded-lg border border-neutral-200 bg-neutral-0 p-5">
+        <p class="text-[13px] font-medium text-neutral-600">{{ 'earning.status.paidOut' | translate }}</p>
+        <p class="mt-2 text-[26px] font-bold tabular-nums text-neutral-900">{{ b.paidOut | price }}</p>
+        <p class="mt-1 text-[12px] text-neutral-500">{{ 'sellerEarnings.paidOutHint' | translate }}</p>
+      </div>
+    </div>
+  }
+
+  <!-- Daromad ledger'i -->
+  <h2 class="mb-3 text-[15px] font-semibold text-neutral-900">{{ 'sellerEarnings.ledger' | translate }}</h2>
+  @if (loading()) {
+    <div class="flex flex-col gap-2">
+      @for (s of [1, 2, 3, 4]; track s) {
+        <div class="h-12 animate-pulse rounded-lg bg-neutral-100"></div>
+      }
+    </div>
+  } @else if (earnings().length === 0) {
+    <div class="rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-14 text-center">
+      <p class="text-body font-medium text-neutral-700">{{ 'sellerEarnings.empty' | translate }}</p>
+    </div>
+  } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <colgroup>
+          <col style="width: 32%" /><col style="width: 16%" /><col style="width: 16%" />
+          <col style="width: 16%" /><col style="width: 12%" /><col style="width: 8%" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>{{ 'sellerEarnings.col.product' | translate }}</th>
+            <th class="num">{{ 'sellerEarnings.col.gross' | translate }}</th>
+            <th class="num">{{ 'sellerEarnings.col.commission' | translate }}</th>
+            <th class="num">{{ 'sellerEarnings.col.net' | translate }}</th>
+            <th>{{ 'sellerEarnings.col.status' | translate }}</th>
+            <th class="num">{{ 'sellerEarnings.col.date' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of earnings(); track e.id) {
+            <tr>
+              <td><div class="clip font-medium text-neutral-900">{{ e.productName }}</div></td>
+              <td class="num text-neutral-600">{{ e.grossAmount | price }}</td>
+              <td class="num text-terracotta">−{{ e.commissionAmount | price }}</td>
+              <td class="num font-semibold text-neutral-900">{{ e.netAmount | price }}</td>
+              <td>
+                <span class="inline-flex rounded-full px-2.5 py-1 text-[12px] font-medium" [class]="statusBadge(e.status).chipClass">
+                  {{ statusBadge(e.status).labelKey | translate }}
+                </span>
+              </td>
+              <td class="num text-[13px] text-neutral-500">{{ formatDate(e.createdAtUtc) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

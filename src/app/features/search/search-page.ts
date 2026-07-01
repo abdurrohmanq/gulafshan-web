@@ -7,6 +7,7 @@ import { FacetBucket, ProductFacets, ProductSort } from '@core/api/models/produc
 import { ProductSummary } from '@core/api/models/product.models';
 import { ProductsApiService } from '@core/api/products-api.service';
 import { CartActionService } from '@core/cart/cart-action.service';
+import { I18nService } from '@core/i18n/i18n.service';
 import { UiIcon } from '@shared/ui/icon/icon';
 import { UiProductCard } from '@shared/ui/product-card/product-card';
 import { PricePipe } from '@shared/pipes/price.pipe';
@@ -23,6 +24,7 @@ export class SearchPage {
   private readonly productsApi = inject(ProductsApiService);
   private readonly categoriesApi = inject(CategoriesApiService);
   protected readonly cartAction = inject(CartActionService);
+  private readonly i18n = inject(I18nService);
 
   protected readonly ProductSort = ProductSort;
 
@@ -71,7 +73,8 @@ export class SearchPage {
   protected readonly filterPriceFrom = signal('');
   protected readonly filterPriceTo = signal('');
 
-  private readonly categoryMap = new Map<string, string>();
+  // Kategoriya daraxti (id → node) — signal, chunki getTree async keladi (kech kelsa ham re-render bo'lsin).
+  private readonly categoryIndex = signal<Map<string, CategoryTreeNode>>(new Map());
 
   // ─── Computed ───────────────────────────────────────────────
   protected readonly hasNextPage = computed(() => this.currentPage * this.PAGE_SIZE < this.total());
@@ -92,7 +95,7 @@ export class SearchPage {
   );
 
   constructor() {
-    this.categoriesApi.getTree().subscribe({ next: tree => this.flattenTree(tree) });
+    this.categoriesApi.getTree().subscribe({ next: tree => this.categoryIndex.set(this.flattenTree(tree)) });
 
     this.route.queryParams.subscribe(params => {
       this.queryText.set(params['q'] ?? '');
@@ -108,15 +111,26 @@ export class SearchPage {
     });
   }
 
-  private flattenTree(nodes: CategoryTreeNode[]): void {
+  private flattenTree(
+    nodes: CategoryTreeNode[],
+    map = new Map<string, CategoryTreeNode>(),
+  ): Map<string, CategoryTreeNode> {
     for (const n of nodes) {
-      this.categoryMap.set(n.id, n.name);
-      if (n.children.length) this.flattenTree(n.children);
+      map.set(n.id, n);
+      if (n.children.length) this.flattenTree(n.children, map);
     }
+    return map;
   }
 
+  /** Kategoriya nomi — joriy tilda (ru/en bo'sh bo'lsa o'zbekchaga qaytadi). Topilmasa — id. */
   protected categoryName(id: string): string {
-    return this.categoryMap.get(id) ?? id;
+    const node = this.categoryIndex().get(id);
+    if (!node) return id;
+    switch (this.i18n.lang()) {
+      case 'ru': return node.nameRu || node.name;
+      case 'en': return node.nameEn || node.name;
+      default: return node.name;
+    }
   }
 
   private buildParams(overrides: Record<string, string | number | null> = {}): Record<string, unknown> {

@@ -59,6 +59,12 @@ export const routes: Routes = [
         title: 'Hisobim — Gulafshan',
       },
       {
+        path: 'refunds',
+        canActivate: [authGuard],
+        loadComponent: () => import('@features/refunds/my-refunds').then((m) => m.MyRefunds),
+        title: 'Qaytarishlar — Gulafshan',
+      },
+      {
         path: 'become-seller',
         canActivate: [authGuard],
         loadComponent: () =>

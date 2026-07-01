@@ -6,16 +6,23 @@ import { ProductsApiService } from '@core/api/products-api.service';
 import { ReviewsApiService } from '@core/api/reviews-api.service';
 import { CartApiService } from '@core/api/cart-api.service';
 import { CartStore } from '@core/cart/cart-store.service';
+import { CartActionService } from '@core/cart/cart-action.service';
 import { AuthService } from '@core/auth/auth.service';
 import { AuthDialogService } from '@core/auth/auth-dialog.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ProductDetails, ProductVariant } from '@core/api/models/product-detail.models';
+import { ProductSummary } from '@core/api/models/product.models';
+import { ProductSort } from '@core/api/models/product-search.models';
 import { ProductReview } from '@core/api/models/review.models';
 import { IconName } from '@shared/ui/icon/icon';
 import { UiIcon } from '@shared/ui/icon/icon';
 import { UiRating } from '@shared/ui/rating/rating';
+import { UiProductCard } from '@shared/ui/product-card/product-card';
 import { PricePipe } from '@shared/pipes/price.pipe';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
+
+/** O'xshash/tavsiya etilgan mahsulotlar soni (har bo'lim). */
+const RELATED_LIMIT = 6;
 
 const WATERING: Record<number, string> = {
   1: 'care.watering.daily',
@@ -41,7 +48,7 @@ type ProductTab = 'tavsif' | 'parvarish' | 'sharhlar';
 
 @Component({
   selector: 'app-product-page',
-  imports: [RouterLink, UiIcon, UiRating, PricePipe, TranslatePipe],
+  imports: [RouterLink, UiIcon, UiRating, UiProductCard, PricePipe, TranslatePipe],
   templateUrl: './product-page.html',
 })
 export class ProductPage {
@@ -49,6 +56,7 @@ export class ProductPage {
   private readonly reviewsApi = inject(ReviewsApiService);
   private readonly cartApi = inject(CartApiService);
   private readonly cartStore = inject(CartStore);
+  protected readonly cartAction = inject(CartActionService);
   protected readonly auth = inject(AuthService);
   protected readonly authDialog = inject(AuthDialogService);
   private readonly i18n = inject(I18nService);
@@ -58,6 +66,19 @@ export class ProductPage {
   protected readonly loading = signal(true);
   protected readonly notFound = signal(false);
   protected readonly product = signal<ProductDetails | null>(null);
+
+  // ── O'xshash / analog mahsulotlar (scroll pastda) ──
+  /** Nomiga o'xshash mahsulotlar (ES matn qidiruvi). */
+  protected readonly similar = signal<ProductSummary[]>([]);
+  private readonly sameCategoryRaw = signal<ProductSummary[]>([]);
+  /** Shu turkumdagi boshqa mahsulotlar (joriy + "o'xshash"da chiqqanlarsiz). */
+  protected readonly sameCategory = computed(() => {
+    const currentId = this.product()?.id;
+    const shown = new Set(this.similar().map((p) => p.id));
+    return this.sameCategoryRaw()
+      .filter((p) => p.id !== currentId && !shown.has(p.id))
+      .slice(0, RELATED_LIMIT);
+  });
 
   // Variant
   protected readonly selectedVariantId = signal<string | null>(null);
@@ -136,6 +157,8 @@ export class ProductPage {
     this.loading.set(true);
     this.notFound.set(false);
     this.product.set(null);
+    this.similar.set([]);
+    this.sameCategoryRaw.set([]);
     this.activeIndex.set(0);
     this.selectedVariantId.set(null);
     this.productsApi.getBySlug(slug).subscribe({
@@ -145,11 +168,27 @@ export class ProductPage {
         this.product.set(product);
         const def = product.variants.find((v) => v.isDefault) ?? product.variants[0];
         if (def) this.selectedVariantId.set(def.id);
+        this.loadRelated(product);
       },
       error: () => {
         this.loading.set(false);
         this.notFound.set(true);
       },
+    });
+  }
+
+  /** O'xshash (ES more_like_this) va shu turkumdagi boshqa mahsulotlarni yuklaydi. */
+  private loadRelated(product: ProductDetails): void {
+    // Haqiqiy o'xshashlik — nom, tavsif va kategoriya matnlari bo'yicha (backend "more_like_this").
+    this.productsApi.getSimilar(product.id, RELATED_LIMIT).subscribe({
+      next: (items) => this.similar.set(items.filter((p) => p.id !== product.id)),
+      error: () => this.similar.set([]),
+    });
+
+    // Shu turkumdagi ommabop mahsulotlar.
+    this.productsApi.search({ categoryId: product.categoryId, sort: ProductSort.Popular, pageSize: 12 }).subscribe({
+      next: (result) => this.sameCategoryRaw.set(result.items.data),
+      error: () => this.sameCategoryRaw.set([]),
     });
   }
 

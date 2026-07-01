@@ -13,7 +13,7 @@ import {
   UpdateVariantRequest,
 } from './models/product-write.models';
 import { PagedList } from './models/paging.models';
-import { ProductListItem } from './models/product.models';
+import { ProductListItem, ProductSummary } from './models/product.models';
 import { ProductDetails } from './models/product-detail.models';
 
 interface ListFilter {
@@ -43,6 +43,11 @@ export class ProductsApiService {
   /** `POST /products/search` — browse, qidiruv va facetlar. */
   search(criteria: ProductSearchCriteria): Observable<ProductSearchResult> {
     return this.http.post<ProductSearchResult>(`${this.baseUrl}/search`, criteria);
+  }
+
+  /** `GET /products/{id}/similar` — o'xshash mahsulotlar (ES more_like_this: nom/tavsif/kategoriya). */
+  getSimilar(productId: string, size = 6): Observable<ProductSummary[]> {
+    return this.http.get<ProductSummary[]>(`${this.baseUrl}/${productId}/similar?size=${size}`);
   }
 
   /**

@@ -2,12 +2,13 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 
 import { OrdersApiService } from '@core/api/orders-api.service';
-import { OrderDetails } from '@core/api/models/order-detail.models';
-import { OrderStatus, PaymentStatus } from '@core/api/models/order.models';
+import { OrderDetails, OrderItem } from '@core/api/models/order-detail.models';
+import { OrderItemStatus, OrderStatus, PaymentStatus } from '@core/api/models/order.models';
 import { I18nService } from '@core/i18n/i18n.service';
 
 import { PricePipe } from '@shared/pipes/price.pipe';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
+import { RefundRequestDialog } from './refund-request-dialog';
 
 interface StatusBadge {
   labelKey: string;
@@ -20,7 +21,7 @@ interface StatusBadge {
  */
 @Component({
   selector: 'app-order-detail',
-  imports: [RouterLink, PricePipe, TranslatePipe],
+  imports: [RouterLink, PricePipe, TranslatePipe, RefundRequestDialog],
   templateUrl: './order-detail.html',
 })
 export class OrderDetail {
@@ -35,6 +36,11 @@ export class OrderDetail {
   protected readonly notFound = signal(false);
 
   protected readonly justPlaced = computed(() => this.placed() === '1');
+
+  /** Refund dialogi ochilgan element (yoki null). */
+  protected readonly refundItem = signal<OrderItem | null>(null);
+  /** Shu sessiyada refund so'rovi yuborilgan element id'lari. */
+  protected readonly requestedItems = signal<ReadonlySet<string>>(new Set());
 
   constructor() {
     effect(() => {
@@ -74,6 +80,41 @@ export class OrderDetail {
   }
 
   protected readonly isPaid = computed(() => this.order()?.paymentStatus === PaymentStatus.Paid);
+
+  /** Element (item) holati uchun rangli badge — seller o'zgartirganda mijoz ko'radi. */
+  protected itemStatusBadge(status: OrderItemStatus): StatusBadge {
+    switch (status) {
+      case OrderItemStatus.Processing:
+        return { labelKey: 'order.itemStatus.processing', chipClass: 'bg-amber/20 text-neutral-900' };
+      case OrderItemStatus.Shipped:
+        return { labelKey: 'order.itemStatus.shipped', chipClass: 'bg-sage/30 text-neutral-900' };
+      case OrderItemStatus.Delivered:
+        return { labelKey: 'order.itemStatus.delivered', chipClass: 'bg-primary-100 text-primary-700' };
+      case OrderItemStatus.Cancelled:
+        return { labelKey: 'order.itemStatus.cancelled', chipClass: 'bg-terracotta/10 text-terracotta' };
+      default:
+        return { labelKey: 'order.itemStatus.pending', chipClass: 'bg-neutral-100 text-neutral-600' };
+    }
+  }
+
+  /** Yetkazilgan va hali so'rov yuborilmagan element uchun "Qaytarish" tugmasi ko'rinadi. */
+  protected canRefund(item: OrderItem): boolean {
+    return item.status === OrderItemStatus.Delivered && !this.requestedItems().has(item.id);
+  }
+
+  protected openRefund(item: OrderItem): void {
+    this.refundItem.set(item);
+  }
+
+  protected closeRefund(): void {
+    this.refundItem.set(null);
+  }
+
+  protected onRefundSubmitted(): void {
+    const item = this.refundItem();
+    if (item) this.requestedItems.update((set) => new Set(set).add(item.id));
+    this.refundItem.set(null);
+  }
 
   protected fullAddress(order: OrderDetails): string {
     return `${order.cityName}, ${order.district}, ${order.street}, ${order.houseNumber}`;

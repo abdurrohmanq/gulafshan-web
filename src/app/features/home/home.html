@@ -2,21 +2,59 @@
 <section class="app-container pt-8">
   <div class="grid gap-4 md:grid-cols-3">
     <div class="relative min-h-[260px] overflow-hidden rounded-lg bg-primary-50 md:col-span-2 md:min-h-[420px]">
-      <!-- Almashib turadigan mahsulot rasmlari (crossfade) -->
-      @for (img of heroImages(); track img; let i = $index) {
-        <img [src]="img" alt=""
-          class="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out"
-          [class.opacity-100]="i === heroIndex()" [class.opacity-0]="i !== heroIndex()" />
+      @if (banners().length > 0) {
+        <!-- Admin bannerlari — kategoriyaga bog'langan (crossfade), bosilganda kategoriya mahsulotlari -->
+        @for (b of banners(); track b.id; let i = $index) {
+          <a [routerLink]="['/search']" [queryParams]="{ categoryId: b.categoryId }"
+            class="absolute inset-0 transition-opacity duration-1000 ease-in-out"
+            [class.opacity-100]="i === heroIndex()" [class.opacity-0]="i !== heroIndex()"
+            [class.pointer-events-none]="i !== heroIndex()">
+            <!-- Bo'sh joyni to'ldiruvchi blur fon (har qanday nisbatdagi rasm uchun adaptive) -->
+            <img [src]="b.imageUrl" aria-hidden="true"
+              class="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl" />
+            <!-- To'liq rasm — kesilmaydi -->
+            <img [src]="b.imageUrl" [alt]="b.title || b.categoryName"
+              class="relative h-full w-full object-contain" />
+            @if (b.title) {
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-neutral-900/70 to-transparent p-6 pt-16">
+                <h2 class="font-serif text-2xl text-neutral-0 md:text-3xl">{{ b.title }}</h2>
+                <span class="mt-1 inline-flex items-center gap-1 text-small font-medium text-neutral-0/90">
+                  {{ b.categoryName }}
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6" /></svg>
+                </span>
+              </div>
+            }
+          </a>
+        }
+      } @else {
+        <!-- Fallback: almashib turadigan mahsulot rasmlari (crossfade) -->
+        @for (img of heroImages(); track img; let i = $index) {
+          <img [src]="img" alt=""
+            class="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out"
+            [class.opacity-100]="i === heroIndex()" [class.opacity-0]="i !== heroIndex()" />
+        }
       }
 
-      <!-- Rasm indikatorlari -->
-      @if (heroImages().length > 1) {
-        <div class="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-1.5">
-          @for (img of heroImages(); track img; let i = $index) {
-            <button type="button" (click)="heroIndex.set(i)"
-              [attr.aria-label]="'home.hero.slide' | translate: { n: i + 1 }"
+      <!-- Chap/o'ng strelkalar -->
+      @if (slideCount() > 1) {
+        <button type="button" (click)="prevSlide()" [attr.aria-label]="'home.hero.prev' | translate"
+          class="absolute left-3 top-1/2 z-20 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-neutral-0/80 text-neutral-900 shadow-card backdrop-blur transition-colors duration-fast hover:bg-neutral-0">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4 L6.5 10 L12.5 16" /></svg>
+        </button>
+        <button type="button" (click)="nextSlide()" [attr.aria-label]="'home.hero.next' | translate"
+          class="absolute right-3 top-1/2 z-20 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-neutral-0/80 text-neutral-900 shadow-card backdrop-blur transition-colors duration-fast hover:bg-neutral-0">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4 L13.5 10 L7.5 16" /></svg>
+        </button>
+      }
+
+      <!-- Slayd indikatorlari -->
+      @if (slideCount() > 1) {
+        <div class="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
+          @for (d of slideDots(); track d) {
+            <button type="button" (click)="heroIndex.set(d)"
+              [attr.aria-label]="'home.hero.slide' | translate: { n: d + 1 }"
               class="h-1.5 rounded-full shadow-card transition-all duration-base"
-              [class]="i === heroIndex() ? 'w-5 bg-neutral-0' : 'w-1.5 bg-neutral-0/60 hover:bg-neutral-0/80'"></button>
+              [class]="d === heroIndex() ? 'w-5 bg-neutral-0' : 'w-1.5 bg-neutral-0/60 hover:bg-neutral-0/80'"></button>
           }
         </div>
       }

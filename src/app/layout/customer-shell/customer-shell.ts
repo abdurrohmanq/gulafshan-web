@@ -9,15 +9,18 @@ import { CartStore } from '@core/cart/cart-store.service';
 import { ProductsApiService } from '@core/api/products-api.service';
 import { ProductSummary } from '@core/api/models/product.models';
 import { SellerStatusService } from '@core/seller/seller-status.service';
+import { NotificationService } from '@core/notifications/notification.service';
 import { UiIcon } from '@shared/ui/icon/icon';
 import { UiLangSwitcher } from '@shared/ui/lang-switcher/lang-switcher';
+import { UiNotificationBell } from '@shared/ui/notification-bell/notification-bell';
+import { UiNotificationToast } from '@shared/ui/notification-toast/notification-toast';
 import { PricePipe } from '@shared/pipes/price.pipe';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 /** Xaridor (customer) tomoni layout: sticky header + kontent + footer. */
 @Component({
   selector: 'app-customer-shell',
-  imports: [RouterOutlet, RouterLink, UiIcon, UiLangSwitcher, PricePipe, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, UiIcon, UiLangSwitcher, UiNotificationBell, UiNotificationToast, PricePipe, TranslatePipe],
   templateUrl: './customer-shell.html',
 })
 export class CustomerShell {
@@ -27,6 +30,7 @@ export class CustomerShell {
   protected readonly cart = inject(CartStore);
   private readonly router = inject(Router);
   private readonly productsApi = inject(ProductsApiService);
+  private readonly notifications = inject(NotificationService);
 
   // ─── Account dropdown ────────────────────────────────────────
   protected readonly menuOpen = signal(false);
@@ -51,9 +55,11 @@ export class CustomerShell {
       if (this.auth.isAuthenticated()) {
         this.sellerStatus.load();
         this.cart.load();
+        void this.notifications.startConnection();
       } else {
         this.sellerStatus.reset();
         this.cart.reset();
+        void this.notifications.stopConnection();
       }
     });
 

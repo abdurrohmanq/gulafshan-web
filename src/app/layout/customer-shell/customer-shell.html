@@ -128,6 +128,9 @@
         </a>
 
         @if (auth.isAuthenticated()) {
+          <!-- Bildirishnomalar -->
+          <ui-notification-bell />
+
           <!-- Account -->
           <div class="relative ml-1">
             <button type="button" (click)="toggleMenu()" [attr.aria-label]="'header.account' | translate"
@@ -210,6 +213,10 @@
   <main class="flex-1">
     <router-outlet />
   </main>
+
+  <!-- Real-time bildirishnoma toast'lari -->
+  <ui-notification-toast />
+
 
   <!-- Footer -->
   <footer class="mt-16 border-t border-neutral-200 bg-neutral-100">

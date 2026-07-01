@@ -1,9 +1,12 @@
 <div class="flex min-h-screen bg-neutral-0">
   <!-- Sidebar (desktop) -->
   <aside class="hidden w-60 flex-shrink-0 flex-col border-r border-neutral-200 bg-neutral-100 py-5 md:flex">
-    <div class="px-5 pb-4">
-      <span class="font-serif text-xl text-primary-700">Gulafshan</span>
-      <span class="ml-1.5 text-[11px] font-medium text-neutral-500">{{ 'seller.badge' | translate }}</span>
+    <div class="flex items-center justify-between px-5 pb-4">
+      <span>
+        <span class="font-serif text-xl text-primary-700">Gulafshan</span>
+        <span class="ml-1.5 text-[11px] font-medium text-neutral-500">{{ 'seller.badge' | translate }}</span>
+      </span>
+      <ui-notification-bell align="left" />
     </div>
     <div class="mx-5 h-px bg-neutral-200"></div>
 
@@ -56,6 +59,12 @@
               @case ('gear') {
                 <circle cx="10" cy="10" r="2.6" /><path d="M10 2.6 V4.4 M10 15.6 V17.4 M17.4 10 H15.6 M4.4 10 H2.6 M15.2 4.8 L13.9 6.1 M6.1 13.9 L4.8 15.2 M15.2 15.2 L13.9 13.9 M6.1 6.1 L4.8 4.8" />
               }
+              @case ('wallet') {
+                <rect x="2.5" y="5" width="15" height="10.5" rx="2" /><path d="M2.5 8.5 H17.5" /><circle cx="13.5" cy="12" r="0.9" fill="currentColor" stroke="none" />
+              }
+              @case ('refund') {
+                <path d="M7 4 L3.3 7.5 L7 11" /><path d="M3.3 7.5 H11.5 A4.7 4.7 0 0 1 11.5 16.9 H6.5" />
+              }
             }
           </svg>
           <span class="flex-1">{{ item.labelKey | translate }}</span>
@@ -81,8 +90,11 @@
     <header class="flex items-center gap-3 border-b border-neutral-200 bg-neutral-0 px-4 py-3.5 md:hidden">
       <span class="grid h-8 w-8 place-items-center rounded-md bg-primary-100 font-serif text-sm font-semibold text-primary-700">D</span>
       <span class="font-serif text-base text-primary-700">Gulafshan {{ 'seller.badge' | translate }}</span>
-      <div class="ml-auto"><ui-lang-switcher /></div>
+      <div class="ml-auto flex items-center gap-1"><ui-notification-bell /><ui-lang-switcher /></div>
     </header>
     <router-outlet />
   </main>
+
+  <!-- Real-time bildirishnoma toast'lari -->
+  <ui-notification-toast />
 </div>

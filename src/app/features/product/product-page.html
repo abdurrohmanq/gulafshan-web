@@ -407,5 +407,45 @@
         }
       </button>
     </div>
+
+    <!-- ── O'xshash / analog mahsulotlar ── -->
+    @if (similar().length > 0 || sameCategory().length > 0) {
+      <div class="mt-4 border-t border-neutral-200 bg-neutral-100 py-10">
+        @if (similar().length > 0) {
+          <section class="app-container">
+            <div class="mb-5">
+              <h2 class="font-serif text-2xl text-neutral-900 md:text-[26px]">{{ 'product.related.similar' | translate }}</h2>
+              <p class="mt-1 text-[13px] text-neutral-500">{{ 'product.related.similarSub' | translate }}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+              @for (item of similar(); track item.id) {
+                <ui-product-card [product]="item" (cartAdd)="cartAction.addToCart($event)" />
+              }
+            </div>
+          </section>
+        }
+
+        @if (sameCategory().length > 0) {
+          <section class="app-container" [class.mt-12]="similar().length > 0">
+            <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 class="font-serif text-2xl text-neutral-900 md:text-[26px]">{{ 'product.related.category' | translate: { category: p.categoryName } }}</h2>
+                <p class="mt-1 text-[13px] text-neutral-500">{{ 'product.related.categorySub' | translate }}</p>
+              </div>
+              <a [routerLink]="['/search']" [queryParams]="{ categoryId: p.categoryId }"
+                class="inline-flex items-center gap-1 text-small font-medium text-primary-600 transition-colors duration-fast hover:text-primary-700">
+                {{ 'product.related.viewAll' | translate }}
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6" /></svg>
+              </a>
+            </div>
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+              @for (item of sameCategory(); track item.id) {
+                <ui-product-card [product]="item" (cartAdd)="cartAction.addToCart($event)" />
+              }
+            </div>
+          </section>
+        }
+      </div>
+    }
   }
 </div>
