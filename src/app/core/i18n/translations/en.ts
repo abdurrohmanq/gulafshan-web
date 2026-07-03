@@ -31,6 +31,9 @@ const en: TranslationDict = {
   'home.popular': 'Best sellers',
   'home.featured': 'Featured',
   'home.empty': 'No products yet.',
+  'home.categories.more': 'More',
+  'home.categories.all': 'All categories',
+  'home.categories.close': 'Close',
 
   // ===== Product card =====
   'product.addToFavorites': 'Add to favorites',
@@ -694,6 +697,36 @@ const en: TranslationDict = {
   'product.review.error': 'Failed to submit review.',
   'product.review.loginRequired': 'Sign in to leave a review.',
   'product.review.total': '{n} reviews',
+  'product.review.onlyPurchased': 'Only customers who purchased this product can review it — once your order is delivered, leave a review from the order page.',
+
+  // ===== Writing a review (on an order item) =====
+  'review.action.write': 'Write a review',
+  'review.action.done': 'Reviewed',
+  'review.dialog.title': 'Review the product',
+  'review.dialog.rating': 'Your rating',
+  'review.dialog.comment': 'Comment',
+  'review.dialog.commentPlaceholder': 'Write your thoughts (optional)...',
+  'review.dialog.submit': 'Submit',
+  'review.dialog.submitting': 'Submitting...',
+  'review.dialog.error': 'Failed to submit the review.',
+
+  // ===== Admin: review moderation =====
+  'adminReviews.subtitle': 'All reviews appear immediately; you can hide inappropriate ones.',
+  'adminReviews.empty': 'No reviews.',
+  'adminReviews.noComment': 'No comment',
+  'adminReviews.tab.all': 'All',
+  'adminReviews.tab.visible': 'Visible',
+  'adminReviews.tab.hidden': 'Hidden',
+  'adminReviews.col.review': 'Review',
+  'adminReviews.col.customer': 'Customer',
+  'adminReviews.col.rating': 'Rating',
+  'adminReviews.col.date': 'Date',
+  'adminReviews.col.status': 'Status',
+  'adminReviews.col.action': 'Action',
+  'adminReviews.status.visible': 'Visible',
+  'adminReviews.status.hidden': 'Hidden',
+  'adminReviews.action.hide': 'Hide',
+  'adminReviews.action.show': 'Show',
 
   // ===== Search =====
   'search.browse': 'All products',
@@ -849,6 +882,10 @@ const en: TranslationDict = {
   'notif.title': 'Notifications',
   'notif.t.SellerApplicationSubmitted.title': 'New seller application',
   'notif.t.SellerApplicationSubmitted.body': '"{storeName}" submitted an application',
+  'notif.t.ApplicationApproved.title': 'Your application was approved',
+  'notif.t.ApplicationApproved.body': 'Your store "{storeName}" is now active',
+  'notif.t.ApplicationRejected.title': 'Your application was rejected',
+  'notif.t.ApplicationRejected.body': 'Reason: {reason}',
   'notif.t.OrderConfirmed.title': 'Order is being prepared',
   'notif.t.OrderConfirmed.body': '#{orderNumber} — "{productName}" is being prepared',
   'notif.t.OrderShipped.title': 'Order shipped',

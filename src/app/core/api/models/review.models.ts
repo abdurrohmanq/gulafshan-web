@@ -20,6 +20,20 @@ export interface MyReview {
   createdAt: string;
 }
 
+/** `POST /reviews/admin/list` element (ReviewModel) — admin moderatsiyasi. */
+export interface AdminReview {
+  id: string;
+  productId: string;
+  productName: string;
+  customerId: string;
+  customerName: string;
+  rating: number;
+  comment: string | null;
+  isVerifiedPurchase: boolean;
+  status: ReviewStatus;
+  createdAt: string;
+}
+
 /** `POST /products/{id}/reviews/list` element (ReviewModel). */
 export interface ProductReview {
   id: string;

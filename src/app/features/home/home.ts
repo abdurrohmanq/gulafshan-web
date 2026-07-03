@@ -2,10 +2,13 @@ import { Component, DestroyRef, WritableSignal, computed, inject, signal } from 
 import { RouterLink } from '@angular/router';
 import { ProductsApiService } from '@core/api/products-api.service';
 import { BannersApiService } from '@core/api/banners-api.service';
+import { CategoriesApiService } from '@core/api/categories-api.service';
 import { CartActionService } from '@core/cart/cart-action.service';
+import { I18nService } from '@core/i18n/i18n.service';
 import { ProductSort } from '@core/api/models/product-search.models';
 import { ProductSummary } from '@core/api/models/product.models';
 import { ActiveBanner } from '@core/api/models/banner.models';
+import { CategoryTreeNode } from '@core/api/models/category.models';
 import { UiProductCard } from '@shared/ui/product-card/product-card';
 import { PricePipe } from '@shared/pipes/price.pipe';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
@@ -26,8 +29,27 @@ const HERO_ROTATE_MS = 4500;
 export class Home {
   private readonly productsApi = inject(ProductsApiService);
   private readonly bannersApi = inject(BannersApiService);
+  private readonly categoriesApi = inject(CategoriesApiService);
+  private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly cartAction = inject(CartActionService);
+
+  /** Bosh sahifa kategoriya qatorida ko'rsatiladigan ildiz kategoriyalar soni (qolgani "Yana"da). */
+  protected readonly categoryRowLimit = 8;
+
+  /** Ildiz (asosiy) kategoriyalar — banner ostidagi qator + "Yana" ro'yxati uchun. */
+  protected readonly categories = signal<CategoryTreeNode[]>([]);
+
+  /** Qatorda ko'rinadigan qism (birinchi N ta). */
+  protected readonly visibleCategories = computed(() => this.categories().slice(0, this.categoryRowLimit));
+
+  /** "Yana" — barcha kategoriyalar ro'yxati modali ochiqmi. */
+  protected readonly allCategoriesOpen = signal(false);
+
+  /** Kategoriya nomini joriy tilga moslab tanlaydi. */
+  protected categoryName(node: CategoryTreeNode): string {
+    return this.i18n.pick(node.name, node.nameRu, node.nameEn);
+  }
 
   protected readonly featured = signal<ProductSummary[]>([]);
   protected readonly newest = signal<ProductSummary[]>([]);
@@ -76,6 +98,12 @@ export class Home {
     this.loadSection(ProductSort.Newest, this.newest, done);
     // "Ko'p sotilganlar" — faqat kamida bir marta sotilgan mahsulotlar.
     this.loadSection(ProductSort.Popular, this.popular, done, true);
+
+    // Asosiy kategoriyalar qatori (banner ostida). Endpoint faqat faol kategoriyalarni tartib bilan qaytaradi.
+    this.categoriesApi.getTree().subscribe({
+      next: (tree) => this.categories.set(tree),
+      error: () => this.categories.set([]),
+    });
 
     // Admin bannerlarini yuklaymiz (bosh sahifa hero).
     this.bannersApi.getActive().subscribe({

@@ -1,6 +1,5 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HttpErrorResponse } from '@angular/common/http';
 
 import { ProductsApiService } from '@core/api/products-api.service';
 import { ReviewsApiService } from '@core/api/reviews-api.service';
@@ -139,16 +138,6 @@ export class ProductPage {
   protected readonly reviewsLoading = signal(false);
   protected readonly reviewTotal = signal(0);
 
-  // Review form
-  protected readonly reviewRating = signal(0);
-  protected readonly hoverRating = signal(0);
-  protected readonly reviewComment = signal('');
-  protected readonly reviewSubmitting = signal(false);
-  protected readonly reviewSuccess = signal(false);
-  protected readonly reviewError = signal<string | null>(null);
-
-  protected readonly stars = [1, 2, 3, 4, 5] as const;
-
   constructor() {
     effect(() => this.loadProduct(this.slug()));
   }
@@ -247,31 +236,6 @@ export class ProductPage {
         this.reviewsLoading.set(false);
       },
       error: () => this.reviewsLoading.set(false),
-    });
-  }
-
-  protected submitReview(): void {
-    if (!this.auth.isAuthenticated()) {
-      this.authDialog.open();
-      return;
-    }
-    if (this.reviewRating() === 0) return;
-    const id = this.product()?.id;
-    if (!id) return;
-
-    this.reviewSubmitting.set(true);
-    this.reviewError.set(null);
-    this.reviewsApi.createReview(id, this.reviewRating(), this.reviewComment() || null).subscribe({
-      next: () => {
-        this.reviewSubmitting.set(false);
-        this.reviewSuccess.set(true);
-        this.reviewRating.set(0);
-        this.reviewComment.set('');
-      },
-      error: (err: HttpErrorResponse) => {
-        this.reviewSubmitting.set(false);
-        this.reviewError.set(err.error?.detail ?? this.i18n.t('product.review.error'));
-      },
     });
   }
 

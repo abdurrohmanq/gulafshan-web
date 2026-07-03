@@ -31,6 +31,9 @@ const ru: TranslationDict = {
   'home.popular': 'Популярное',
   'home.featured': 'Рекомендуем',
   'home.empty': 'Пока нет товаров.',
+  'home.categories.more': 'Ещё',
+  'home.categories.all': 'Все категории',
+  'home.categories.close': 'Закрыть',
 
   // ===== Карточка товара =====
   'product.addToFavorites': 'В избранное',
@@ -694,6 +697,36 @@ const ru: TranslationDict = {
   'product.review.error': 'Не удалось отправить отзыв.',
   'product.review.loginRequired': 'Войдите, чтобы оставить отзыв.',
   'product.review.total': '{n} отзывов',
+  'product.review.onlyPurchased': 'Отзыв может оставить только покупатель — после доставки заказа оставьте отзыв на странице заказа.',
+
+  // ===== Написание отзыва (к позиции заказа) =====
+  'review.action.write': 'Оставить отзыв',
+  'review.action.done': 'Отзыв оставлен',
+  'review.dialog.title': 'Отзыв о товаре',
+  'review.dialog.rating': 'Ваша оценка',
+  'review.dialog.comment': 'Комментарий',
+  'review.dialog.commentPlaceholder': 'Напишите ваше мнение (необязательно)...',
+  'review.dialog.submit': 'Отправить',
+  'review.dialog.submitting': 'Отправка...',
+  'review.dialog.error': 'Ошибка при отправке отзыва.',
+
+  // ===== Админ: модерация отзывов =====
+  'adminReviews.subtitle': 'Все отзывы видны сразу; неприемлемые можно скрыть.',
+  'adminReviews.empty': 'Отзывов нет.',
+  'adminReviews.noComment': 'Без комментария',
+  'adminReviews.tab.all': 'Все',
+  'adminReviews.tab.visible': 'Видимые',
+  'adminReviews.tab.hidden': 'Скрытые',
+  'adminReviews.col.review': 'Отзыв',
+  'adminReviews.col.customer': 'Клиент',
+  'adminReviews.col.rating': 'Оценка',
+  'adminReviews.col.date': 'Дата',
+  'adminReviews.col.status': 'Статус',
+  'adminReviews.col.action': 'Действие',
+  'adminReviews.status.visible': 'Виден',
+  'adminReviews.status.hidden': 'Скрыт',
+  'adminReviews.action.hide': 'Скрыть',
+  'adminReviews.action.show': 'Показать',
 
   // ===== Поиск =====
   'search.browse': 'Все товары',
@@ -849,6 +882,10 @@ const ru: TranslationDict = {
   'notif.title': 'Уведомления',
   'notif.t.SellerApplicationSubmitted.title': 'Новая заявка продавца',
   'notif.t.SellerApplicationSubmitted.body': 'Магазин «{storeName}» подал заявку',
+  'notif.t.ApplicationApproved.title': 'Ваша заявка одобрена',
+  'notif.t.ApplicationApproved.body': 'Магазин «{storeName}» активирован',
+  'notif.t.ApplicationRejected.title': 'Ваша заявка отклонена',
+  'notif.t.ApplicationRejected.body': 'Причина: {reason}',
   'notif.t.OrderConfirmed.title': 'Заказ готовится',
   'notif.t.OrderConfirmed.body': '#{orderNumber} — «{productName}» готовится',
   'notif.t.OrderShipped.title': 'Заказ отправлен',

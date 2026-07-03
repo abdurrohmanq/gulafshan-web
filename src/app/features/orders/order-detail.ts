@@ -9,6 +9,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { PricePipe } from '@shared/pipes/price.pipe';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { RefundRequestDialog } from './refund-request-dialog';
+import { ReviewDialog } from './review-dialog';
 
 interface StatusBadge {
   labelKey: string;
@@ -21,7 +22,7 @@ interface StatusBadge {
  */
 @Component({
   selector: 'app-order-detail',
-  imports: [RouterLink, PricePipe, TranslatePipe, RefundRequestDialog],
+  imports: [RouterLink, PricePipe, TranslatePipe, RefundRequestDialog, ReviewDialog],
   templateUrl: './order-detail.html',
 })
 export class OrderDetail {
@@ -41,6 +42,11 @@ export class OrderDetail {
   protected readonly refundItem = signal<OrderItem | null>(null);
   /** Shu sessiyada refund so'rovi yuborilgan element id'lari. */
   protected readonly requestedItems = signal<ReadonlySet<string>>(new Set());
+
+  /** Sharh dialogi ochilgan element (yoki null). */
+  protected readonly reviewItem = signal<OrderItem | null>(null);
+  /** Shu sessiyada sharh yozilgan element id'lari (HasReview'dan tashqari). */
+  protected readonly reviewedItems = signal<ReadonlySet<string>>(new Set());
 
   constructor() {
     effect(() => {
@@ -114,6 +120,33 @@ export class OrderDetail {
     const item = this.refundItem();
     if (item) this.requestedItems.update((set) => new Set(set).add(item.id));
     this.refundItem.set(null);
+  }
+
+  /** Yetkazilgan va hali sharh yozilmagan element uchun "Sharh yozish" tugmasi ko'rinadi. */
+  protected canReview(item: OrderItem): boolean {
+    return item.status === OrderItemStatus.Delivered
+      && !item.hasReview
+      && !this.reviewedItems().has(item.id);
+  }
+
+  /** Yetkazilgan element uchun sharh allaqachon yozilganmi (badge ko'rsatish uchun). */
+  protected reviewDone(item: OrderItem): boolean {
+    return item.status === OrderItemStatus.Delivered
+      && (item.hasReview || this.reviewedItems().has(item.id));
+  }
+
+  protected openReview(item: OrderItem): void {
+    this.reviewItem.set(item);
+  }
+
+  protected closeReview(): void {
+    this.reviewItem.set(null);
+  }
+
+  protected onReviewSubmitted(): void {
+    const item = this.reviewItem();
+    if (item) this.reviewedItems.update((set) => new Set(set).add(item.id));
+    this.reviewItem.set(null);
   }
 
   protected fullAddress(order: OrderDetails): string {

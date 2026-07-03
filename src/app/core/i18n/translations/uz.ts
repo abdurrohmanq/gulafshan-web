@@ -31,6 +31,9 @@ const uz: TranslationDict = {
   'home.popular': "Ko'p sotilganlar",
   'home.featured': 'Tavsiya etilamiz',
   'home.empty': "Hozircha mahsulotlar yo'q.",
+  'home.categories.more': 'Yana',
+  'home.categories.all': 'Barcha kategoriyalar',
+  'home.categories.close': 'Yopish',
 
   // ===== Mahsulot kartochkasi =====
   'product.addToFavorites': 'Sevimlilarga',
@@ -694,6 +697,36 @@ const uz: TranslationDict = {
   'product.review.error': 'Sharhni yuborishda xatolik.',
   'product.review.loginRequired': 'Sharh yozish uchun tizimga kiring.',
   'product.review.total': '{n} ta sharh',
+  'product.review.onlyPurchased': "Sharhni faqat sotib olgan mijoz yozadi — buyurtmangiz yetkazilgach, buyurtma sahifasidan sharh qoldiring.",
+
+  // ===== Sharh yozish (buyurtma elementiga) =====
+  'review.action.write': 'Sharh yozish',
+  'review.action.done': 'Sharh yozilgan',
+  'review.dialog.title': 'Mahsulotga sharh',
+  'review.dialog.rating': 'Bahoyingiz',
+  'review.dialog.comment': 'Izoh',
+  'review.dialog.commentPlaceholder': 'Fikringizni yozing (ixtiyoriy)...',
+  'review.dialog.submit': 'Yuborish',
+  'review.dialog.submitting': 'Yuborilmoqda...',
+  'review.dialog.error': 'Sharhni yuborishda xatolik.',
+
+  // ===== Admin: sharh moderatsiyasi =====
+  'adminReviews.subtitle': "Barcha sharhlar darhol ko'rinadi; nomaqbul sharhlarni yashirishingiz mumkin.",
+  'adminReviews.empty': "Sharhlar yo'q.",
+  'adminReviews.noComment': 'Izohsiz',
+  'adminReviews.tab.all': 'Barchasi',
+  'adminReviews.tab.visible': "Ko'rinadigan",
+  'adminReviews.tab.hidden': 'Yashirilgan',
+  'adminReviews.col.review': 'Sharh',
+  'adminReviews.col.customer': 'Mijoz',
+  'adminReviews.col.rating': 'Baho',
+  'adminReviews.col.date': 'Sana',
+  'adminReviews.col.status': 'Holat',
+  'adminReviews.col.action': 'Amal',
+  'adminReviews.status.visible': "Ko'rinadi",
+  'adminReviews.status.hidden': 'Yashirilgan',
+  'adminReviews.action.hide': 'Yashirish',
+  'adminReviews.action.show': "Ko'rsatish",
 
   // ===== Qidiruv =====
   'search.browse': 'Barcha mahsulotlar',
@@ -850,6 +883,10 @@ const uz: TranslationDict = {
   'notif.title': 'Bildirishnomalar',
   'notif.t.SellerApplicationSubmitted.title': 'Yangi sotuvchi arizasi',
   'notif.t.SellerApplicationSubmitted.body': "{storeName} do'koni ariza yubordi",
+  'notif.t.ApplicationApproved.title': 'Arizangiz tasdiqlandi',
+  'notif.t.ApplicationApproved.body': "{storeName} do'koningiz faollashtirildi",
+  'notif.t.ApplicationRejected.title': 'Arizangiz rad etildi',
+  'notif.t.ApplicationRejected.body': 'Sababi: {reason}',
   'notif.t.OrderConfirmed.title': 'Buyurtma tayyorlanmoqda',
   'notif.t.OrderConfirmed.body': '#{orderNumber} — "{productName}" tayyorlanmoqda',
   'notif.t.OrderShipped.title': "Buyurtma jo'natildi",

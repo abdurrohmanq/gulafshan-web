@@ -6,7 +6,7 @@ const placeholder = () =>
 
 /** Oddiy (Admin + SuperAdmin) placeholder sahifalar. */
 const SHARED_KEYS = [
-  'reviews', 'complaints',
+  'complaints',
 ];
 
 /** Faqat SuperAdmin placeholder sahifalar. */
@@ -105,6 +105,11 @@ export const ADMIN_ROUTES: Routes = [
         canActivate: [superAdminGuard],
         loadComponent: () => import('./features/admins/admin-admins').then((m) => m.AdminAdmins),
         title: 'Adminlar — Admin',
+      },
+      {
+        path: 'reviews',
+        loadComponent: () => import('./features/reviews/admin-reviews').then((m) => m.AdminReviews),
+        title: 'Sharhlar — Admin',
       },
       ...sharedRoutes,
       ...superAdminRoutes,

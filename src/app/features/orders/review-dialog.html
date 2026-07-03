@@ -1,0 +1,66 @@
+<div class="fixed inset-0 z-50 flex items-end justify-center bg-neutral-900/40 p-0 sm:items-center sm:p-4">
+  <button type="button" tabindex="-1" aria-hidden="true" class="absolute inset-0 cursor-default" (click)="close.emit()"></button>
+
+  <div class="relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-neutral-0 sm:rounded-2xl">
+    <!-- Sarlavha -->
+    <div class="flex items-start justify-between border-b border-neutral-200 px-5 py-4">
+      <div class="min-w-0">
+        <h2 class="text-[17px] font-semibold text-neutral-900">{{ 'review.dialog.title' | translate }}</h2>
+        <p class="mt-0.5 truncate text-[13px] text-neutral-500">{{ item().productName }}</p>
+      </div>
+      <button type="button" (click)="close.emit()" class="ml-3 grid h-8 w-8 flex-shrink-0 place-items-center rounded-md text-neutral-500 hover:bg-neutral-100">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15" /></svg>
+      </button>
+    </div>
+
+    <div class="flex flex-col gap-4 overflow-y-auto px-5 py-5">
+      <!-- Yulduz reyting -->
+      <div class="flex flex-col gap-2">
+        <span class="text-small font-medium text-neutral-700">
+          {{ 'review.dialog.rating' | translate }}<span class="text-terracotta"> *</span>
+        </span>
+        <div class="flex gap-1">
+          @for (star of stars; track star) {
+            <button type="button"
+              (click)="rating.set(star)"
+              (mouseenter)="hover.set(star)"
+              (mouseleave)="hover.set(0)"
+              class="transition-transform duration-fast hover:scale-110">
+              <svg width="32" height="32" viewBox="0 0 16 16" aria-hidden="true">
+                @for (angle of [0, 72, 144, 216, 288]; track angle) {
+                  <ellipse cx="8" cy="4.2" rx="2.25" ry="3.1"
+                    [attr.fill]="star <= (hover() || rating()) ? '#E9C46A' : '#E8E8E4'"
+                    [attr.transform]="'rotate(' + angle + ' 8 8)'" />
+                }
+                <circle cx="8" cy="8" r="1.85" fill="#FFFFFF" />
+              </svg>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Izoh -->
+      <div class="flex flex-col gap-2">
+        <span class="text-small font-medium text-neutral-700">{{ 'review.dialog.comment' | translate }}</span>
+        <textarea class="field-input" rows="3"
+          [value]="comment()" (input)="setComment($event)"
+          [placeholder]="'review.dialog.commentPlaceholder' | translate"></textarea>
+      </div>
+
+      @if (error()) {
+        <p class="rounded-md bg-terracotta/10 px-3 py-2 text-[13px] text-terracotta">{{ error()! | translate }}</p>
+      }
+
+      <div class="flex gap-3 pt-1">
+        <button type="button" (click)="close.emit()"
+          class="flex-1 rounded-md border border-neutral-200 px-4 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="button" (click)="submit()" [disabled]="submitting() || rating() === 0"
+          class="flex-1 rounded-md bg-primary-700 px-4 py-2.5 text-small font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-50">
+          {{ (submitting() ? 'review.dialog.submitting' : 'review.dialog.submit') | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

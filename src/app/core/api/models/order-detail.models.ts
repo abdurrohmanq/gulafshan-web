@@ -16,6 +16,8 @@ export interface OrderItem {
   totalPrice: number;
   status: OrderItemStatus;
   trackingNumber: string | null;
+  /** Mijoz bu element uchun sharh yozganmi (sharh tugmasini yashirish uchun). */
+  hasReview: boolean;
 }
 
 /** `GET /orders/{id}` (OrderDetailsModel). */
