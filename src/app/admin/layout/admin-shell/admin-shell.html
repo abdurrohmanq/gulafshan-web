@@ -58,12 +58,8 @@
   <div class="flex min-w-0 flex-1 flex-col">
     <!-- TopBar -->
     <header class="sticky top-0 z-30 flex h-16 items-center gap-5 border-b border-neutral-200 bg-neutral-0 px-7">
-      <!-- Search -->
-      <div class="flex max-w-[460px] flex-1 items-center gap-2.5 rounded-md bg-neutral-100 px-3.5 py-2.5 text-neutral-500">
-        <admin-icon name="search" [size]="17" />
-        <span class="flex-1 truncate text-[14px]">{{ 'admin.searchPlaceholder' | translate }}</span>
-        <span class="rounded-[5px] border border-neutral-200 bg-neutral-0 px-1.5 py-0.5 text-[11px] font-medium">⌘K</span>
-      </div>
+      <!-- Global qidiruv (command palette, Ctrl/Cmd+K) -->
+      <admin-global-search class="flex max-w-[460px] flex-1" />
 
       <div class="flex-1"></div>
 

@@ -1,0 +1,64 @@
+<div (document:keydown)="onGlobalKeydown($event)" class="flex w-full">
+  <!-- Topbar tugmasi (yopiq holat) -->
+  <button type="button" (click)="openPalette()"
+    class="flex w-full items-center gap-2.5 rounded-md bg-neutral-100 px-3.5 py-2.5 text-left text-neutral-500 transition-colors duration-fast hover:bg-neutral-200/70">
+    <admin-icon name="search" [size]="17" />
+    <span class="flex-1 truncate text-[14px]">{{ 'admin.searchPlaceholder' | translate }}</span>
+    <span class="rounded-[5px] border border-neutral-200 bg-neutral-0 px-1.5 py-0.5 text-[11px] font-medium">⌘K</span>
+  </button>
+
+  <!-- Palette -->
+  @if (open()) {
+    <div class="fixed inset-0 z-[100] flex justify-center px-4 pt-[12vh]">
+      <button type="button" tabindex="-1" aria-hidden="true"
+        class="absolute inset-0 cursor-default bg-neutral-900/40" (click)="close()"></button>
+
+      <div class="relative flex h-fit max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-xl bg-neutral-0 shadow-dropdown">
+        <!-- Input qatori -->
+        <div class="flex items-center gap-2.5 border-b border-neutral-200 px-4 py-3.5">
+          <admin-icon name="search" [size]="18" />
+          <input #searchInput type="text"
+            [value]="queryText()"
+            (input)="onInput($event)"
+            [placeholder]="'admin.searchPlaceholder' | translate"
+            class="min-w-0 flex-1 bg-transparent text-[15px] text-neutral-900 outline-none placeholder:text-neutral-400" />
+          <button type="button" (click)="close()"
+            class="flex-shrink-0 rounded-[5px] border border-neutral-200 px-1.5 py-0.5 text-[11px] font-medium text-neutral-500 hover:bg-neutral-100">
+            Esc
+          </button>
+        </div>
+
+        <!-- Natijalar -->
+        <div class="flex-1 overflow-y-auto p-2">
+          @if (queryText().trim().length < 2) {
+            <p class="px-3 py-6 text-center text-[13px] text-neutral-400">{{ 'adminSearch.hint' | translate }}</p>
+          } @else if (loading()) {
+            <p class="px-3 py-6 text-center text-[13px] text-neutral-400">{{ 'common.loading' | translate }}</p>
+          } @else if (groups().length === 0) {
+            <p class="px-3 py-6 text-center text-[13px] text-neutral-400">{{ 'adminSearch.noResults' | translate }}</p>
+          } @else {
+            @for (group of groups(); track group.labelKey) {
+              <div class="mb-1 mt-2 px-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-400 first:mt-0">
+                {{ group.labelKey | translate }}
+              </div>
+              @for (item of group.items; track item.id) {
+                <button type="button" (click)="select(item)"
+                  class="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors duration-fast hover:bg-neutral-100">
+                  <span class="grid h-8 w-8 flex-shrink-0 place-items-center rounded-md bg-neutral-100 text-neutral-500">
+                    <admin-icon [name]="item.icon" [size]="15" />
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate text-[13.5px] font-medium text-neutral-900">{{ item.title }}</span>
+                    @if (item.subtitle) {
+                      <span class="block truncate text-[12px] text-neutral-500">{{ item.subtitle }}</span>
+                    }
+                  </span>
+                </button>
+              }
+            }
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -29,16 +29,20 @@
 } @else {
   @let s = store()!;
 
-  <!-- ===== Header (banner + logo + meta) ===== -->
+  <!-- ===== Header (banner/cover + logo + meta) ===== -->
   <div class="relative h-36 overflow-hidden bg-primary-50 md:h-60">
-    <div class="absolute inset-0 grid place-items-center text-primary-100">
-      <svg width="120" height="120" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        @for (angle of [0, 72, 144, 216, 288]; track angle) {
-          <ellipse cx="8" cy="4.2" rx="2.25" ry="3.1" [attr.transform]="'rotate(' + angle + ' 8 8)'" />
-        }
-        <circle cx="8" cy="8" r="1.85" fill="#FFFFFF" />
-      </svg>
-    </div>
+    @if (s.coverImageUrl) {
+      <img [src]="s.coverImageUrl" [alt]="s.name" class="h-full w-full object-cover" />
+    } @else {
+      <div class="absolute inset-0 grid place-items-center text-primary-100">
+        <svg width="120" height="120" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          @for (angle of [0, 72, 144, 216, 288]; track angle) {
+            <ellipse cx="8" cy="4.2" rx="2.25" ry="3.1" [attr.transform]="'rotate(' + angle + ' 8 8)'" />
+          }
+          <circle cx="8" cy="8" r="1.85" fill="#FFFFFF" />
+        </svg>
+      </div>
+    }
   </div>
 
   <div class="app-container">

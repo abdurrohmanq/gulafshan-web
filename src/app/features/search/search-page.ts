@@ -1,8 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { CategoriesApiService } from '@core/api/categories-api.service';
-import { CategoryTreeNode } from '@core/api/models/category.models';
+import { CategoryAttribute, CategoryTreeNode } from '@core/api/models/category.models';
 import { FacetBucket, ProductFacets, ProductSort } from '@core/api/models/product-search.models';
 import { ProductSummary } from '@core/api/models/product.models';
 import { ProductsApiService } from '@core/api/products-api.service';
@@ -69,12 +71,22 @@ export class SearchPage {
   protected readonly minRating = signal<number | null>(null);
   protected readonly sortBy = signal<ProductSort>(ProductSort.Relevance);
 
+  /** Dinamik atribut filtrlari: slug → tanlangan qiymatlar (URL'da `a_{slug}=v1,v2`). */
+  protected readonly selectedAttributes = signal<Record<string, string[]>>({});
+
+  /** Tanlangan kategoriya atributlari (merosli, faqat filtrlanadigan) — label va tartib uchun. */
+  private readonly categoryAttributes = signal<Map<string, CategoryAttribute>>(new Map());
+  private attributesLoadedFor: string | null = null;
+
   // Narx: alohida local holat, Apply tugmasida URL ga yoziladi
   protected readonly filterPriceFrom = signal('');
   protected readonly filterPriceTo = signal('');
 
   // Kategoriya daraxti (id → node) — signal, chunki getTree async keladi (kech kelsa ham re-render bo'lsin).
   private readonly categoryIndex = signal<Map<string, CategoryTreeNode>>(new Map());
+
+  /** Qidiruv matni kiritilganda debounce bilan URL/natijalarni yangilash uchun oqim. */
+  private readonly queryInput$ = new Subject<string>();
 
   // ─── Computed ───────────────────────────────────────────────
   protected readonly hasNextPage = computed(() => this.currentPage * this.PAGE_SIZE < this.total());
@@ -87,7 +99,34 @@ export class SearchPage {
       this.selectedDifficulty(),
       this.selectedLightNeed(),
       this.minRating(),
-    ].filter(v => v !== null).length,
+    ].filter(v => v !== null).length + Object.keys(this.selectedAttributes()).length,
+  );
+
+  /**
+   * Dinamik atribut filtr bo'limlari — ES facet'laridan (joriy natijadagi slug → qiymat+son).
+   * Label/tartib tanlangan kategoriya atributlaridan (merosli); topilmasa slug'dan.
+   */
+  protected readonly attributeFacets = computed(() => {
+    const buckets = this.facets()?.attributes ?? {};
+    const meta = this.categoryAttributes();
+    return Object.entries(buckets)
+      .filter(([, values]) => values.length > 0)
+      .map(([slug, values]) => {
+        const attr = meta.get(slug);
+        return {
+          slug,
+          label: attr?.name ?? this.humanizeSlug(slug),
+          sortOrder: attr?.sortOrder ?? 999,
+          values,
+        };
+      })
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.label.localeCompare(b.label));
+  });
+
+  /** Chip qatori uchun: tanlangan atribut qiymatlari tekislangan ro'yxati. */
+  protected readonly selectedAttributeChips = computed(() =>
+    Object.entries(this.selectedAttributes()).flatMap(([slug, values]) =>
+      values.map(value => ({ slug, value }))),
   );
 
   protected readonly sortLabel = computed(
@@ -96,6 +135,14 @@ export class SearchPage {
 
   constructor() {
     this.categoriesApi.getTree().subscribe({ next: tree => this.categoryIndex.set(this.flattenTree(tree)) });
+
+    // Qidiruv input'i — matn signal darhol yangilanadi (responsive UI), URL/so'rov debounce bilan.
+    this.queryInput$
+      .pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe(text => {
+        this.currentPage = 1;
+        this.nav({ q: text.trim() || null });
+      });
 
     this.route.queryParams.subscribe(params => {
       this.queryText.set(params['q'] ?? '');
@@ -106,9 +153,48 @@ export class SearchPage {
       this.selectedLightNeed.set(params['lightNeed'] ?? null);
       this.minRating.set(params['minRating'] ? +params['minRating'] : null);
       this.sortBy.set((params['sort'] ? +params['sort'] : ProductSort.Relevance) as ProductSort);
+      this.selectedAttributes.set(this.parseAttributeParams(params));
+      this.loadCategoryAttributes(params['categoryId'] ?? null);
       this.currentPage = 1;
       this.doSearch(false);
     });
+  }
+
+  /** URL'dagi `a_{slug}=v1,v2` paramlarini slug → qiymatlar lug'atiga aylantiradi. */
+  private parseAttributeParams(params: Record<string, string>): Record<string, string[]> {
+    const result: Record<string, string[]> = {};
+    for (const [key, raw] of Object.entries(params)) {
+      if (!key.startsWith('a_') || !raw) continue;
+      const values = String(raw).split(',').filter(Boolean);
+      if (values.length > 0) result[key.slice(2)] = values;
+    }
+    return result;
+  }
+
+  /** Tanlangan kategoriya (merosli) atributlarini label/tartib uchun yuklaydi — bir marta har kategoriya uchun. */
+  private loadCategoryAttributes(categoryId: string | null): void {
+    if (categoryId === this.attributesLoadedFor) return;
+    this.attributesLoadedFor = categoryId;
+
+    if (!categoryId) {
+      this.categoryAttributes.set(new Map());
+      return;
+    }
+    this.categoriesApi.getAttributes(categoryId).subscribe({
+      next: attrs => this.categoryAttributes.set(
+        new Map(attrs.filter(a => a.isFilterable).map(a => [a.slug, a]))),
+      error: () => this.categoryAttributes.set(new Map()),
+    });
+  }
+
+  /** Atribut nomi — kategoriya atributidan, bo'lmasa slug'dan. Chip va sarlavhalar uchun. */
+  protected attributeLabel(slug: string): string {
+    return this.categoryAttributes().get(slug)?.name ?? this.humanizeSlug(slug);
+  }
+
+  private humanizeSlug(slug: string): string {
+    const text = slug.replace(/[-_]+/g, ' ').trim();
+    return text ? text[0].toUpperCase() + text.slice(1) : slug;
   }
 
   private flattenTree(
@@ -143,7 +229,17 @@ export class SearchPage {
     p['lightNeed'] = this.selectedLightNeed() ?? null;
     p['minRating'] = this.minRating() ?? null;
     p['sort'] = this.sortBy() !== ProductSort.Relevance ? this.sortBy() : null;
+    for (const [slug, values] of Object.entries(this.selectedAttributes())) {
+      p[`a_${slug}`] = values.join(',');
+    }
     return { ...p, ...overrides };
+  }
+
+  /** Barcha tanlangan atribut paramlarini o'chiruvchi overrides (kategoriya o'zgarganda eski atributlar qolmasin). */
+  private clearedAttributeParams(): Record<string, null> {
+    const cleared: Record<string, null> = {};
+    for (const slug of Object.keys(this.selectedAttributes())) cleared[`a_${slug}`] = null;
+    return cleared;
   }
 
   private nav(overrides: Record<string, string | number | null> = {}): void {
@@ -161,6 +257,7 @@ export class SearchPage {
         difficulty: this.selectedDifficulty(),
         lightNeed: this.selectedLightNeed(),
         minRating: this.minRating(),
+        attributes: this.selectedAttributes(),
         sort: this.sortBy(),
         page: this.currentPage,
         pageSize: this.PAGE_SIZE,
@@ -179,7 +276,24 @@ export class SearchPage {
   }
 
   protected toggleCategory(id: string): void {
-    this.nav({ categoryId: this.selectedCategoryId() === id ? null : id });
+    // Kategoriya o'zgarsa/tozalansa uning atribut filtrlarini ham tozalaymiz.
+    this.nav({
+      ...this.clearedAttributeParams(),
+      categoryId: this.selectedCategoryId() === id ? null : id,
+    });
+  }
+
+  protected isAttributeSelected(slug: string, value: string): boolean {
+    return this.selectedAttributes()[slug]?.includes(value) ?? false;
+  }
+
+  /** Atribut qiymatini tanlash/bekor qilish (multi-select: bir slug ichida OR). */
+  protected toggleAttribute(slug: string, value: string): void {
+    const current = this.selectedAttributes()[slug] ?? [];
+    const next = current.includes(value)
+      ? current.filter(v => v !== value)
+      : [...current, value];
+    this.nav({ [`a_${slug}`]: next.length > 0 ? next.join(',') : null });
   }
 
   protected toggleDifficulty(key: string): void {
@@ -201,6 +315,25 @@ export class SearchPage {
 
   protected applyPrice(): void {
     this.nav({ minPrice: this.filterPriceFrom() || null, maxPrice: this.filterPriceTo() || null });
+  }
+
+  /** Qidiruv input'iga yozilganda — matn darhol ko'rinadi, so'rov debounce bilan yuboriladi. */
+  protected onQueryInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.queryText.set(value);
+    this.queryInput$.next(value);
+  }
+
+  /** Enter bosilganda — debounce'ni kutmasdan darhol qidiradi. */
+  protected submitQuery(): void {
+    this.currentPage = 1;
+    this.nav();
+  }
+
+  protected clearQuery(): void {
+    this.queryText.set('');
+    this.currentPage = 1;
+    this.nav({ q: null });
   }
 
   protected clearFilters(): void {

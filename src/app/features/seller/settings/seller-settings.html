@@ -62,4 +62,62 @@
       </div>
     </div>
   </div>
+
+  <!-- Yashirin cover fayl tanlagich -->
+  <input #coverInput type="file" class="hidden" accept="image/jpeg,image/png,image/webp"
+    (change)="onCoverSelected($event)" />
+
+  <!-- ===== Orqa fon (cover) ===== -->
+  <div class="mt-5 max-w-xl rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6">
+    <div class="mb-4 flex flex-col gap-0.5">
+      <span class="text-[15px] font-semibold text-neutral-900">{{ 'sellerSettings.cover.title' | translate }}</span>
+      <span class="text-[12.5px] text-neutral-500">{{ 'sellerSettings.cover.hint' | translate }}</span>
+    </div>
+
+    @if (coverError(); as message) {
+      <div class="mb-4 rounded-md border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-small text-terracotta">
+        {{ message }}
+      </div>
+    }
+
+    <!-- Preview (keng banner — do'kon sahifasidagidek) -->
+    <div class="mb-4 aspect-[16/6] w-full overflow-hidden rounded-md border border-neutral-200 bg-primary-50">
+      @if (coverPreviewUrl(); as preview) {
+        <img [src]="preview" [alt]="storeName()" class="h-full w-full object-cover" />
+      } @else if (currentCover(); as cover) {
+        <img [src]="cover" [alt]="storeName()" class="h-full w-full object-cover" />
+      } @else {
+        <div class="grid h-full place-items-center text-[12.5px] text-neutral-400">{{ 'sellerSettings.cover.empty' | translate }}</div>
+      }
+    </div>
+
+    <!-- Amallar -->
+    @if (coverFile()) {
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" (click)="uploadCover()" [disabled]="coverUploading()"
+          class="rounded-md bg-primary-700 px-4 py-2.5 text-small font-medium text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-60">
+          {{ (coverUploading() ? 'sellerSettings.uploading' : 'sellerSettings.cover.upload') | translate }}
+        </button>
+        <button type="button" (click)="cancelCoverPreview()" [disabled]="coverUploading()"
+          class="rounded-md border border-neutral-200 px-4 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:bg-neutral-100 disabled:opacity-50">
+          {{ 'common.cancel' | translate }}
+        </button>
+      </div>
+    } @else {
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" (click)="openCoverPicker()"
+          class="inline-flex items-center gap-2 rounded-md border border-neutral-200 px-4 py-2.5 text-small font-medium text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700">
+          <ui-icon name="image" [size]="16" />
+          {{ (currentCover() ? 'sellerSettings.cover.change' : 'sellerSettings.cover.upload') | translate }}
+        </button>
+        @if (currentCover()) {
+          <button type="button" (click)="deleteCoverImage()" [disabled]="coverDeleting()"
+            class="inline-flex items-center gap-2 rounded-md border border-neutral-200 px-4 py-2.5 text-small font-medium text-terracotta transition-colors duration-fast hover:bg-terracotta/5 disabled:opacity-50">
+            <ui-icon name="trash" [size]="16" />
+            {{ 'sellerSettings.cover.delete' | translate }}
+          </button>
+        }
+      </div>
+    }
+  </div>
 </div>

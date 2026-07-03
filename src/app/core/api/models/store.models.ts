@@ -12,6 +12,8 @@ export interface StoreModel {
   isActive: boolean;
   logoUrl: string | null;
   logoThumbnailUrl: string | null;
+  /** Do'kon sahifasi orqa fon (cover) rasmi — to'liq URL. */
+  coverImageUrl: string | null;
   addressId: string;
   cityName: string;
   district: string;

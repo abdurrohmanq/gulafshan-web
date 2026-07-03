@@ -17,6 +17,7 @@ const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
 })
 export class SellerSettings {
   @ViewChild('fileInput') private readonly fileInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('coverInput') private readonly coverInput!: ElementRef<HTMLInputElement>;
 
   private readonly storesApi = inject(StoresApiService);
   private readonly sellerStatus = inject(SellerStatusService);
@@ -38,14 +39,51 @@ export class SellerSettings {
   protected readonly deleting = signal(false);
   protected readonly error = signal<string | null>(null);
 
+  // ── Orqa fon (cover) ──
+  protected readonly currentCover = signal<string | null>(null);
+  protected readonly coverPreviewUrl = signal<string | null>(null);
+  protected readonly coverFile = signal<File | null>(null);
+  protected readonly coverUploading = signal(false);
+  protected readonly coverDeleting = signal(false);
+  protected readonly coverError = signal<string | null>(null);
+  private coverLoaded = false;
+
   constructor() {
+    effect(() => this.readPreview(this.selectedFile(), this.previewUrl));
+    effect(() => this.readPreview(this.coverFile(), this.coverPreviewUrl));
+
+    // Do'kon ma'lum bo'lgach hozirgi cover'ni bir marta yuklaymiz.
     effect(() => {
-      const f = this.selectedFile();
-      if (!f) { this.previewUrl.set(null); return; }
-      const reader = new FileReader();
-      reader.onload = (e) => this.previewUrl.set(e.target?.result as string);
-      reader.readAsDataURL(f);
+      const storeId = this.sellerStatus.status()?.storeId;
+      if (storeId && !this.coverLoaded) {
+        this.coverLoaded = true;
+        this.storesApi.getById(storeId).subscribe({
+          next: (store) => this.currentCover.set(store.coverImageUrl),
+          error: () => {},
+        });
+      }
     });
+  }
+
+  private readPreview(file: File | null, target: ReturnType<typeof signal<string | null>>): void {
+    if (!file) { target.set(null); return; }
+    const reader = new FileReader();
+    reader.onload = (e) => target.set(e.target?.result as string);
+    reader.readAsDataURL(file);
+  }
+
+  /** Rasm turi/hajmini tekshiradi; xato bo'lsa false + xabar. */
+  private validateImage(file: File, error: ReturnType<typeof signal<string | null>>): boolean {
+    error.set(null);
+    if (!ALLOWED.includes(file.type)) {
+      error.set(this.i18n.t('sellerSettings.wrongType'));
+      return false;
+    }
+    if (file.size > MAX_SIZE) {
+      error.set(this.i18n.t('sellerSettings.tooLarge'));
+      return false;
+    }
+    return true;
   }
 
   protected openPicker(): void {
@@ -56,17 +94,7 @@ export class SellerSettings {
   protected onFileSelected(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
-
-    this.error.set(null);
-    if (!ALLOWED.includes(file.type)) {
-      this.error.set(this.i18n.t('sellerSettings.wrongType'));
-      return;
-    }
-    if (file.size > MAX_SIZE) {
-      this.error.set(this.i18n.t('sellerSettings.tooLarge'));
-      return;
-    }
-    this.selectedFile.set(file);
+    if (this.validateImage(file, this.error)) this.selectedFile.set(file);
   }
 
   protected cancelPreview(): void {
@@ -117,6 +145,60 @@ export class SellerSettings {
     this.storesApi.getById(storeId).subscribe({
       next: (store) => this.sellerStatus.setLogoUrl(store.logoThumbnailUrl ?? store.logoUrl),
       error: () => {},
+    });
+  }
+
+  // ── Orqa fon (cover) metodlari ──
+  protected openCoverPicker(): void {
+    this.coverInput.nativeElement.value = '';
+    this.coverInput.nativeElement.click();
+  }
+
+  protected onCoverSelected(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    if (this.validateImage(file, this.coverError)) this.coverFile.set(file);
+  }
+
+  protected cancelCoverPreview(): void {
+    this.coverFile.set(null);
+    this.coverError.set(null);
+  }
+
+  protected uploadCover(): void {
+    const file = this.coverFile();
+    if (!file) return;
+
+    this.coverUploading.set(true);
+    this.coverError.set(null);
+    this.storesApi.uploadCover(file).subscribe({
+      next: () => {
+        this.coverUploading.set(false);
+        this.coverPreviewUrl.set(null);
+        this.currentCover.set(URL.createObjectURL(file));
+        this.coverFile.set(null);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.coverUploading.set(false);
+        this.coverError.set(err.error?.detail ?? this.i18n.t('sellerSettings.uploadError'));
+      },
+    });
+  }
+
+  protected deleteCoverImage(): void {
+    if (!confirm(this.i18n.t('sellerSettings.cover.deleteConfirm'))) return;
+
+    this.coverDeleting.set(true);
+    this.coverError.set(null);
+    this.storesApi.deleteCover().subscribe({
+      next: () => {
+        this.coverDeleting.set(false);
+        this.currentCover.set(null);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.coverDeleting.set(false);
+        this.coverError.set(err.error?.detail ?? this.i18n.t('sellerSettings.deleteError'));
+      },
     });
   }
 }

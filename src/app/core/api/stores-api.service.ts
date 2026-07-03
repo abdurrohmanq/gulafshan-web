@@ -65,4 +65,16 @@ export class StoresApiService {
   deleteLogo(): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/logo`);
   }
+
+  /** `POST /stores/cover` — do'kon sahifasi orqa fon (cover) rasmini yuklash. `multipart/form-data`. */
+  uploadCover(file: File): Observable<void> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<void>(`${this.baseUrl}/cover`, form);
+  }
+
+  /** `DELETE /stores/cover` — orqa fon rasmini o'chirish. */
+  deleteCover(): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/cover`);
+  }
 }
