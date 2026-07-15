@@ -14,9 +14,8 @@
       type="button"
       [attr.aria-label]="'product.addToFavorites' | translate"
       (click)="onFavoriteToggle($event)"
-      class="absolute right-2.5 top-2.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-neutral-0/90 shadow-card transition-opacity duration-fast"
-      [class.opacity-0]="!faved()"
-      [class.group-hover:opacity-100]="true"
+      class="absolute right-2.5 top-2.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-neutral-0/90 shadow-card transition-opacity duration-fast active:scale-90 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+      [class.sm:opacity-100]="faved()"
       [class.text-terracotta]="faved()"
       [class.text-neutral-700]="!faved()">
       <ui-icon name="heart" [filled]="faved()" [size]="16" />

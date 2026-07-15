@@ -1,9 +1,10 @@
-import { Component, DestroyRef, WritableSignal, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ProductsApiService } from '@core/api/products-api.service';
 import { BannersApiService } from '@core/api/banners-api.service';
 import { CategoriesApiService } from '@core/api/categories-api.service';
 import { CartActionService } from '@core/cart/cart-action.service';
+import { WishlistStore } from '@core/wishlist/wishlist-store.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ProductSort } from '@core/api/models/product-search.models';
 import { ProductSummary } from '@core/api/models/product.models';
@@ -33,6 +34,7 @@ export class Home {
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly cartAction = inject(CartActionService);
+  protected readonly wishlist = inject(WishlistStore);
 
   /** Bosh sahifa kategoriya qatorida ko'rsatiladigan ildiz kategoriyalar soni (qolgani "Yana"da). */
   protected readonly categoryRowLimit = 8;
@@ -51,11 +53,31 @@ export class Home {
     return this.i18n.pick(node.name, node.nameRu, node.nameEn);
   }
 
+  /** Har bir bo'lim / "ko'proq ko'rish" bosishida yuklanadigan mahsulotlar soni. */
+  private readonly PAGE_SIZE = 10;
+
   protected readonly featured = signal<ProductSummary[]>([]);
   protected readonly newest = signal<ProductSummary[]>([]);
+  /** Mashhur — reyting/ko'rilgan bo'yicha (sotilishга bog'liq emas, doim ko'rinadi). */
+  protected readonly mashhur = signal<ProductSummary[]>([]);
+  /** Ko'p sotilganlar (best-seller) — faqat kamida bir marta sotilganlar. */
   protected readonly popular = signal<ProductSummary[]>([]);
   protected readonly loading = signal(true);
   protected readonly skeletons = Array.from({ length: 5 });
+
+  // ── "Yangi kelganlar" paginatsiyasi (Ko'proq ko'rish) ──
+  private readonly newestTotal = signal(0);
+  private newestPage = 1;
+  protected readonly loadingMore = signal(false);
+  /** Yana yuklanadigan yangi mahsulotlar bormi. */
+  protected readonly hasMoreNewest = computed(() => this.newest().length < this.newestTotal());
+
+  // ── "Mashhur" paginatsiyasi (Ko'proq ko'rish) ──
+  private readonly mashhurTotal = signal(0);
+  private mashhurPage = 1;
+  protected readonly loadingMoreMashhur = signal(false);
+  /** Yana yuklanadigan mashhur mahsulotlar bormi. */
+  protected readonly hasMoreMashhur = computed(() => this.mashhur().length < this.mashhurTotal());
 
   /** Admin boshqaradigan hero bannerlari (kategoriyaga bog'langan). Bo'lsa — mahsulot rasmlari o'rniga shular. */
   protected readonly banners = signal<ActiveBanner[]>([]);
@@ -91,13 +113,33 @@ export class Home {
   }
 
   constructor() {
-    let pending = 2;
-    const done = () => {
-      if (--pending === 0) this.loading.set(false);
-    };
-    this.loadSection(ProductSort.Newest, this.newest, done);
-    // "Ko'p sotilganlar" — faqat kamida bir marta sotilgan mahsulotlar.
-    this.loadSection(ProductSort.Popular, this.popular, done, true);
+    // Yangi kelganlar (1-sahifa) — skeleton shu bo'yicha, "Ko'proq ko'rish" davomini yuklaydi.
+    this.productsApi.search({ sort: ProductSort.Newest, pageSize: this.PAGE_SIZE, page: 1 }).subscribe({
+      next: (result) => {
+        this.newest.set(result.items.data);
+        this.newestTotal.set(result.items.total);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.newest.set([]);
+        this.loading.set(false);
+      },
+    });
+
+    // Mashhur — reyting bo'yicha (sotilishга bog'liq emas, hamma vaqt ko'rinadi).
+    this.productsApi.search({ sort: ProductSort.RatingDesc, pageSize: this.PAGE_SIZE, page: 1 }).subscribe({
+      next: (result) => {
+        this.mashhur.set(result.items.data);
+        this.mashhurTotal.set(result.items.total);
+      },
+      error: () => this.mashhur.set([]),
+    });
+
+    // Ko'p sotilganlar — faqat kamida bir marta sotilgan mahsulotlar (best-seller).
+    this.productsApi.search({ sort: ProductSort.Popular, pageSize: this.PAGE_SIZE, soldOnly: true }).subscribe({
+      next: (result) => this.popular.set(result.items.data),
+      error: () => this.popular.set([]),
+    });
 
     // Asosiy kategoriyalar qatori (banner ostida). Endpoint faqat faol kategoriyalarni tartib bilan qaytaradi.
     this.categoriesApi.getTree().subscribe({
@@ -128,21 +170,39 @@ export class Home {
     });
   }
 
-  private loadSection(
-    sort: ProductSort,
-    target: WritableSignal<ProductSummary[]>,
-    done: () => void,
-    soldOnly = false,
-  ): void {
-    this.productsApi.search({ sort, pageSize: 10, soldOnly }).subscribe({
+  /** "Ko'proq ko'rish" — keyingi 10 ta yangi mahsulotni yuklab, ro'yxatga qo'shadi. */
+  protected loadMoreNewest(): void {
+    if (this.loadingMore() || !this.hasMoreNewest()) return;
+    this.loadingMore.set(true);
+    const nextPage = this.newestPage + 1;
+    this.productsApi.search({ sort: ProductSort.Newest, pageSize: this.PAGE_SIZE, page: nextPage }).subscribe({
       next: (result) => {
-        target.set(result.items.data);
-        done();
+        const seen = new Set(this.newest().map((p) => p.id));
+        const fresh = result.items.data.filter((p) => !seen.has(p.id));
+        this.newest.update((list) => [...list, ...fresh]);
+        this.newestTotal.set(result.items.total);
+        this.newestPage = nextPage;
+        this.loadingMore.set(false);
       },
-      error: () => {
-        target.set([]);
-        done();
+      error: () => this.loadingMore.set(false),
+    });
+  }
+
+  /** "Ko'proq ko'rish" (Mashhur) — keyingi 10 ta mahsulotni yuklab, ro'yxatga qo'shadi. */
+  protected loadMoreMashhur(): void {
+    if (this.loadingMoreMashhur() || !this.hasMoreMashhur()) return;
+    this.loadingMoreMashhur.set(true);
+    const nextPage = this.mashhurPage + 1;
+    this.productsApi.search({ sort: ProductSort.RatingDesc, pageSize: this.PAGE_SIZE, page: nextPage }).subscribe({
+      next: (result) => {
+        const seen = new Set(this.mashhur().map((p) => p.id));
+        const fresh = result.items.data.filter((p) => !seen.has(p.id));
+        this.mashhur.update((list) => [...list, ...fresh]);
+        this.mashhurTotal.set(result.items.total);
+        this.mashhurPage = nextPage;
+        this.loadingMoreMashhur.set(false);
       },
+      error: () => this.loadingMoreMashhur.set(false),
     });
   }
 }

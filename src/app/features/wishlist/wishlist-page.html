@@ -1,0 +1,39 @@
+<section class="app-container py-8">
+  <div class="mb-6 flex items-baseline justify-between">
+    <h1 class="font-serif text-h2 text-neutral-900">{{ 'wishlist.title' | translate }}</h1>
+    @if (displayed().length > 0) {
+      <span class="text-small text-neutral-500">{{ 'wishlist.count' | translate: { n: displayed().length } }}</span>
+    }
+  </div>
+
+  @if (loading() && displayed().length === 0) {
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      @for (s of [1, 2, 3, 4, 5]; track s) {
+        <div class="animate-pulse">
+          <div class="aspect-square rounded-md bg-neutral-100"></div>
+          <div class="mt-3 h-4 w-3/4 rounded bg-neutral-100"></div>
+          <div class="mt-2 h-3 w-1/2 rounded bg-neutral-100"></div>
+        </div>
+      }
+    </div>
+  } @else if (displayed().length === 0) {
+    <div class="flex flex-col items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-0 px-4 py-20 text-center">
+      <span class="grid h-14 w-14 place-items-center rounded-full bg-neutral-100 text-neutral-400">
+        <ui-icon name="heart" [size]="26" />
+      </span>
+      <p class="text-body font-medium text-neutral-700">{{ 'wishlist.empty.title' | translate }}</p>
+      <p class="max-w-sm text-small text-neutral-500">{{ 'wishlist.empty.subtitle' | translate }}</p>
+      <a routerLink="/search"
+        class="mt-2 rounded-md bg-primary-700 px-5 py-2.5 text-small font-semibold text-neutral-0 transition-colors duration-fast hover:bg-primary-600">
+        {{ 'wishlist.empty.browse' | translate }}
+      </a>
+    </div>
+  } @else {
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      @for (product of displayed(); track product.id) {
+        <ui-product-card [product]="product" [faved]="wishlist.has(product.id)"
+          (cartAdd)="cartAction.addToCart($event)" (favoriteToggle)="wishlist.toggle($event.id)" />
+      }
+    </div>
+  }
+</section>

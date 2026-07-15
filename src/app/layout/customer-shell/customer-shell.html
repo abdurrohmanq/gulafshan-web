@@ -2,7 +2,9 @@
   <!-- Sticky header -->
   <header class="sticky top-0 z-40 border-b border-neutral-200 bg-neutral-0/95 backdrop-blur">
     <div class="app-container flex h-16 items-center gap-6">
-      <a routerLink="/" class="font-serif text-2xl text-primary-700">Gulafshan</a>
+      <a routerLink="/" aria-label="Gulafshan" class="shrink-0">
+        <ui-logo [size]="30" textClass="text-[22px]" />
+      </a>
 
       <!-- Qidiruv + Autocomplete -->
       <div class="hidden flex-1 md:block">
@@ -112,8 +114,13 @@
 
         <!-- Sevimlilar -->
         <a routerLink="/favorites" [attr.aria-label]="'header.favorites' | translate"
-          class="grid h-10 w-10 place-items-center rounded-full transition-colors duration-fast hover:bg-neutral-100 hover:text-primary-700">
+          class="relative grid h-10 w-10 place-items-center rounded-full transition-colors duration-fast hover:bg-neutral-100 hover:text-primary-700">
           <ui-icon name="heart" [size]="20" />
+          @if (wishlist.count() > 0) {
+            <span class="absolute right-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary-700 px-1 text-[10px] font-bold leading-none text-neutral-0">
+              {{ wishlist.count() }}
+            </span>
+          }
         </a>
 
         <!-- Savat -->
@@ -221,7 +228,7 @@
   <!-- Footer -->
   <footer class="mt-16 border-t border-neutral-200 bg-neutral-100">
     <div class="app-container flex flex-col items-center justify-between gap-2 py-8 text-small text-neutral-500 md:flex-row">
-      <span class="font-serif text-base text-primary-700">Gulafshan</span>
+      <ui-logo [size]="18" textClass="text-sm" />
       <span>{{ 'footer.copyright' | translate: { tagline: ('footer.tagline' | translate) } }}</span>
     </div>
   </footer>

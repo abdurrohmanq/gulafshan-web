@@ -27,7 +27,7 @@
     <div class="grid gap-3 md:grid-cols-2">
       @for (r of items(); track r.id) {
         <app-refund-card [refund]="r" reviewable [busy]="busyId() === r.id"
-          (approve)="onApprove($event)" (reject)="onReject($event)" />
+          (approve)="onApprove($event)" (reject)="onReject($event)" (confirmReceived)="onReceived($event)" />
       }
     </div>
   }

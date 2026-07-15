@@ -30,6 +30,7 @@ module.exports = {
       fontFamily: {
         serif: ['Lora', 'Georgia', 'serif'],
         sans: ['Inter', '-apple-system', 'Segoe UI', 'sans-serif'],
+        logo: ['Prata', 'Lora', 'Georgia', 'serif'],
       },
       fontSize: {
         h1: ['32px', { lineHeight: '1.25', fontWeight: '500' }],

@@ -57,6 +57,15 @@ export class AdminRefunds {
     });
   }
 
+  /** Tovar qabul qilindi → pul qaytadi (return-first yakuni). */
+  protected onReceived(id: string): void {
+    this.busyId.set(id);
+    this.api.confirmReceived(id).subscribe({
+      next: () => this.fetch(),
+      error: () => this.busyId.set(null),
+    });
+  }
+
   private fetch(): void {
     this.loading.set(true);
     this.api.getAll(this.status()).subscribe({

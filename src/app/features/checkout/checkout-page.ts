@@ -13,6 +13,7 @@ import { PaymeApiService } from '@core/api/payme-api.service';
 import { Address, SaveAddressRequest } from '@core/api/models/address.models';
 import { PaymentMethod } from '@core/api/models/order.models';
 import { I18nService } from '@core/i18n/i18n.service';
+import { environment } from '@env/environment';
 
 import { UiField } from '@shared/ui/form/field';
 import { PricePipe } from '@shared/pipes/price.pipe';
@@ -214,6 +215,13 @@ export class CheckoutPage {
 
   /** Buyurtma yaratilgach: Payme bo'lsa to'lov sahifasiga yo'naltiramiz, aks holda buyurtma sahifasi. */
   private afterOrderPlaced(orderId: string): void {
+    // DEV: Payme/Click ulanmagan — to'lov shlyuziga yo'naltirmaymiz. Buyurtma sahifasida
+    // "To'lovni simulyatsiya qilish (test)" tugmasi bilan lifecycle sinaladi.
+    if (!environment.production) {
+      this.goToOrder(orderId);
+      return;
+    }
+
     if (this.paymentMethod() === PaymentMethod.Payme) {
       this.paymeApi.getCheckoutUrl(orderId, this.paymeLanguage()).subscribe({
         next: ({ url }) => {

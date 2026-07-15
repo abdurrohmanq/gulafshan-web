@@ -6,6 +6,7 @@ import { ReviewsApiService } from '@core/api/reviews-api.service';
 import { CartApiService } from '@core/api/cart-api.service';
 import { CartStore } from '@core/cart/cart-store.service';
 import { CartActionService } from '@core/cart/cart-action.service';
+import { WishlistStore } from '@core/wishlist/wishlist-store.service';
 import { AuthService } from '@core/auth/auth.service';
 import { AuthDialogService } from '@core/auth/auth-dialog.service';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -56,6 +57,7 @@ export class ProductPage {
   private readonly cartApi = inject(CartApiService);
   private readonly cartStore = inject(CartStore);
   protected readonly cartAction = inject(CartActionService);
+  protected readonly wishlist = inject(WishlistStore);
   protected readonly auth = inject(AuthService);
   protected readonly authDialog = inject(AuthDialogService);
   private readonly i18n = inject(I18nService);

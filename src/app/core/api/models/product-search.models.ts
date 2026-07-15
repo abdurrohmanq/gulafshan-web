@@ -30,6 +30,8 @@ export interface ProductSearchCriteria {
   soldOnly?: boolean;
   /** Dinamik atribut filtrlari: slug → tanlangan qiymatlar. */
   attributes?: Record<string, string[]>;
+  /** Faqat shu mahsulot Id'lari (sevimlilar sahifasi). */
+  ids?: string[];
   sort?: ProductSort;
   page?: number;
   pageSize?: number;

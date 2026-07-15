@@ -366,7 +366,8 @@
             </div>
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
               @for (item of similar(); track item.id) {
-                <ui-product-card [product]="item" (cartAdd)="cartAction.addToCart($event)" />
+                <ui-product-card [product]="item" [faved]="wishlist.has(item.id)"
+                  (cartAdd)="cartAction.addToCart($event)" (favoriteToggle)="wishlist.toggle($event.id)" />
               }
             </div>
           </section>
@@ -387,7 +388,8 @@
             </div>
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
               @for (item of sameCategory(); track item.id) {
-                <ui-product-card [product]="item" (cartAdd)="cartAction.addToCart($event)" />
+                <ui-product-card [product]="item" [faved]="wishlist.has(item.id)"
+                  (cartAdd)="cartAction.addToCart($event)" (favoriteToggle)="wishlist.toggle($event.id)" />
               }
             </div>
           </section>

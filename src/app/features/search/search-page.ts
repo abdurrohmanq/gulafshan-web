@@ -9,6 +9,7 @@ import { FacetBucket, ProductFacets, ProductSort } from '@core/api/models/produc
 import { ProductSummary } from '@core/api/models/product.models';
 import { ProductsApiService } from '@core/api/products-api.service';
 import { CartActionService } from '@core/cart/cart-action.service';
+import { WishlistStore } from '@core/wishlist/wishlist-store.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { UiIcon } from '@shared/ui/icon/icon';
 import { UiProductCard } from '@shared/ui/product-card/product-card';
@@ -26,6 +27,7 @@ export class SearchPage {
   private readonly productsApi = inject(ProductsApiService);
   private readonly categoriesApi = inject(CategoriesApiService);
   protected readonly cartAction = inject(CartActionService);
+  protected readonly wishlist = inject(WishlistStore);
   private readonly i18n = inject(I18nService);
 
   protected readonly ProductSort = ProductSort;
@@ -38,18 +40,31 @@ export class SearchPage {
     { value: ProductSort.Newest, labelKey: 'search.sort.newest' },
   ];
 
-  protected readonly difficultyLabels: { [k: string]: string | undefined } = {
-    Beginner: 'Oson',
-    Intermediate: "O'rtacha",
-    Expert: 'Tajribali',
+  // Ichki facet (parvarish darajasi / yorug'lik) — ES kaliti → i18n kaliti. Tilга qarab tarjima qilinadi.
+  private readonly difficultyKeys: Record<string, string> = {
+    Beginner: 'care.difficulty.beginner',
+    Intermediate: 'care.difficulty.medium',
+    Expert: 'care.difficulty.experienced',
   };
 
-  protected readonly lightLabels: { [k: string]: string | undefined } = {
-    FullSun: "To'g'ri quyosh",
-    PartialShade: 'Yarim soya',
-    IndirectLight: "Tarqoq yorug'lik",
-    LowLight: "Soya / kam yorug'lik",
+  private readonly lightKeys: Record<string, string> = {
+    FullSun: 'care.light.direct',
+    PartialShade: 'care.light.partial',
+    IndirectLight: 'care.light.diffuse',
+    LowLight: 'care.light.shade',
   };
+
+  /** Parvarish darajasi qiymatini joriy tilga tarjima qiladi (facet + chip). */
+  protected difficultyLabel(key: string): string {
+    const i18nKey = this.difficultyKeys[key];
+    return i18nKey ? this.i18n.t(i18nKey) : key;
+  }
+
+  /** Yorug'lik qiymatini joriy tilga tarjima qiladi (facet + chip). */
+  protected lightLabel(key: string): string {
+    const i18nKey = this.lightKeys[key];
+    return i18nKey ? this.i18n.t(i18nKey) : key;
+  }
 
   // ─── UI holat ───────────────────────────────────────────────
   protected readonly loading = signal(false);
@@ -190,6 +205,23 @@ export class SearchPage {
   /** Atribut nomi — kategoriya atributidan, bo'lmasa slug'dan. Chip va sarlavhalar uchun. */
   protected attributeLabel(slug: string): string {
     return this.categoryAttributes().get(slug)?.name ?? this.humanizeSlug(slug);
+  }
+
+  /**
+   * Atribut nomini joriy tilga tarjima qiladi (`attr.n.<slug>`); topilmasa xom nomga (o'zbekcha) qaytadi.
+   * Atribut nomlari/qiymatlari DB'da faqat o'zbekcha saqlanadi, shuning uchun uz uchun fallback yetarli.
+   */
+  protected attrName(slug: string): string {
+    const key = 'attr.n.' + slug;
+    const translated = this.i18n.t(key);
+    return translated === key ? this.attributeLabel(slug) : translated;
+  }
+
+  /** Atribut qiymatini tarjima qiladi (`attr.v.<value>`); topilmasa xom qiymatga qaytadi. */
+  protected attrValue(value: string): string {
+    const key = 'attr.v.' + value;
+    const translated = this.i18n.t(key);
+    return translated === key ? value : translated;
   }
 
   private humanizeSlug(slug: string): string {

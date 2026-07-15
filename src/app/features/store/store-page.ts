@@ -6,6 +6,7 @@ import { StoreModel } from '@core/api/models/store.models';
 import { ProductsApiService } from '@core/api/products-api.service';
 import { StoresApiService } from '@core/api/stores-api.service';
 import { CartActionService } from '@core/cart/cart-action.service';
+import { WishlistStore } from '@core/wishlist/wishlist-store.service';
 import { UiIcon } from '@shared/ui/icon/icon';
 import { UiProductCard } from '@shared/ui/product-card/product-card';
 import { UiRating } from '@shared/ui/rating/rating';
@@ -49,6 +50,7 @@ export class StorePage {
   private readonly storesApi = inject(StoresApiService);
   private readonly productsApi = inject(ProductsApiService);
   protected readonly cartAction = inject(CartActionService);
+  protected readonly wishlist = inject(WishlistStore);
 
   /** Route param (`withComponentInputBinding`). */
   readonly slug = input.required<string>();

@@ -2,9 +2,9 @@
   <!-- Sidebar (desktop) -->
   <aside class="hidden w-60 flex-shrink-0 flex-col border-r border-neutral-200 bg-neutral-100 py-5 md:flex">
     <div class="flex items-center justify-between px-5 pb-4">
-      <span>
-        <span class="font-serif text-xl text-primary-700">Gulafshan</span>
-        <span class="ml-1.5 text-[11px] font-medium text-neutral-500">{{ 'seller.badge' | translate }}</span>
+      <span class="flex items-center gap-1.5">
+        <ui-logo [size]="24" textClass="text-xl" />
+        <span class="text-[11px] font-medium text-neutral-500">{{ 'seller.badge' | translate }}</span>
       </span>
       <ui-notification-bell align="left" />
     </div>
@@ -88,8 +88,8 @@
   <main class="min-w-0 flex-1">
     <!-- Mobil header -->
     <header class="flex items-center gap-3 border-b border-neutral-200 bg-neutral-0 px-4 py-3.5 md:hidden">
-      <span class="grid h-8 w-8 place-items-center rounded-md bg-primary-100 font-serif text-sm font-semibold text-primary-700">D</span>
-      <span class="font-serif text-base text-primary-700">Gulafshan {{ 'seller.badge' | translate }}</span>
+      <ui-logo [size]="24" textClass="text-base" />
+      <span class="text-[11px] font-medium text-neutral-500">{{ 'seller.badge' | translate }}</span>
       <div class="ml-auto flex items-center gap-1"><ui-notification-bell /><ui-lang-switcher /></div>
     </header>
     <router-outlet />

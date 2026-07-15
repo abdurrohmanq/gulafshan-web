@@ -42,4 +42,9 @@ export class RefundsApiService {
   reject(id: string, note: string): Observable<void> {
     return this.http.put<void>(`${this.baseUrl}/${id}/reject`, { note });
   }
+
+  /** `PUT /refunds/{id}/received` — tovar qabul qilindi → pul mijozga qaytadi (reverse). */
+  confirmReceived(id: string): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${id}/received`, {});
+  }
 }

@@ -41,6 +41,8 @@ export class RefundCard {
 
   readonly approve = output<RefundReviewEvent>();
   readonly reject = output<RefundReviewEvent>();
+  /** Tovar qabul qilindi → pul qaytadi (faqat Approved holatда). Faqat refund Id. */
+  readonly confirmReceived = output<string>();
 
   /** Ochilgan panel: 'approve' | 'reject' | null. */
   protected readonly panel = signal<'approve' | 'reject' | null>(null);
@@ -49,6 +51,12 @@ export class RefundCard {
   protected readonly badge = computed(() => STATUS_BADGES[this.refund().status]);
   protected readonly reasonKey = computed(() => REASON_KEYS[this.refund().reason]);
   protected readonly isPending = computed(() => this.refund().status === 'Pending');
+  /** Tasdiqlangan — mahsulot qaytishini kutmoqda, "qabul qildim" tugmasi ko'rinadi. */
+  protected readonly isApproved = computed(() => this.refund().status === 'Approved');
+
+  protected emitReceived(): void {
+    this.confirmReceived.emit(this.refund().id);
+  }
 
   protected open(panel: 'approve' | 'reject'): void {
     this.panel.set(panel);

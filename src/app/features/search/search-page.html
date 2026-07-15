@@ -33,21 +33,21 @@
     @if (selectedDifficulty()) {
       <button type="button" (click)="toggleDifficulty(selectedDifficulty()!)"
         class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border border-primary-300 bg-primary-50 px-3 py-2 text-[13px] font-medium text-primary-700">
-        {{ difficultyLabels[selectedDifficulty()!] ?? selectedDifficulty()! }}
+        {{ difficultyLabel(selectedDifficulty()!) }}
         <span class="text-[11px] leading-none">×</span>
       </button>
     }
     @if (selectedLightNeed()) {
       <button type="button" (click)="toggleLightNeed(selectedLightNeed()!)"
         class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border border-primary-300 bg-primary-50 px-3 py-2 text-[13px] font-medium text-primary-700">
-        {{ lightLabels[selectedLightNeed()!] ?? selectedLightNeed()! }}
+        {{ lightLabel(selectedLightNeed()!) }}
         <span class="text-[11px] leading-none">×</span>
       </button>
     }
     @for (chip of selectedAttributeChips(); track chip.slug + chip.value) {
       <button type="button" (click)="toggleAttribute(chip.slug, chip.value)"
         class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border border-primary-300 bg-primary-50 px-3 py-2 text-[13px] font-medium text-primary-700">
-        {{ attributeLabel(chip.slug) }}: {{ chip.value }}
+        {{ attrName(chip.slug) }}: {{ attrValue(chip.value) }}
         <span class="text-[11px] leading-none">×</span>
       </button>
     }
@@ -183,7 +183,8 @@
       @else {
         <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           @for (item of results(); track item.id) {
-            <ui-product-card [product]="item" (cartAdd)="cartAction.addToCart($event)" />
+            <ui-product-card [product]="item" [faved]="wishlist.has(item.id)"
+              (cartAdd)="cartAction.addToCart($event)" (favoriteToggle)="wishlist.toggle($event.id)" />
           }
 
           <!-- Ko'proq yuklash vaqtida skeleton -->
@@ -342,7 +343,7 @@
               </span>
               <input type="checkbox" class="sr-only" [checked]="selectedDifficulty() === d.key"
                 (change)="toggleDifficulty(d.key)" />
-              <span class="flex-1 text-[14px] text-neutral-700">{{ difficultyLabels[d.key] ?? d.key }}</span>
+              <span class="flex-1 text-[14px] text-neutral-700">{{ difficultyLabel(d.key) }}</span>
               <span class="text-[12px] text-neutral-400">{{ d.count }}</span>
             </label>
           }
@@ -371,7 +372,7 @@
               </span>
               <input type="checkbox" class="sr-only" [checked]="selectedLightNeed() === l.key"
                 (change)="toggleLightNeed(l.key)" />
-              <span class="flex-1 text-[14px] text-neutral-700">{{ lightLabels[l.key] ?? l.key }}</span>
+              <span class="flex-1 text-[14px] text-neutral-700">{{ lightLabel(l.key) }}</span>
               <span class="text-[12px] text-neutral-400">{{ l.count }}</span>
             </label>
           }
@@ -382,7 +383,7 @@
     <!-- ── Dinamik atributlar (EAV: gul rangi, tuvak o'lchami va h.k.) ── -->
     @for (attr of attributeFacets(); track attr.slug) {
       <div class="border-b border-neutral-200 py-4">
-        <h4 class="mb-3 text-[13px] font-semibold text-neutral-900">{{ attr.label }}</h4>
+        <h4 class="mb-3 text-[13px] font-semibold text-neutral-900">{{ attrName(attr.slug) }}</h4>
         <div class="space-y-1.5">
           @for (v of attr.values; track v.key) {
             <label class="flex cursor-pointer items-center gap-2.5 py-1">
@@ -400,7 +401,7 @@
               </span>
               <input type="checkbox" class="sr-only" [checked]="isAttributeSelected(attr.slug, v.key)"
                 (change)="toggleAttribute(attr.slug, v.key)" />
-              <span class="flex-1 text-[14px] text-neutral-700">{{ v.key }}</span>
+              <span class="flex-1 text-[14px] text-neutral-700">{{ attrValue(v.key) }}</span>
               <span class="text-[12px] text-neutral-400">{{ v.count }}</span>
             </label>
           }

@@ -1,4 +1,5 @@
 import { Component, inject, output, input, signal, computed } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
 import { forkJoin, of, switchMap } from 'rxjs';
 
@@ -110,9 +111,10 @@ export class RefundRequestDialog {
           this.previews().forEach((p) => URL.revokeObjectURL(p.url));
           this.submitted.emit();
         },
-        error: () => {
+        error: (err: HttpErrorResponse) => {
           this.submitting.set(false);
-          this.error.set('refund.error.submit');
+          // Backend aniq sababi bo'lsa (masalan qo'llab-quvvatlanmaydigan format) — o'shani ko'rsatamiz.
+          this.error.set(err?.error?.detail ?? 'refund.error.submit');
         },
       });
   }

@@ -5,11 +5,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '@core/auth/auth.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
+import { UiLogo } from '@shared/ui/logo/logo';
 
 /** Admin paneliga kirish (email + parol — Identity /auth/login). */
 @Component({
   selector: 'app-admin-login',
-  imports: [ReactiveFormsModule, TranslatePipe],
+  imports: [ReactiveFormsModule, TranslatePipe, UiLogo],
   templateUrl: './admin-login.html',
 })
 export class AdminLogin {

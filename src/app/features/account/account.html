@@ -158,15 +158,21 @@
                     </span>
                   </div>
 
-                  @if (canCancel(order)) {
-                    <div class="flex justify-end px-4 pb-3.5">
+                  <div class="flex items-center justify-between gap-2 px-4 pb-3.5">
+                    <!-- Batafsil — buyurtma sahifasi (qaytarish/refund, sharh, kuzatuv shu yerda) -->
+                    <a [routerLink]="['/orders', order.id]"
+                      class="inline-flex items-center gap-1 text-[13px] font-medium text-primary-600 transition-colors duration-fast hover:text-primary-700">
+                      {{ 'account.orders.details' | translate }}
+                      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6" /></svg>
+                    </a>
+                    @if (canCancel(order)) {
                       <button type="button" ui-button variant="outline" size="sm"
                         [disabled]="cancellingId() === order.id" (click)="cancelOrder(order)"
                         class="!text-terracotta">
                         {{ (cancellingId() === order.id ? 'account.orders.cancelling' : 'account.orders.cancel') | translate }}
                       </button>
-                    </div>
-                  }
+                    }
+                  </div>
                 </div>
               }
             </div>

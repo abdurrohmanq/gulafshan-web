@@ -24,6 +24,23 @@
         </div>
       }
 
+      <!-- DEV: to'lovni simulyatsiya qilish (Payme/Click ulanmaguncha lifecycle testi) -->
+      @if (canSimulatePay()) {
+        <div class="mb-5 flex flex-col gap-3 rounded-lg border border-dashed border-amber bg-amber/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-start gap-2.5">
+            <span class="mt-0.5 rounded bg-amber px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-neutral-900">Test</span>
+            <div>
+              <p class="text-small font-semibold text-neutral-900">{{ 'order.simulate.title' | translate }}</p>
+              <p class="mt-0.5 text-[13px] text-neutral-600">{{ 'order.simulate.note' | translate }}</p>
+            </div>
+          </div>
+          <button type="button" (click)="simulatePay()" [disabled]="simulating()"
+            class="flex-shrink-0 rounded-md bg-primary-700 px-5 py-2.5 text-small font-semibold text-neutral-0 transition-colors duration-fast hover:bg-primary-600 disabled:opacity-50">
+            {{ (simulating() ? 'order.simulate.processing' : 'order.simulate.pay') | translate }}
+          </button>
+        </div>
+      }
+
       <!-- Sarlavha + holat -->
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>

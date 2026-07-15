@@ -5,6 +5,7 @@ import { OrdersApiService } from '@core/api/orders-api.service';
 import { OrderDetails, OrderItem } from '@core/api/models/order-detail.models';
 import { OrderItemStatus, OrderStatus, PaymentStatus } from '@core/api/models/order.models';
 import { I18nService } from '@core/i18n/i18n.service';
+import { environment } from '@env/environment';
 
 import { PricePipe } from '@shared/pipes/price.pipe';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
@@ -37,6 +38,29 @@ export class OrderDetail {
   protected readonly notFound = signal(false);
 
   protected readonly justPlaced = computed(() => this.placed() === '1');
+
+  /** DEV rejimi — "To'lovni simulyatsiya qilish" tugmasi faqat shu paytda ko'rinadi. */
+  protected readonly isDev = !environment.production;
+  protected readonly simulating = signal(false);
+
+  /** Test to'lovi mumkinmi: DEV + to'lanmagan + bekor qilinmagan. */
+  protected readonly canSimulatePay = computed(() => {
+    const o = this.order();
+    return this.isDev && !!o
+      && o.paymentStatus === PaymentStatus.Pending
+      && o.status !== OrderStatus.Cancelled;
+  });
+
+  /** DEV: to'lovni simulyatsiya qiladi (Payme callback o'rniga), so'ng buyurtmani qayta yuklaydi. */
+  protected simulatePay(): void {
+    const id = this.id();
+    if (!id || this.simulating()) return;
+    this.simulating.set(true);
+    this.ordersApi.simulatePayment(id).subscribe({
+      next: () => { this.simulating.set(false); this.load(id); },
+      error: () => this.simulating.set(false),
+    });
+  }
 
   /** Refund dialogi ochilgan element (yoki null). */
   protected readonly refundItem = signal<OrderItem | null>(null);

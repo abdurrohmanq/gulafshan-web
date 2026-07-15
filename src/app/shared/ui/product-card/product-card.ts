@@ -39,13 +39,16 @@ export class UiProductCard {
 
   protected onCartAdd(event: Event): void {
     event.preventDefault();
+    event.stopPropagation();
     if (this.product().inStock) {
       this.cartAdd.emit(this.product());
     }
   }
 
   protected onFavoriteToggle(event: Event): void {
+    // Yurakcha rasm linki (<a>) ichida — navigatsiyani to'xtatamiz, aks holda mahsulotga o'tib ketadi.
     event.preventDefault();
+    event.stopPropagation();
     this.favoriteToggle.emit(this.product());
   }
 }

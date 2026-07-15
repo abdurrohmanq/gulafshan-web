@@ -72,8 +72,18 @@ export class Account {
     middleName: [''],
   });
 
-  protected readonly fullName = computed(() => this.sellerStatus.displayName() || this.i18n.t('common.user'));
-  protected readonly initial = computed(() => this.fullName()[0].toUpperCase());
+  /** Yuklangan profil ismi (firstName + lastName) — avatar/sarlavhaning asosiy manbasi. */
+  private readonly profileName = signal('');
+
+  /** Ko'rsatiladigan to'liq ism: avval profil, so'ng JWT/sotuvchi ismi, aks holda "Foydalanuvchi". */
+  protected readonly fullName = computed(
+    () => this.profileName() || this.sellerStatus.displayName() || this.i18n.t('common.user'),
+  );
+  /** Avatar harfi — ismning birinchi harfi (bo'sh bo'lsa "?"). */
+  protected readonly initial = computed(() => {
+    const name = this.fullName().trim();
+    return name ? name[0].toUpperCase() : '?';
+  });
 
   protected readonly orderCount = computed(() => this.orders().length);
   protected readonly reviewCount = computed(() => this.reviews().length);
@@ -236,6 +246,7 @@ export class Account {
       lastName: customer.lastName,
       middleName: customer.middleName ?? '',
     });
+    this.profileName.set(`${customer.firstName} ${customer.lastName}`.trim());
     this.profileLoaded.set(true);
   }
 
@@ -272,6 +283,8 @@ export class Account {
         next: () => {
           this.savingProfile.set(false);
           this.profileSaved.set(true);
+          // Avatar/sarlavha darhol yangi ismni ko'rsatsin.
+          this.profileName.set(`${value.firstName} ${value.lastName}`.trim());
         },
         error: (error: HttpErrorResponse) => {
           this.savingProfile.set(false);

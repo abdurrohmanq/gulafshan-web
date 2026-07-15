@@ -175,11 +175,44 @@
   } @else {
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       @for (product of newest(); track product.id) {
-        <ui-product-card [product]="product" (cartAdd)="cartAction.addToCart($event)" />
+        <ui-product-card [product]="product" [faved]="wishlist.has(product.id)"
+          (cartAdd)="cartAction.addToCart($event)" (favoriteToggle)="wishlist.toggle($event.id)" />
       }
     </div>
   }
+
+  <!-- Ko'proq ko'rish (paginatsiya) -->
+  @if (hasMoreNewest()) {
+    <div class="mt-8 flex justify-center">
+      <button type="button" (click)="loadMoreNewest()" [disabled]="loadingMore()"
+        class="rounded-full border border-neutral-300 px-7 py-2.5 text-small font-semibold text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700 disabled:opacity-50">
+        {{ (loadingMore() ? 'home.loadingMore' : 'home.loadMore') | translate }}
+      </button>
+    </div>
+  }
 </section>
+
+<!-- Mashhur (reyting bo'yicha) -->
+@if (!loading() && mashhur().length > 0) {
+  <section class="app-container mt-14">
+    <h2 class="mb-5 font-serif text-h2 text-neutral-900">{{ 'home.trending' | translate }}</h2>
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      @for (product of mashhur(); track product.id) {
+        <ui-product-card [product]="product" [faved]="wishlist.has(product.id)"
+          (cartAdd)="cartAction.addToCart($event)" (favoriteToggle)="wishlist.toggle($event.id)" />
+      }
+    </div>
+
+    @if (hasMoreMashhur()) {
+      <div class="mt-8 flex justify-center">
+        <button type="button" (click)="loadMoreMashhur()" [disabled]="loadingMoreMashhur()"
+          class="rounded-full border border-neutral-300 px-7 py-2.5 text-small font-semibold text-neutral-700 transition-colors duration-fast hover:border-primary-500 hover:text-primary-700 disabled:opacity-50">
+          {{ (loadingMoreMashhur() ? 'home.loadingMore' : 'home.loadMore') | translate }}
+        </button>
+      </div>
+    }
+  </section>
+}
 
 <!-- Ko'p sotilganlar -->
 @if (!loading() && popular().length > 0) {
@@ -187,7 +220,8 @@
     <h2 class="mb-5 font-serif text-h2 text-neutral-900">{{ 'home.popular' | translate }}</h2>
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       @for (product of popular(); track product.id) {
-        <ui-product-card [product]="product" (cartAdd)="cartAction.addToCart($event)" />
+        <ui-product-card [product]="product" [faved]="wishlist.has(product.id)"
+          (cartAdd)="cartAction.addToCart($event)" (favoriteToggle)="wishlist.toggle($event.id)" />
       }
     </div>
   </section>

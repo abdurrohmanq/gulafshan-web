@@ -59,6 +59,11 @@ export const routes: Routes = [
         title: 'Hisobim — Gulafshan',
       },
       {
+        path: 'favorites',
+        loadComponent: () => import('@features/wishlist/wishlist-page').then((m) => m.WishlistPage),
+        title: 'Sevimlilar — Gulafshan',
+      },
+      {
         path: 'refunds',
         canActivate: [authGuard],
         loadComponent: () => import('@features/refunds/my-refunds').then((m) => m.MyRefunds),

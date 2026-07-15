@@ -4,6 +4,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notifications/notification.service';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { UiLangSwitcher } from '@shared/ui/lang-switcher/lang-switcher';
+import { UiLogo } from '@shared/ui/logo/logo';
 import { AdminIcon } from '../../ui/admin-icon';
 import { NotificationBell } from '../../ui/notification-bell/notification-bell';
 import { NotificationToast } from '../../ui/notification-toast/notification-toast';
@@ -16,7 +17,7 @@ const PROFILE_MENU: readonly string[] = ['admin.profile.myProfile', 'admin.nav.s
 /** Admin paneli layout: sidebar (rolga qarab) + topbar + kontent. Dizayn: admin-ui.jsx (AdminShell). */
 @Component({
   selector: 'app-admin-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, AdminIcon, NotificationBell, NotificationToast, AdminGlobalSearch, TranslatePipe, UiLangSwitcher],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AdminIcon, NotificationBell, NotificationToast, AdminGlobalSearch, TranslatePipe, UiLangSwitcher, UiLogo],
   templateUrl: './admin-shell.html',
 })
 export class AdminShell {

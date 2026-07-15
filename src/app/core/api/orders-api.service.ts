@@ -68,6 +68,14 @@ export class OrdersApiService {
     return this.http.post<void>(`${this.baseUrl}/${orderId}/cancel`, {});
   }
 
+  /**
+   * DEV-only: `POST /dev/orders/{id}/simulate-payment` — kutilayotgan to'lovni "to'langan" deb
+   * belgilaydi (Payme/Click ulanmaguncha lifecycle testi uchun). Faqat Development'da mavjud.
+   */
+  simulatePayment(orderId: string): Observable<void> {
+    return this.http.post<void>(`${environment.marketplaceApiUrl}/dev/orders/${orderId}/simulate-payment`, {});
+  }
+
   /** `POST /orders/store-items/list` — barcha elementlar (dashboard agregatlari uchun). */
   getStoreItems(): Observable<PagedList<StoreOrderItem>> {
     return this.http.post<PagedList<StoreOrderItem>>(`${this.baseUrl}/store-items/list`, { pageSize: 100 });

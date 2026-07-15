@@ -6,6 +6,7 @@ import { NotificationService } from '@core/notifications/notification.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { UiLangSwitcher } from '@shared/ui/lang-switcher/lang-switcher';
+import { UiLogo } from '@shared/ui/logo/logo';
 import { UiNotificationBell } from '@shared/ui/notification-bell/notification-bell';
 import { UiNotificationToast } from '@shared/ui/notification-toast/notification-toast';
 
@@ -18,7 +19,7 @@ interface SellerNavItem {
 /** Sotuvchi paneli layout: chap sidebar (desktop) + kontent. Dizayn: seller-panel-ui.jsx. */
 @Component({
   selector: 'app-seller-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, UiLangSwitcher, UiNotificationBell, UiNotificationToast],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, UiLangSwitcher, UiLogo, UiNotificationBell, UiNotificationToast],
   templateUrl: './seller-shell.html',
 })
 export class SellerShell {
