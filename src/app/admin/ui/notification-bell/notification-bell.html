@@ -1,4 +1,4 @@
-<div class="relative">
+<div class="relative" (clickOutside)="close()">
   <button type="button" (click)="toggle()" [attr.aria-label]="'admin.notifications' | translate"
     class="relative grid h-10 w-10 place-items-center rounded-md border border-neutral-200 text-neutral-700"
     [class.bg-neutral-100]="open()">
@@ -13,7 +13,6 @@
   </button>
 
   @if (open()) {
-    <button type="button" tabindex="-1" aria-hidden="true" class="fixed inset-0 z-40 cursor-default" (click)="close()"></button>
     <div class="absolute right-0 top-[calc(100%+8px)] z-50 w-[360px] overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 shadow-dropdown">
       <div class="flex items-center justify-between border-b border-neutral-200 px-4 py-3.5">
         <span class="text-[14px] font-semibold text-neutral-900">{{ 'admin.notifications' | translate }}</span>

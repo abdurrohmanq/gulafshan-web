@@ -4,6 +4,7 @@ import { AdminIcon, AdminIconName } from '../../ui/admin-icon';
 import { CategoryDonut, DonutSegment } from './category-donut';
 import { ChartLabel, SalesLineChart } from './sales-line-chart';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
+import { ClickOutsideDirective } from '@shared/directives/click-outside.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { DashboardApiService } from '@core/api/dashboard-api.service';
 import { DashboardPeriod, DashboardReport, Metric, RevenuePoint } from '@core/api/models/dashboard.models';
@@ -49,7 +50,7 @@ const PALETTE = ['#1B4332', '#40916C', '#95A985', '#E9C46A', '#4A7BA6', '#C8553D
 /** Admin boshqaruv paneli: KPI + grafiklar + diqqat. Ma'lumot: GET /reports/dashboard. */
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [RouterLink, AdminIcon, SalesLineChart, CategoryDonut, TranslatePipe],
+  imports: [RouterLink, AdminIcon, SalesLineChart, CategoryDonut, TranslatePipe, ClickOutsideDirective],
   templateUrl: './admin-dashboard.html',
 })
 export class AdminDashboard {

@@ -3,6 +3,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { NotificationItem, NotificationService } from '@core/notifications/notification.service';
 import { notificationText } from '@core/notifications/notification-text';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
+import { ClickOutsideDirective } from '@shared/directives/click-outside.directive';
 import { AdminIcon, AdminIconName } from '../admin-icon';
 import { notificationTypeIcon } from '../notification-type-icon';
 
@@ -10,7 +11,7 @@ import { notificationTypeIcon } from '../notification-type-icon';
 @Component({
   selector: 'app-notification-bell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdminIcon, TranslatePipe],
+  imports: [AdminIcon, TranslatePipe, ClickOutsideDirective],
   templateUrl: './notification-bell.html',
   styles: [`
     @keyframes nb-shake {

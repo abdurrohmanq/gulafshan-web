@@ -13,12 +13,13 @@ import { WishlistStore } from '@core/wishlist/wishlist-store.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { UiIcon } from '@shared/ui/icon/icon';
 import { UiProductCard } from '@shared/ui/product-card/product-card';
+import { ClickOutsideDirective } from '@shared/directives/click-outside.directive';
 import { PricePipe } from '@shared/pipes/price.pipe';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-search-page',
-  imports: [NgTemplateOutlet, UiProductCard, UiIcon, PricePipe, TranslatePipe],
+  imports: [NgTemplateOutlet, UiProductCard, UiIcon, PricePipe, TranslatePipe, ClickOutsideDirective],
   templateUrl: './search-page.html',
 })
 export class SearchPage {

@@ -16,13 +16,14 @@ import { UiLogo } from '@shared/ui/logo/logo';
 import { UiLangSwitcher } from '@shared/ui/lang-switcher/lang-switcher';
 import { UiNotificationBell } from '@shared/ui/notification-bell/notification-bell';
 import { UiNotificationToast } from '@shared/ui/notification-toast/notification-toast';
+import { ClickOutsideDirective } from '@shared/directives/click-outside.directive';
 import { PricePipe } from '@shared/pipes/price.pipe';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 /** Xaridor (customer) tomoni layout: sticky header + kontent + footer. */
 @Component({
   selector: 'app-customer-shell',
-  imports: [RouterOutlet, RouterLink, UiIcon, UiLogo, UiLangSwitcher, UiNotificationBell, UiNotificationToast, PricePipe, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, UiIcon, UiLogo, UiLangSwitcher, UiNotificationBell, UiNotificationToast, ClickOutsideDirective, PricePipe, TranslatePipe],
   templateUrl: './customer-shell.html',
 })
 export class CustomerShell {

@@ -1,15 +1,16 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { I18nService, Lang } from '@core/i18n/i18n.service';
 import { UiIcon } from '@shared/ui/icon/icon';
+import { ClickOutsideDirective } from '@shared/directives/click-outside.directive';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 /** Tepadagi til tanlash tugmasi: globus + joriy til, ochilganda 3 til ro'yxati. */
 @Component({
   selector: 'ui-lang-switcher',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [UiIcon, TranslatePipe],
+  imports: [UiIcon, TranslatePipe, ClickOutsideDirective],
   template: `
-    <div class="relative">
+    <div class="relative" (clickOutside)="close()">
       <button
         type="button"
         (click)="toggle()"
@@ -21,13 +22,6 @@ import { TranslatePipe } from '@shared/pipes/translate.pipe';
       </button>
 
       @if (open()) {
-        <button
-          type="button"
-          tabindex="-1"
-          aria-hidden="true"
-          class="fixed inset-0 z-40 cursor-default"
-          (click)="close()"></button>
-
         <div
           class="absolute right-0 top-12 z-50 w-40 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 py-1.5 shadow-dropdown">
           @for (lang of i18n.languages; track lang.code) {

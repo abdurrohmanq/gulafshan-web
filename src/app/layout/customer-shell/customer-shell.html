@@ -139,17 +139,13 @@
           <ui-notification-bell />
 
           <!-- Account -->
-          <div class="relative ml-1">
+          <div class="relative ml-1" (clickOutside)="closeMenu()">
             <button type="button" (click)="toggleMenu()" [attr.aria-label]="'header.account' | translate"
               class="grid h-9 w-9 place-items-center rounded-full bg-primary-100 font-sans text-small font-semibold text-primary-700 transition-shadow duration-fast hover:shadow-card">
               {{ initial() }}
             </button>
 
             @if (menuOpen()) {
-              <!-- Tashqariga bosilganda yopiladi -->
-              <button type="button" tabindex="-1" aria-hidden="true"
-                class="fixed inset-0 z-40 cursor-default" (click)="closeMenu()"></button>
-
               <div class="absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 py-1.5 shadow-dropdown">
                 <div class="border-b border-neutral-100 px-4 py-2.5">
                   <p class="truncate text-small font-semibold text-neutral-900">

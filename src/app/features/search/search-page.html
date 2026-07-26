@@ -116,7 +116,7 @@
         </div>
 
         <!-- Saralash dropdown -->
-        <div class="relative">
+        <div class="relative" (clickOutside)="sortOpen.set(false)">
           <button type="button" (click)="sortOpen.update(o => !o)"
             class="inline-flex items-center gap-2 rounded-md border border-neutral-200 bg-neutral-0 px-3.5 py-2 text-small font-medium text-neutral-700 transition-colors duration-fast hover:border-neutral-300">
             {{ sortLabel() | translate }}
@@ -126,8 +126,6 @@
           </button>
 
           @if (sortOpen()) {
-            <button type="button" tabindex="-1" aria-hidden="true"
-              class="fixed inset-0 z-10 cursor-default" (click)="sortOpen.set(false)"></button>
             <div class="absolute right-0 top-11 z-20 w-52 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 py-1 shadow-dropdown">
               @for (opt of sortOptions; track opt.value) {
                 <button type="button" (click)="setSort(opt.value)"

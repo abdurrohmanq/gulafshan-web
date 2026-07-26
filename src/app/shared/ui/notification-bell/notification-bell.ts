@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, effect, inject, input, signal } fro
 import { I18nService } from '@core/i18n/i18n.service';
 import { NotificationItem, NotificationService } from '@core/notifications/notification.service';
 import { notificationText } from '@core/notifications/notification-text';
+import { ClickOutsideDirective } from '@shared/directives/click-outside.directive';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 /** Customer header bildirishnoma qo'ng'irog'i: badge + dropdown + real-time shake. Mustaqil (inline SVG). */
 @Component({
   selector: 'ui-notification-bell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, ClickOutsideDirective],
   templateUrl: './notification-bell.html',
   styles: [`
     @keyframes nb-shake {

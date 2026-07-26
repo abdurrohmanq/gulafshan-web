@@ -1,4 +1,4 @@
-<div class="relative">
+<div class="relative" (clickOutside)="close()">
   <button type="button" (click)="toggle()" [attr.aria-label]="'notif.title' | translate"
     class="relative grid h-10 w-10 place-items-center rounded-full transition-colors duration-fast hover:bg-neutral-100 hover:text-primary-700">
     <svg [class.nb-shake]="shake()" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -13,8 +13,6 @@
   </button>
 
   @if (open()) {
-    <button type="button" tabindex="-1" aria-hidden="true" class="fixed inset-0 z-40 cursor-default" (click)="close()"></button>
-
     <div class="absolute top-12 z-50 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 shadow-dropdown"
       [class.right-0]="align() === 'right'" [class.left-0]="align() === 'left'">
       <div class="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
