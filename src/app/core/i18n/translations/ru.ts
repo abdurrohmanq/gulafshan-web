@@ -94,12 +94,15 @@ const ru: TranslationDict = {
 
   // ===== Вход (модальное окно) =====
   'auth.title': 'Вход',
-  'auth.subtitle': 'Введите номер телефона — пароль не нужен.',
+  'auth.subtitle': 'Подтвердите номер телефона через Telegram.',
+  'auth.telegramHelp': 'Откройте бота, нажмите Start и отправьте свой номер. Он должен совпадать с указанным номером.',
+  'auth.openTelegram': 'Открыть Telegram-бота',
+  'auth.telegramWaiting': 'Ожидаем подтверждения. После подтверждения вернитесь на эту страницу.',
   'auth.close': 'Закрыть',
   'auth.phoneLabel': 'Номер телефона',
   'auth.phonePlaceholder': '90 123 45 67',
   'auth.phoneInvalid': 'Введите 9-значный номер телефона.',
-  'auth.submit': 'Войти',
+  'auth.submit': 'Продолжить',
   'auth.submitting': 'Вход...',
   'auth.terms': 'Продолжая, вы соглашаетесь с условиями использования.',
   'auth.error': 'Ошибка входа. Попробуйте ещё раз.',

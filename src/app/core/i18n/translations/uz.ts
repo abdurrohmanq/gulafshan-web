@@ -94,12 +94,15 @@ const uz: TranslationDict = {
 
   // ===== Kirish (login modal) =====
   'auth.title': 'Kirish',
-  'auth.subtitle': 'Telefon raqamingizni kiriting — parol kerak emas.',
+  'auth.subtitle': 'Telefon raqamingizni Telegram orqali tasdiqlang.',
+  'auth.telegramHelp': "Telegram botini oching, Start bosing va o'z telefon raqamingizni ulashing. Raqam kiritgan raqamingiz bilan bir xil bo'lishi kerak.",
+  'auth.openTelegram': 'Telegram botni ochish',
+  'auth.telegramWaiting': 'Tasdiqlash kutilmoqda. Tasdiqlagach ushbu sahifaga qayting.',
   'auth.close': 'Yopish',
   'auth.phoneLabel': 'Telefon raqam',
   'auth.phonePlaceholder': '90 123 45 67',
   'auth.phoneInvalid': '9 xonali telefon raqam kiriting.',
-  'auth.submit': 'Kirish',
+  'auth.submit': 'Davom etish',
   'auth.submitting': 'Kirilmoqda...',
   'auth.terms': 'Davom etish orqali foydalanish shartlariga rozilik bildirasiz.',
   'auth.error': "Kirishda xatolik yuz berdi. Qaytadan urinib ko'ring.",

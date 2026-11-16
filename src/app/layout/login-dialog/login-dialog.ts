@@ -6,6 +6,7 @@ import { AuthDialogService } from '@core/auth/auth-dialog.service';
 import { AuthService } from '@core/auth/auth.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
+import { Subscription, exhaustMap, timer } from 'rxjs';
 
 /**
  * Telefon raqam orqali kirish modali (parolsiz). Header "Kirish" tugmasi yoki
@@ -25,6 +26,9 @@ export class LoginDialog {
 
   protected readonly loading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly telegramUrl = signal<string | null>(null);
+  private poll?: Subscription;
+  private startRequest?: Subscription;
 
   protected readonly form = this.fb.group({
     phone: ['', [Validators.required, Validators.pattern(/^\d{9}$/)]],
@@ -40,6 +44,10 @@ export class LoginDialog {
     this.dialog.close();
     this.form.reset();
     this.errorMessage.set(null);
+    this.poll?.unsubscribe();
+    this.startRequest?.unsubscribe();
+    this.telegramUrl.set(null);
+    this.loading.set(false);
   }
 
   protected submit(): void {
@@ -53,12 +61,24 @@ export class LoginDialog {
 
     const phoneNumber = `+998${this.form.getRawValue().phone}`;
 
-    this.auth.authenticate({ phoneNumber }).subscribe({
-      next: () => {
+    this.startRequest = this.auth.startTelegramLogin({ phoneNumber }).subscribe({
+      next: (challenge) => {
         this.loading.set(false);
-        const redirect = this.dialog.redirectUrl;
-        this.close();
-        if (redirect) void this.router.navigateByUrl(redirect);
+        this.telegramUrl.set(challenge.telegramUrl);
+        this.poll?.unsubscribe();
+        this.poll = timer(0, 3000).pipe(exhaustMap(() => this.auth.completeTelegramLogin(challenge.session))).subscribe({
+          next: (tokens) => {
+            if (!tokens) return;
+            const redirect = this.dialog.redirectUrl;
+            this.close();
+            if (redirect) void this.router.navigateByUrl(redirect);
+          },
+          error: (error: HttpErrorResponse) => {
+            this.poll?.unsubscribe();
+            this.telegramUrl.set(null);
+            this.errorMessage.set(error.error?.detail ?? this.i18n.t('auth.error'));
+          },
+        });
       },
       error: (error: HttpErrorResponse) => {
         this.loading.set(false);

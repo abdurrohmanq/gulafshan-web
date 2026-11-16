@@ -94,12 +94,15 @@ const en: TranslationDict = {
 
   // ===== Login modal =====
   'auth.title': 'Sign in',
-  'auth.subtitle': 'Enter your phone number — no password needed.',
+  'auth.subtitle': 'Verify your phone number with Telegram.',
+  'auth.telegramHelp': 'Open the bot, tap Start and share your own phone number. It must match the number entered here.',
+  'auth.openTelegram': 'Open Telegram bot',
+  'auth.telegramWaiting': 'Waiting for verification. Return to this page after confirming.',
   'auth.close': 'Close',
   'auth.phoneLabel': 'Phone number',
   'auth.phonePlaceholder': '90 123 45 67',
   'auth.phoneInvalid': 'Enter a 9-digit phone number.',
-  'auth.submit': 'Sign in',
+  'auth.submit': 'Continue',
   'auth.submitting': 'Signing in...',
   'auth.terms': 'By continuing, you agree to the terms of service.',
   'auth.error': 'Sign-in failed. Please try again.',

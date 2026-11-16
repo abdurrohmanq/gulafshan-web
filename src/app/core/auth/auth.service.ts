@@ -52,10 +52,18 @@ export class AuthService {
   }
 
   /** Telefon raqam orqali kirish/ro'yxatdan o'tish. Parol yo'q. */
-  authenticate(request: AuthenticateRequest): Observable<AuthTokens> {
-    return this.http.post<AuthTokens>(`${this.authUrl}/authenticate`, request).pipe(
-      tap((tokens) => this.tokens.setTokens(tokens)),
-      switchMap((tokens) => this.loadCurrentUser().pipe(map(() => tokens))),
+  startTelegramLogin(request: AuthenticateRequest): Observable<{ session: string; telegramUrl: string; expiresInSeconds: number }> {
+    return this.http.post<{ session: string; telegramUrl: string; expiresInSeconds: number }>(`${this.authUrl}/telegram/start`, request);
+  }
+
+  completeTelegramLogin(session: string): Observable<AuthTokens | null> {
+    return this.http.post<AuthTokens>(`${this.authUrl}/telegram/complete`, { session }, { observe: 'response' }).pipe(
+      switchMap((response) => {
+        const tokens = response.body;
+        if (response.status === 202 || !tokens) return [null];
+        this.tokens.setTokens(tokens);
+        return this.loadCurrentUser().pipe(map(() => tokens));
+      }),
     );
   }
 

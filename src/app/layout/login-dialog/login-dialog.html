@@ -31,6 +31,14 @@
         </div>
       }
 
+      @if (telegramUrl(); as url) {
+        <div class="mt-5 space-y-4">
+          <p class="text-small text-neutral-700">{{ 'auth.telegramHelp' | translate }}</p>
+          <a [href]="url" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-center rounded-md bg-primary-700 px-4 py-3 text-body font-medium text-neutral-0 hover:bg-primary-600">{{ 'auth.openTelegram' | translate }}</a>
+          <p class="text-center text-small text-neutral-500">{{ 'auth.telegramWaiting' | translate }}</p>
+          <button type="button" (click)="close()" class="w-full text-small text-neutral-700">{{ 'auth.close' | translate }}</button>
+        </div>
+      } @else {
       <form [formGroup]="form" (ngSubmit)="submit()" class="mt-5">
         <label for="phone" class="mb-1.5 block text-small font-medium text-neutral-700">
           {{ 'auth.phoneLabel' | translate }}
@@ -61,6 +69,7 @@
           {{ (loading() ? 'auth.submitting' : 'auth.submit') | translate }}
         </button>
       </form>
+      }
 
       <p class="mt-4 text-center text-small text-neutral-500">
         {{ 'auth.terms' | translate }}
